@@ -26,7 +26,7 @@ def main(ticker: str) -> None:
 
     # 1. Preprocess data
     logger.info("Preprocessing data...")
-    features_df = preprocess_data(ticker)
+    features_df, _, _ = preprocess_data(ticker)
 
     # 2. Prepare data for training
     logger.info("Preparing data for training...")
