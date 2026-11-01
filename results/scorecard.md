@@ -1,7 +1,7 @@
 # Sentilyze Forward Execution Scorecard
 
 **Audit Inception Date**: `2026-11-02`  
-**As Of Date**: `2026-10-26` (`0 days (not started)`)  
+**As Of Date**: `2026-11-01` (`0 days (not started)`)  
 **Last Alpaca Data Point Used**: `2026-10-24`  
 **Audit Status**: **`IN PROGRESS`**  
 **Status Detail**: Evaluation active: 0 days (not started) (0.0/8.0 weeks elapsed). Minimum 8 weeks required.
@@ -27,13 +27,13 @@
 ## 📦 Open Alpaca Positions Telemetry
 
 - **Total Open Positions on Alpaca**: **2**
-- **Oldest Open Alpaca Position Age**: **24 days**
+- **Oldest Open Alpaca Position Age**: **30 days**
 - **Local-Ledger Positions NOT on Alpaca (Phantoms)**: **0** (None)
 
 | Symbol | Open Quantity | Entry Date | Position Age | Avg Entry Price |
 | :--- | :---: | :---: | :---: | :---: |
-| `AMZN` | 6.0 | `2026-10-02` | 24 days | $250.55 |
-| `QCOM` | 35.0 | `2026-10-02` | 24 days | $186.08 |
+| `AMZN` | 6.0 | `2026-10-02` | 30 days | $250.55 |
+| `QCOM` | 35.0 | `2026-10-02` | 30 days | $186.08 |
 
 ## 🎯 Bracket Order Leg Exits (Alpaca Brokerage)
 
@@ -48,13 +48,16 @@ Breakdown of all filled sell orders executed by Alpaca exchange-side bracket ord
 
 ## 🔍 Cumulative Execution Funnel Telemetry
 
-Aggregated across **1** autonomous live trading cycles recorded in `results/funnel_log.jsonl`:
+Aggregated across **4** autonomous live trading cycles recorded in `results/funnel_log.jsonl`:
 
 | Total Runs | Aborted Runs | Total Scanned | Skipped (No News) | Skipped (Quota/Error) | Total Vetoed | Blocked (Risk Guards) | Orders Submitted |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | 0 | 536 | 0 | 0 | 0 | 536 | **0** |
+| 4 | 0 | 1122 | 0 | 0 | 50 | 1072 | **0** |
+
+**Cumulative Vetoes by Reason**:
+- `COMMITTEE_VETO`: 50
 
 **Cumulative Orders Blocked by Position/Risk Guards**:
-- `BUY_SKIPPED_ALPACA_UNAVAILABLE`: 536
+- `BUY_SKIPPED_ALPACA_UNAVAILABLE`: 1072
 
-*Generated automatically by `scripts/weekly_scorecard.py` on 2026-10-26.*
+*Generated automatically by `scripts/weekly_scorecard.py` on 2026-11-01.*
