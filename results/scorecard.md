@@ -1,19 +1,19 @@
 # Sentilyze Forward Execution Scorecard
 
 **Audit Inception Date**: `2026-11-02`  
-**As Of Date**: `2026-11-15` (`13 days / 1.9 weeks elapsed`)  
+**As Of Date**: `2026-11-22` (`20 days / 2.9 weeks elapsed`)  
 **Last Alpaca Data Point Used**: `2026-10-24`  
 **Audit Status**: **`IN PROGRESS`**  
-**Status Detail**: Evaluation active: 13 days / 1.9 weeks elapsed (1.9/8.0 weeks elapsed). Minimum 8 weeks required.
+**Status Detail**: Evaluation active: 20 days / 2.9 weeks elapsed (2.9/8.0 weeks elapsed). Minimum 8 weeks required.
 
 ## Performance Comparison
 
 | Metric | Alpaca Paper Portfolio | SPY Benchmark (Adjusted) | Spread / Delta |
 | :--- | :---: | :---: | :---: |
 | **Starting Equity** | **$100,000.00** | **$100,000.00** | $0.00 |
-| **Current Equity** | **$100,000.00** | **$100,301.82** | $-301.82 |
-| **Net Total Return** | **+0.00%** | **+0.30%** | **-0.30%** |
-| **Maximum Drawdown** | **0.00%** | **-4.41%** | +4.41% |
+| **Current Equity** | **$100,000.00** | **$91,717.86** | $8,282.14 |
+| **Net Total Return** | **+0.00%** | **-8.28%** | **+8.28%** |
+| **Maximum Drawdown** | **0.00%** | **-10.04%** | +10.04% |
 | **Closed Forward Trades** | **0** (min 30 required) | Buy & Hold | — |
 | **Average Invested Exposure** | **0.00%** (min 25% required) | 100.0% | — |
 
@@ -27,13 +27,13 @@
 ## 📦 Open Alpaca Positions Telemetry
 
 - **Total Open Positions on Alpaca**: **2**
-- **Oldest Open Alpaca Position Age**: **44 days**
+- **Oldest Open Alpaca Position Age**: **51 days**
 - **Local-Ledger Positions NOT on Alpaca (Phantoms)**: **0** (None)
 
 | Symbol | Open Quantity | Entry Date | Position Age | Avg Entry Price |
 | :--- | :---: | :---: | :---: | :---: |
-| `AMZN` | 6.0 | `2026-10-02` | 44 days | $250.55 |
-| `QCOM` | 35.0 | `2026-10-02` | 44 days | $186.08 |
+| `AMZN` | 6.0 | `2026-10-02` | 51 days | $250.55 |
+| `QCOM` | 35.0 | `2026-10-02` | 51 days | $186.08 |
 
 ## 🎯 Bracket Order Leg Exits (Alpaca Brokerage)
 
@@ -60,4 +60,4 @@ Aggregated across **4** autonomous live trading cycles recorded in `results/funn
 **Cumulative Orders Blocked by Position/Risk Guards**:
 - `BUY_SKIPPED_ALPACA_UNAVAILABLE`: 1072
 
-*Generated automatically by `scripts/weekly_scorecard.py` on 2026-11-15.*
+*Generated automatically by `scripts/weekly_scorecard.py` on 2026-11-22.*
