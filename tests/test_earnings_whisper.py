@@ -3,7 +3,7 @@ Unit tests for Post-Earnings Announcement Drift (PEAD) & SUE Earnings Surprise R
 Tests SUE calculation, PEAD momentum classification, and mock earnings reports.
 """
 
-import pytest
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 from unittest.mock import patch, MagicMock
 
@@ -25,22 +25,23 @@ def test_earnings_surprises_fallback_on_empty():
 
 
 def test_earnings_surprises_bullish_beat():
+    now = datetime.now(timezone.utc)
     mock_history = pd.DataFrame(
         [
             {
-                "reportDate": "2026-08-28",
+                "reportDate": (now - timedelta(days=10)).strftime("%Y-%m-%d"),
                 "epsActual": 3.50,
                 "epsEstimate": 3.00,
                 "surprisePercent": 16.67,
             },
             {
-                "reportDate": "2026-05-25",
+                "reportDate": (now - timedelta(days=100)).strftime("%Y-%m-%d"),
                 "epsActual": 2.80,
                 "epsEstimate": 2.70,
                 "surprisePercent": 3.7,
             },
             {
-                "reportDate": "2026-02-20",
+                "reportDate": (now - timedelta(days=190)).strftime("%Y-%m-%d"),
                 "epsActual": 2.40,
                 "epsEstimate": 2.30,
                 "surprisePercent": 4.3,
@@ -64,22 +65,23 @@ def test_earnings_surprises_bullish_beat():
 
 
 def test_earnings_surprises_bearish_miss():
+    now = datetime.now(timezone.utc)
     mock_history = pd.DataFrame(
         [
             {
-                "reportDate": "2026-08-28",
+                "reportDate": (now - timedelta(days=10)).strftime("%Y-%m-%d"),
                 "epsActual": 1.20,
                 "epsEstimate": 1.60,
                 "surprisePercent": -25.0,
             },
             {
-                "reportDate": "2026-05-25",
+                "reportDate": (now - timedelta(days=100)).strftime("%Y-%m-%d"),
                 "epsActual": 1.50,
                 "epsEstimate": 1.50,
                 "surprisePercent": 0.0,
             },
             {
-                "reportDate": "2026-02-20",
+                "reportDate": (now - timedelta(days=190)).strftime("%Y-%m-%d"),
                 "epsActual": 1.40,
                 "epsEstimate": 1.40,
                 "surprisePercent": 0.0,
