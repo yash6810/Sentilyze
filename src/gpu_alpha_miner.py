@@ -11,7 +11,9 @@ tensors on CUDA GPU (or CPU fallback) using vectorized tensor operators:
 
 from __future__ import annotations
 
+import ast
 import logging
+import operator
 import random
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
@@ -256,6 +258,53 @@ class GPUAlphaMiner:
             round(float(np.clip(sharpe, -10.0, 10.0)), 2),
         )
 
+    @staticmethod
+    def _eval_ast_node(node: ast.AST, env: Dict[str, Any]) -> Any:
+        """Recursively evaluate a whitelisted AST expression node."""
+        bin_ops = {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+            ast.Pow: operator.pow,
+        }
+        unary_ops = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+
+        if isinstance(node, ast.Expression):
+            return GPUAlphaMiner._eval_ast_node(node.body, env)
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id not in env:
+                raise ValueError(f"Disallowed identifier: {node.id}")
+            return env[node.id]
+        if isinstance(node, ast.BinOp) and type(node.op) in bin_ops:
+            left = GPUAlphaMiner._eval_ast_node(node.left, env)
+            right = GPUAlphaMiner._eval_ast_node(node.right, env)
+            return bin_ops[type(node.op)](left, right)
+        if isinstance(node, ast.UnaryOp) and type(node.op) in unary_ops:
+            return unary_ops[type(node.op)](
+                GPUAlphaMiner._eval_ast_node(node.operand, env)
+            )
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                func = env.get(node.func.id)
+                if not callable(func):
+                    raise ValueError(f"Disallowed function: {node.func.id}")
+            elif isinstance(node.func, ast.Attribute) and node.func.attr == "clamp":
+                target = GPUAlphaMiner._eval_ast_node(node.func.value, env)
+                func = target.clamp
+            else:
+                raise ValueError("Disallowed call target")
+            args = [GPUAlphaMiner._eval_ast_node(a, env) for a in node.args]
+            kwargs = {
+                kw.arg: GPUAlphaMiner._eval_ast_node(kw.value, env)
+                for kw in node.keywords
+                if kw.arg is not None
+            }
+            return func(*args, **kwargs)
+        raise ValueError(f"Disallowed AST node: {type(node).__name__}")
+
     def evaluate_expression_string(
         self, expr: str, features: Dict[str, torch.Tensor]
     ) -> torch.Tensor:
@@ -275,11 +324,10 @@ class GPUAlphaMiner:
             "delay": self.ops.delay,
             "cs_rank": self.ops.cs_rank,
             "scale": self.ops.scale,
-            "torch": torch,
         }
         try:
-            # Evaluate restricted expression
-            result = eval(expr, {"__builtins__": {}}, env)
+            tree = ast.parse(expr, mode="eval")
+            result = self._eval_ast_node(tree, env)
             if not isinstance(result, torch.Tensor):
                 result = torch.full_like(features["close"], float(result))
             return result
