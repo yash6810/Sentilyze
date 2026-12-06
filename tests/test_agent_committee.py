@@ -70,6 +70,20 @@ def test_cro_agent_approval_and_veto(mocker):
     )
     mocker.patch("src.agent_committee.get_price_history", return_value=bull_df)
     mocker.patch("src.data_ingestion.get_price_history", return_value=bull_df)
+    try:
+        import src.finjepa_engine  # noqa: F401
+
+        mocker.patch(
+            "src.finjepa_engine.evaluate_finjepa_physics_gate",
+            return_value={
+                "status": "CLEAR",
+                "veto_triggered": False,
+                "kelly_multiplier": 1.0,
+                "regime": "NORMAL",
+            },
+        )
+    except ImportError:
+        pass
 
     cro = ChiefRiskOfficerAgent()
 

@@ -12,3 +12,5 @@ graphify-out/** linguist-generated=true
 graphify-out/** linguist-vendored=true
 *.html linguist-documentation=true
 *.sig linguist-generated=true
+
+models/production_v4_1/*.json text eol=lf
