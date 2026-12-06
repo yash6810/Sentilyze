@@ -1,0 +1,1624 @@
+{
+  "experiment_metadata": {
+    "evaluation_window": "2022-01-03 to 2026-09-09",
+    "trading_days": 1175,
+    "universe": [
+      "NVDA",
+      "AAPL",
+      "MSFT",
+      "GOOGL",
+      "META",
+      "AMZN",
+      "TSLA"
+    ],
+    "initial_capital": 70000.0,
+    "cv_method": "5-fold Combinatorial Purged & Embargoed Cross-Validation (CPCV)",
+    "purge_window": 5,
+    "embargo_pct": 0.02,
+    "risk_gate_settings": {
+      "hurdle_multiplier": 2.5,
+      "macro_regime_gate": "SPY Close > SPY SMA200",
+      "tech_sector_cap": 0.5,
+      "gross_leverage_ceiling": 0.8
+    }
+  },
+  "configurations": {
+    "config_1_active_baseline": {
+      "metadata": {
+        "id": "config_1_active_baseline",
+        "name": "Config 1: Hardened Active Baseline",
+        "features": [
+          "ma7",
+          "ma21",
+          "sma200",
+          "rsi",
+          "macd",
+          "bollinger_upper",
+          "bollinger_lower",
+          "stochastic_oscillator",
+          "atr",
+          "return_1d",
+          "return_5d",
+          "return_21d",
+          "volatility_21d",
+          "price_to_sma200",
+          "rsi_slope",
+          "ma_spread",
+          "volume_ratio",
+          "atr_ratio",
+          "vix_close",
+          "vix_ma5",
+          "vix_change_1d",
+          "mean_sentiment_score",
+          "positive",
+          "negative",
+          "neutral",
+          "Close_FFD"
+        ],
+        "feature_count": 26,
+        "description": "Active baseline with 26 features (Trend, Momentum, Vol, Vol, VIX, Decayed Sentiment, FFD)"
+      },
+      "portfolio_metrics": {
+        "final_equity": 60411.32,
+        "total_net_pnl": -9588.68,
+        "gross_realized_pnl": -6197.08,
+        "total_return": -0.137,
+        "annualized_return": -0.0311,
+        "max_drawdown": -0.2667,
+        "sharpe_ratio": -0.2862,
+        "sortino_ratio": -0.277,
+        "calmar_ratio": 0.1166,
+        "total_trades": 144,
+        "closed_trades": 144,
+        "terminal_open_trades": 0,
+        "win_rate": 0.4931,
+        "total_transaction_costs": 3391.59,
+        "itemized_frictions": {
+          "sec_fees": 54.26,
+          "finra_fees": 2.42,
+          "spread_costs": 2943.97,
+          "slippage_costs": 390.95,
+          "total_frictions": 3391.59
+        },
+        "diagnostic_counts": {
+          "total_candidates": 1514,
+          "cost_hurdle_vetoes": 77,
+          "macro_regime_vetoes": 707,
+          "sector_cap_vetoes": 18,
+          "gross_leverage_vetoes": 0,
+          "cash_buffer_vetoes": 0,
+          "orders_accepted": 144,
+          "stop_loss_exits": 58,
+          "gap_down_exits": 15,
+          "take_profit_exits": 71
+        },
+        "per_ticker_stats": {
+          "NVDA": {
+            "closed_trades": 28,
+            "open_trades": 0,
+            "win_rate": 0.5714285714285714,
+            "gross_realized": -365.47637189999864,
+            "closed_costs": 630.7465330849495,
+            "net_realized": -996.2229049849482,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -996.2229049849482,
+            "total_costs": 630.7465330849495
+          },
+          "AAPL": {
+            "closed_trades": 29,
+            "open_trades": 0,
+            "win_rate": 0.41379310344827586,
+            "gross_realized": -639.5344557500032,
+            "closed_costs": 644.6533874113805,
+            "net_realized": -1284.1878431613836,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -1284.1878431613836,
+            "total_costs": 644.6533874113805
+          },
+          "MSFT": {
+            "closed_trades": 3,
+            "open_trades": 0,
+            "win_rate": 0.6666666666666666,
+            "gross_realized": 736.2632010000002,
+            "closed_costs": 52.40986199754781,
+            "net_realized": 683.8533390024525,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 683.8533390024525,
+            "total_costs": 52.40986199754781
+          },
+          "GOOGL": {
+            "closed_trades": 8,
+            "open_trades": 0,
+            "win_rate": 0.125,
+            "gross_realized": -4583.7401129,
+            "closed_costs": 181.92486001052697,
+            "net_realized": -4765.664972910527,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -4765.664972910527,
+            "total_costs": 181.92486001052697
+          },
+          "META": {
+            "closed_trades": 26,
+            "open_trades": 0,
+            "win_rate": 0.5769230769230769,
+            "gross_realized": 961.7809870000042,
+            "closed_costs": 617.621209991771,
+            "net_realized": 344.15977700823316,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 344.15977700823316,
+            "total_costs": 617.621209991771
+          },
+          "AMZN": {
+            "closed_trades": 50,
+            "open_trades": 0,
+            "win_rate": 0.5,
+            "gross_realized": -2306.375524549996,
+            "closed_costs": 1264.239059923308,
+            "net_realized": -3570.614584473304,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -3570.614584473304,
+            "total_costs": 1264.239059923308
+          },
+          "TSLA": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          }
+        }
+      },
+      "performance_2022": {
+        "return_pct": -0.24582382890595986,
+        "max_drawdown_pct": -0.24582382890595986
+      },
+      "cv_metrics_summary": {
+        "mean_accuracy": 0.4982,
+        "mean_roc_auc": 0.4886,
+        "mean_strategy_sharpe": 0.0959,
+        "per_ticker": {
+          "NVDA": {
+            "accuracy": 0.5076660988074957,
+            "roc_auc": 0.4837143897996357,
+            "precision": 0.5296343001261034,
+            "recall": 0.672,
+            "f1": 0.5923836389280677,
+            "strategy_sharpe": 0.5054771563179996
+          },
+          "AAPL": {
+            "accuracy": 0.49829642248722317,
+            "roc_auc": 0.4778893594725581,
+            "precision": 0.5172413793103449,
+            "recall": 0.7269789983844911,
+            "f1": 0.6044325050369376,
+            "strategy_sharpe": 0.1958378208176864
+          },
+          "MSFT": {
+            "accuracy": 0.489778534923339,
+            "roc_auc": 0.48147421760821,
+            "precision": 0.5125786163522013,
+            "recall": 0.2685337726523888,
+            "f1": 0.35243243243243244,
+            "strategy_sharpe": -0.16070226576616337
+          },
+          "GOOGL": {
+            "accuracy": 0.47700170357751276,
+            "roc_auc": 0.49395212889716145,
+            "precision": 0.5,
+            "recall": 0.13680781758957655,
+            "f1": 0.21483375959079284,
+            "strategy_sharpe": -0.6112022455288879
+          },
+          "META": {
+            "accuracy": 0.5008517887563884,
+            "roc_auc": 0.4878998512181514,
+            "precision": 0.5134803921568627,
+            "recall": 0.6891447368421053,
+            "f1": 0.5884831460674157,
+            "strategy_sharpe": 0.1847702993951174
+          },
+          "AMZN": {
+            "accuracy": 0.5136286201022147,
+            "roc_auc": 0.4913257796782875,
+            "precision": 0.5124045801526718,
+            "recall": 0.8994974874371859,
+            "f1": 0.652887537993921,
+            "strategy_sharpe": 0.4090690194981007
+          },
+          "TSLA": {
+            "accuracy": 0.5,
+            "roc_auc": 0.5041669933473298,
+            "precision": 0.528,
+            "recall": 0.21963394342762063,
+            "f1": 0.3102232667450059,
+            "strategy_sharpe": 0.14788015207008745
+          }
+        }
+      },
+      "top_10_shap_features": [
+        {
+          "rank": 1,
+          "feature": "volume_ratio",
+          "mean_abs_shap": 0.07413499802350998
+        },
+        {
+          "rank": 2,
+          "feature": "rsi_slope",
+          "mean_abs_shap": 0.062376998364925385
+        },
+        {
+          "rank": 3,
+          "feature": "return_21d",
+          "mean_abs_shap": 0.057114001363515854
+        },
+        {
+          "rank": 4,
+          "feature": "return_5d",
+          "mean_abs_shap": 0.049479998648166656
+        },
+        {
+          "rank": 5,
+          "feature": "Close_FFD",
+          "mean_abs_shap": 0.04836200177669525
+        },
+        {
+          "rank": 6,
+          "feature": "volatility_21d",
+          "mean_abs_shap": 0.04600200057029724
+        },
+        {
+          "rank": 7,
+          "feature": "stochastic_oscillator",
+          "mean_abs_shap": 0.044346000999212265
+        },
+        {
+          "rank": 8,
+          "feature": "macd",
+          "mean_abs_shap": 0.04393799975514412
+        },
+        {
+          "rank": 9,
+          "feature": "rsi",
+          "mean_abs_shap": 0.043223001062870026
+        },
+        {
+          "rank": 10,
+          "feature": "return_1d",
+          "mean_abs_shap": 0.04275299981236458
+        }
+      ],
+      "collinearity_analysis": {
+        "max_pairwise_correlation": 1.0,
+        "mean_pairwise_correlation": 0.2269,
+        "collinear_pairs_count": 21,
+        "collinear_pairs": [
+          {
+            "feature_a": "ma7",
+            "feature_b": "ma21",
+            "correlation": 0.9917
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "sma200",
+            "correlation": 0.8622
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9868
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9811
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "Close_FFD",
+            "correlation": 0.7095
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "sma200",
+            "correlation": 0.8753
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9931
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9915
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.8748
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.8626
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "stochastic_oscillator",
+            "correlation": 0.8196
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "return_21d",
+            "correlation": 0.7529
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "ma_spread",
+            "correlation": 0.8441
+          },
+          {
+            "feature_a": "macd",
+            "feature_b": "return_21d",
+            "correlation": 0.8147
+          },
+          {
+            "feature_a": "macd",
+            "feature_b": "ma_spread",
+            "correlation": 0.7898
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9693
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "atr",
+            "correlation": 0.7037
+          },
+          {
+            "feature_a": "stochastic_oscillator",
+            "feature_b": "return_5d",
+            "correlation": 0.7353
+          },
+          {
+            "feature_a": "return_21d",
+            "feature_b": "ma_spread",
+            "correlation": 0.8495
+          },
+          {
+            "feature_a": "volatility_21d",
+            "feature_b": "atr_ratio",
+            "correlation": 0.7932
+          },
+          {
+            "feature_a": "vix_close",
+            "feature_b": "vix_ma5",
+            "correlation": 0.9467
+          }
+        ]
+      }
+    },
+    "config_2_pure_technical": {
+      "metadata": {
+        "id": "config_2_pure_technical",
+        "name": "Config 2: Pure Technical Momentum",
+        "features": [
+          "ma7",
+          "ma21",
+          "sma200",
+          "price_to_sma200",
+          "ma_spread",
+          "rsi",
+          "rsi_slope",
+          "macd",
+          "stochastic_oscillator",
+          "return_1d",
+          "return_5d",
+          "return_21d",
+          "bollinger_upper",
+          "bollinger_lower",
+          "atr",
+          "atr_ratio",
+          "volatility_21d",
+          "volume_ratio"
+        ],
+        "feature_count": 18,
+        "description": "18 Pure Technical features (Zero Sentiment, Zero VIX, Zero FFD)"
+      },
+      "portfolio_metrics": {
+        "final_equity": 54170.15,
+        "total_net_pnl": -15829.85,
+        "gross_realized_pnl": -13326.36,
+        "total_return": -0.2261,
+        "annualized_return": -0.0535,
+        "max_drawdown": -0.3192,
+        "sharpe_ratio": -0.5309,
+        "sortino_ratio": -0.433,
+        "calmar_ratio": 0.1676,
+        "total_trades": 127,
+        "closed_trades": 126,
+        "terminal_open_trades": 1,
+        "win_rate": 0.4444,
+        "total_transaction_costs": 2503.49,
+        "itemized_frictions": {
+          "sec_fees": 43.9,
+          "finra_fees": 2.06,
+          "spread_costs": 2139.02,
+          "slippage_costs": 318.51,
+          "total_frictions": 2503.49
+        },
+        "diagnostic_counts": {
+          "total_candidates": 1458,
+          "cost_hurdle_vetoes": 123,
+          "macro_regime_vetoes": 663,
+          "sector_cap_vetoes": 18,
+          "gross_leverage_vetoes": 0,
+          "cash_buffer_vetoes": 0,
+          "orders_accepted": 127,
+          "stop_loss_exits": 54,
+          "gap_down_exits": 17,
+          "take_profit_exits": 55
+        },
+        "per_ticker_stats": {
+          "NVDA": {
+            "closed_trades": 17,
+            "open_trades": 0,
+            "win_rate": 0.35294117647058826,
+            "gross_realized": -5028.252488179996,
+            "closed_costs": 335.3599046968264,
+            "net_realized": -5363.612392876823,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -5363.612392876823,
+            "total_costs": 335.3599046968264
+          },
+          "AAPL": {
+            "closed_trades": 30,
+            "open_trades": 0,
+            "win_rate": 0.4,
+            "gross_realized": -968.9496287500018,
+            "closed_costs": 579.0318383117958,
+            "net_realized": -1547.9814670617975,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -1547.9814670617975,
+            "total_costs": 579.0318383117958
+          },
+          "MSFT": {
+            "closed_trades": 5,
+            "open_trades": 0,
+            "win_rate": 0.8,
+            "gross_realized": 1293.128538000001,
+            "closed_costs": 69.83286287733627,
+            "net_realized": 1223.2956751226648,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 1223.2956751226648,
+            "total_costs": 69.83286287733627
+          },
+          "GOOGL": {
+            "closed_trades": 4,
+            "open_trades": 0,
+            "win_rate": 0.25,
+            "gross_realized": -740.4871122000004,
+            "closed_costs": 86.6061521355588,
+            "net_realized": -827.0932643355592,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -827.0932643355592,
+            "total_costs": 86.6061521355588
+          },
+          "META": {
+            "closed_trades": 21,
+            "open_trades": 0,
+            "win_rate": 0.5238095238095238,
+            "gross_realized": -5253.887844499996,
+            "closed_costs": 401.8592575345376,
+            "net_realized": -5655.747102034534,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -5655.747102034534,
+            "total_costs": 401.8592575345376
+          },
+          "AMZN": {
+            "closed_trades": 45,
+            "open_trades": 0,
+            "win_rate": 0.4444444444444444,
+            "gross_realized": -2943.9739864000044,
+            "closed_costs": 975.719221130572,
+            "net_realized": -3919.6932075305763,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -3919.6932075305763,
+            "total_costs": 975.719221130572
+          },
+          "TSLA": {
+            "closed_trades": 4,
+            "open_trades": 1,
+            "win_rate": 0.5,
+            "gross_realized": 316.05889509999736,
+            "closed_costs": 47.663333220539776,
+            "net_realized": 268.3955618794576,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 7.4166624,
+            "terminal_net_unrealized": -7.4166624,
+            "total_net_pnl": 260.9788994794576,
+            "total_costs": 55.079995620539776
+          }
+        }
+      },
+      "performance_2022": {
+        "return_pct": -0.274818139306588,
+        "max_drawdown_pct": -0.274818139306588
+      },
+      "cv_metrics_summary": {
+        "mean_accuracy": 0.4983,
+        "mean_roc_auc": 0.4972,
+        "mean_strategy_sharpe": 0.0671,
+        "per_ticker": {
+          "NVDA": {
+            "accuracy": 0.5110732538330494,
+            "roc_auc": 0.48474754098360656,
+            "precision": 0.5284916201117319,
+            "recall": 0.7568,
+            "f1": 0.6223684210526316,
+            "strategy_sharpe": 0.574650043791433
+          },
+          "AAPL": {
+            "accuracy": 0.5110732538330494,
+            "roc_auc": 0.49332838492773873,
+            "precision": 0.5297225891677675,
+            "recall": 0.6478190630048465,
+            "f1": 0.5828488372093024,
+            "strategy_sharpe": 0.5607900152464701
+          },
+          "MSFT": {
+            "accuracy": 0.4846678023850085,
+            "roc_auc": 0.4955937344734708,
+            "precision": 0.5018382352941176,
+            "recall": 0.4497528830313015,
+            "f1": 0.474370112945265,
+            "strategy_sharpe": -0.2974246487198773
+          },
+          "GOOGL": {
+            "accuracy": 0.4727427597955707,
+            "roc_auc": 0.5046882270823638,
+            "precision": 0.48936170212765956,
+            "recall": 0.18729641693811075,
+            "f1": 0.270906949352179,
+            "strategy_sharpe": -0.7382788065435223
+          },
+          "META": {
+            "accuracy": 0.5110732538330494,
+            "roc_auc": 0.49597678770689974,
+            "precision": 0.5191011235955056,
+            "recall": 0.7598684210526315,
+            "f1": 0.616822429906542,
+            "strategy_sharpe": 0.4485373311843111
+          },
+          "AMZN": {
+            "accuracy": 0.510221465076661,
+            "roc_auc": 0.4875083098914561,
+            "precision": 0.509927797833935,
+            "recall": 0.9463986599664992,
+            "f1": 0.6627565982404692,
+            "strategy_sharpe": 0.3178344103526851
+          },
+          "TSLA": {
+            "accuracy": 0.48722316865417375,
+            "roc_auc": 0.5188385849064823,
+            "precision": 0.48936170212765956,
+            "recall": 0.03826955074875208,
+            "f1": 0.07098765432098765,
+            "strategy_sharpe": -0.39618627983633586
+          }
+        }
+      },
+      "top_10_shap_features": [
+        {
+          "rank": 1,
+          "feature": "volume_ratio",
+          "mean_abs_shap": 0.08401300013065338
+        },
+        {
+          "rank": 2,
+          "feature": "rsi_slope",
+          "mean_abs_shap": 0.07080599665641785
+        },
+        {
+          "rank": 3,
+          "feature": "return_21d",
+          "mean_abs_shap": 0.06670299917459488
+        },
+        {
+          "rank": 4,
+          "feature": "return_5d",
+          "mean_abs_shap": 0.055973999202251434
+        },
+        {
+          "rank": 5,
+          "feature": "price_to_sma200",
+          "mean_abs_shap": 0.052257001399993896
+        },
+        {
+          "rank": 6,
+          "feature": "return_1d",
+          "mean_abs_shap": 0.051601000130176544
+        },
+        {
+          "rank": 7,
+          "feature": "volatility_21d",
+          "mean_abs_shap": 0.04938900098204613
+        },
+        {
+          "rank": 8,
+          "feature": "rsi",
+          "mean_abs_shap": 0.04934300109744072
+        },
+        {
+          "rank": 9,
+          "feature": "stochastic_oscillator",
+          "mean_abs_shap": 0.048900000751018524
+        },
+        {
+          "rank": 10,
+          "feature": "macd",
+          "mean_abs_shap": 0.04473000019788742
+        }
+      ],
+      "collinearity_analysis": {
+        "max_pairwise_correlation": 1.0,
+        "mean_pairwise_correlation": 0.2599,
+        "collinear_pairs_count": 19,
+        "collinear_pairs": [
+          {
+            "feature_a": "ma7",
+            "feature_b": "ma21",
+            "correlation": 0.9917
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "sma200",
+            "correlation": 0.8622
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9868
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9811
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "sma200",
+            "correlation": 0.8753
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9931
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9915
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.8748
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.8626
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "rsi",
+            "correlation": 0.8441
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "macd",
+            "correlation": 0.7898
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "return_21d",
+            "correlation": 0.8495
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "stochastic_oscillator",
+            "correlation": 0.8196
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "return_21d",
+            "correlation": 0.7529
+          },
+          {
+            "feature_a": "macd",
+            "feature_b": "return_21d",
+            "correlation": 0.8147
+          },
+          {
+            "feature_a": "stochastic_oscillator",
+            "feature_b": "return_5d",
+            "correlation": 0.7353
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9693
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "atr",
+            "correlation": 0.7037
+          },
+          {
+            "feature_a": "atr_ratio",
+            "feature_b": "volatility_21d",
+            "correlation": 0.7932
+          }
+        ]
+      }
+    },
+    "config_3_technical_microstructure": {
+      "metadata": {
+        "id": "config_3_technical_microstructure",
+        "name": "Config 3: Technical + Microstructure / Order Flow",
+        "features": [
+          "ma7",
+          "ma21",
+          "sma200",
+          "price_to_sma200",
+          "ma_spread",
+          "rsi",
+          "rsi_slope",
+          "macd",
+          "stochastic_oscillator",
+          "return_1d",
+          "return_5d",
+          "return_21d",
+          "bollinger_upper",
+          "bollinger_lower",
+          "atr",
+          "atr_ratio",
+          "volatility_21d",
+          "volume_ratio",
+          "poc_distance_pct",
+          "vwap_distance_pct",
+          "vpin_proxy",
+          "alpha_money_flow_accel",
+          "alpha_vol_skew_20d",
+          "alpha_range_vol_ratio"
+        ],
+        "feature_count": 24,
+        "description": "24 Features (18 Tech + 6 Order Flow / VPVR / VPIN / CMF Acceleration)"
+      },
+      "portfolio_metrics": {
+        "final_equity": 62830.13,
+        "total_net_pnl": -7169.87,
+        "gross_realized_pnl": -3963.24,
+        "total_return": -0.1024,
+        "annualized_return": -0.0229,
+        "max_drawdown": -0.2595,
+        "sharpe_ratio": -0.2042,
+        "sortino_ratio": -0.1782,
+        "calmar_ratio": 0.0883,
+        "total_trades": 128,
+        "closed_trades": 128,
+        "terminal_open_trades": 0,
+        "win_rate": 0.5234,
+        "total_transaction_costs": 3206.64,
+        "itemized_frictions": {
+          "sec_fees": 49.79,
+          "finra_fees": 2.24,
+          "spread_costs": 2796.03,
+          "slippage_costs": 358.58,
+          "total_frictions": 3206.64
+        },
+        "diagnostic_counts": {
+          "total_candidates": 1391,
+          "cost_hurdle_vetoes": 84,
+          "macro_regime_vetoes": 616,
+          "sector_cap_vetoes": 21,
+          "gross_leverage_vetoes": 0,
+          "cash_buffer_vetoes": 0,
+          "orders_accepted": 128,
+          "stop_loss_exits": 46,
+          "gap_down_exits": 15,
+          "take_profit_exits": 67
+        },
+        "per_ticker_stats": {
+          "NVDA": {
+            "closed_trades": 18,
+            "open_trades": 0,
+            "win_rate": 0.5,
+            "gross_realized": -1582.7451303999983,
+            "closed_costs": 497.48679001631274,
+            "net_realized": -2080.231920416311,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -2080.231920416311,
+            "total_costs": 497.48679001631274
+          },
+          "AAPL": {
+            "closed_trades": 26,
+            "open_trades": 0,
+            "win_rate": 0.5,
+            "gross_realized": 539.7974564500001,
+            "closed_costs": 603.4100713462045,
+            "net_realized": -63.61261489620438,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -63.61261489620438,
+            "total_costs": 603.4100713462045
+          },
+          "MSFT": {
+            "closed_trades": 7,
+            "open_trades": 0,
+            "win_rate": 0.7142857142857143,
+            "gross_realized": 1940.8000743999999,
+            "closed_costs": 120.10607353752881,
+            "net_realized": 1820.694000862471,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 1820.694000862471,
+            "total_costs": 120.10607353752881
+          },
+          "GOOGL": {
+            "closed_trades": 4,
+            "open_trades": 0,
+            "win_rate": 0.75,
+            "gross_realized": 1275.4757191999975,
+            "closed_costs": 68.6364855654929,
+            "net_realized": 1206.8392336345046,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 1206.8392336345046,
+            "total_costs": 68.6364855654929
+          },
+          "META": {
+            "closed_trades": 15,
+            "open_trades": 0,
+            "win_rate": 0.4666666666666667,
+            "gross_realized": -5820.978578,
+            "closed_costs": 387.32100421536444,
+            "net_realized": -6208.299582215364,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -6208.299582215364,
+            "total_costs": 387.32100421536444
+          },
+          "AMZN": {
+            "closed_trades": 55,
+            "open_trades": 0,
+            "win_rate": 0.5454545454545454,
+            "gross_realized": 2431.677462500003,
+            "closed_costs": 1498.1158164712024,
+            "net_realized": 933.5616460288006,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 933.5616460288006,
+            "total_costs": 1498.1158164712024
+          },
+          "TSLA": {
+            "closed_trades": 3,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": -2747.266112250001,
+            "closed_costs": 31.55947371521945,
+            "net_realized": -2778.8255859652204,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -2778.8255859652204,
+            "total_costs": 31.55947371521945
+          }
+        }
+      },
+      "performance_2022": {
+        "return_pct": -0.2285955785742072,
+        "max_drawdown_pct": -0.2285955785742072
+      },
+      "cv_metrics_summary": {
+        "mean_accuracy": 0.5022,
+        "mean_roc_auc": 0.497,
+        "mean_strategy_sharpe": 0.1984,
+        "per_ticker": {
+          "NVDA": {
+            "accuracy": 0.5332197614991482,
+            "roc_auc": 0.5125143897996358,
+            "precision": 0.5459976105137395,
+            "recall": 0.7312,
+            "f1": 0.625170998632011,
+            "strategy_sharpe": 1.1862820132249117
+          },
+          "AAPL": {
+            "accuracy": 0.5093696763202725,
+            "roc_auc": 0.4954052598640645,
+            "precision": 0.5332302936630603,
+            "recall": 0.5573505654281099,
+            "f1": 0.5450236966824644,
+            "strategy_sharpe": 0.5398847225168779
+          },
+          "MSFT": {
+            "accuracy": 0.4948892674616695,
+            "roc_auc": 0.49747507765080523,
+            "precision": 0.5153508771929824,
+            "recall": 0.3871499176276771,
+            "f1": 0.44214487300094074,
+            "strategy_sharpe": 0.018378418860438953
+          },
+          "GOOGL": {
+            "accuracy": 0.47103918228279384,
+            "roc_auc": 0.4889076314564914,
+            "precision": 0.48066298342541436,
+            "recall": 0.14169381107491857,
+            "f1": 0.2188679245283019,
+            "strategy_sharpe": -0.8397469166000306
+          },
+          "META": {
+            "accuracy": 0.5008517887563884,
+            "roc_auc": 0.4695767272642738,
+            "precision": 0.5126436781609195,
+            "recall": 0.7335526315789473,
+            "f1": 0.6035182679296346,
+            "strategy_sharpe": 0.18077133816039925
+          },
+          "AMZN": {
+            "accuracy": 0.5110732538330494,
+            "roc_auc": 0.4910195111896862,
+            "precision": 0.5106580166821131,
+            "recall": 0.9229480737018425,
+            "f1": 0.6575178997613366,
+            "strategy_sharpe": 0.3418960062679335
+          },
+          "TSLA": {
+            "accuracy": 0.4948892674616695,
+            "roc_auc": 0.5244139348903659,
+            "precision": 0.5103626943005182,
+            "recall": 0.3277870216306156,
+            "f1": 0.39918946301925023,
+            "strategy_sharpe": -0.03837625515388243
+          }
+        }
+      },
+      "top_10_shap_features": [
+        {
+          "rank": 1,
+          "feature": "volume_ratio",
+          "mean_abs_shap": 0.06733199954032898
+        },
+        {
+          "rank": 2,
+          "feature": "rsi_slope",
+          "mean_abs_shap": 0.06199200078845024
+        },
+        {
+          "rank": 3,
+          "feature": "vpin_proxy",
+          "mean_abs_shap": 0.05145899951457977
+        },
+        {
+          "rank": 4,
+          "feature": "alpha_vol_skew_20d",
+          "mean_abs_shap": 0.048514001071453094
+        },
+        {
+          "rank": 5,
+          "feature": "return_21d",
+          "mean_abs_shap": 0.04764899984002113
+        },
+        {
+          "rank": 6,
+          "feature": "price_to_sma200",
+          "mean_abs_shap": 0.046073999255895615
+        },
+        {
+          "rank": 7,
+          "feature": "volatility_21d",
+          "mean_abs_shap": 0.04602399840950966
+        },
+        {
+          "rank": 8,
+          "feature": "alpha_range_vol_ratio",
+          "mean_abs_shap": 0.04256400093436241
+        },
+        {
+          "rank": 9,
+          "feature": "return_5d",
+          "mean_abs_shap": 0.04041000083088875
+        },
+        {
+          "rank": 10,
+          "feature": "return_1d",
+          "mean_abs_shap": 0.03985200077295303
+        }
+      ],
+      "collinearity_analysis": {
+        "max_pairwise_correlation": 1.0,
+        "mean_pairwise_correlation": 0.2378,
+        "collinear_pairs_count": 29,
+        "collinear_pairs": [
+          {
+            "feature_a": "ma7",
+            "feature_b": "ma21",
+            "correlation": 0.9917
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "sma200",
+            "correlation": 0.8622
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9868
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9811
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "poc_distance_pct",
+            "correlation": 0.9944
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "sma200",
+            "correlation": 0.8753
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9931
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9915
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "poc_distance_pct",
+            "correlation": 0.9823
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.8748
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.8626
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "poc_distance_pct",
+            "correlation": 0.8555
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "rsi",
+            "correlation": 0.8441
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "macd",
+            "correlation": 0.7898
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "return_21d",
+            "correlation": 0.8495
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "vwap_distance_pct",
+            "correlation": 0.8187
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "stochastic_oscillator",
+            "correlation": 0.8196
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "return_21d",
+            "correlation": 0.7529
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "vwap_distance_pct",
+            "correlation": 0.8837
+          },
+          {
+            "feature_a": "macd",
+            "feature_b": "return_21d",
+            "correlation": 0.8147
+          },
+          {
+            "feature_a": "stochastic_oscillator",
+            "feature_b": "return_5d",
+            "correlation": 0.7353
+          },
+          {
+            "feature_a": "stochastic_oscillator",
+            "feature_b": "vwap_distance_pct",
+            "correlation": 0.8796
+          },
+          {
+            "feature_a": "return_5d",
+            "feature_b": "vwap_distance_pct",
+            "correlation": 0.7541
+          },
+          {
+            "feature_a": "return_21d",
+            "feature_b": "vwap_distance_pct",
+            "correlation": 0.8009
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9693
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "atr",
+            "correlation": 0.7037
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "poc_distance_pct",
+            "correlation": 0.978
+          },
+          {
+            "feature_a": "bollinger_lower",
+            "feature_b": "poc_distance_pct",
+            "correlation": 0.9712
+          },
+          {
+            "feature_a": "atr_ratio",
+            "feature_b": "volatility_21d",
+            "correlation": 0.7932
+          }
+        ]
+      }
+    },
+    "config_4_technical_alpha158": {
+      "metadata": {
+        "id": "config_4_technical_alpha158",
+        "name": "Config 4: Technical + Top Alpha158 Factors",
+        "features": [
+          "ma7",
+          "ma21",
+          "sma200",
+          "price_to_sma200",
+          "ma_spread",
+          "rsi",
+          "rsi_slope",
+          "macd",
+          "stochastic_oscillator",
+          "return_1d",
+          "return_5d",
+          "return_21d",
+          "bollinger_upper",
+          "bollinger_lower",
+          "atr",
+          "atr_ratio",
+          "volatility_21d",
+          "volume_ratio",
+          "CORR5",
+          "CORD20",
+          "WVMA10",
+          "KLOW2",
+          "KSFT2"
+        ],
+        "feature_count": 23,
+        "description": "23 Features (18 Tech + 5 Orthogonal Qlib Alpha158 Factors: CORR5, CORD20, WVMA10, KLOW2, KSFT2)"
+      },
+      "portfolio_metrics": {
+        "final_equity": 61174.59,
+        "total_net_pnl": -8825.41,
+        "gross_realized_pnl": -5401.03,
+        "total_return": -0.1261,
+        "annualized_return": -0.0285,
+        "max_drawdown": -0.2764,
+        "sharpe_ratio": -0.2195,
+        "sortino_ratio": -0.2127,
+        "calmar_ratio": 0.1031,
+        "total_trades": 163,
+        "closed_trades": 162,
+        "terminal_open_trades": 1,
+        "win_rate": 0.5,
+        "total_transaction_costs": 3594.89,
+        "itemized_frictions": {
+          "sec_fees": 58.88,
+          "finra_fees": 2.97,
+          "spread_costs": 3107.57,
+          "slippage_costs": 425.46,
+          "total_frictions": 3594.89
+        },
+        "diagnostic_counts": {
+          "total_candidates": 1642,
+          "cost_hurdle_vetoes": 105,
+          "macro_regime_vetoes": 698,
+          "sector_cap_vetoes": 25,
+          "gross_leverage_vetoes": 0,
+          "cash_buffer_vetoes": 0,
+          "orders_accepted": 163,
+          "stop_loss_exits": 60,
+          "gap_down_exits": 22,
+          "take_profit_exits": 80
+        },
+        "per_ticker_stats": {
+          "NVDA": {
+            "closed_trades": 35,
+            "open_trades": 1,
+            "win_rate": 0.5142857142857142,
+            "gross_realized": -1640.4787308799978,
+            "closed_costs": 775.8249258294711,
+            "net_realized": -2416.3036567094687,
+            "terminal_gross_unrealized": 170.5099999999992,
+            "terminal_entry_costs": 30.515999927620673,
+            "terminal_net_unrealized": 139.99400007237853,
+            "total_net_pnl": -2276.30965663709,
+            "total_costs": 806.3409257570918
+          },
+          "AAPL": {
+            "closed_trades": 33,
+            "open_trades": 0,
+            "win_rate": 0.5151515151515151,
+            "gross_realized": 1135.8947685999974,
+            "closed_costs": 614.0530897246966,
+            "net_realized": 521.8416788753008,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 521.8416788753008,
+            "total_costs": 614.0530897246966
+          },
+          "MSFT": {
+            "closed_trades": 6,
+            "open_trades": 0,
+            "win_rate": 0.3333333333333333,
+            "gross_realized": -1456.7735839999993,
+            "closed_costs": 185.9071285853248,
+            "net_realized": -1642.6807125853243,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -1642.6807125853243,
+            "total_costs": 185.9071285853248
+          },
+          "GOOGL": {
+            "closed_trades": 5,
+            "open_trades": 0,
+            "win_rate": 0.6,
+            "gross_realized": 668.7700248000006,
+            "closed_costs": 108.93331878754384,
+            "net_realized": 559.8367060124567,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 559.8367060124567,
+            "total_costs": 108.93331878754384
+          },
+          "META": {
+            "closed_trades": 11,
+            "open_trades": 0,
+            "win_rate": 0.36363636363636365,
+            "gross_realized": -3777.6752069999984,
+            "closed_costs": 252.32981518226342,
+            "net_realized": -4030.0050221822617,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -4030.0050221822617,
+            "total_costs": 252.32981518226342
+          },
+          "AMZN": {
+            "closed_trades": 65,
+            "open_trades": 0,
+            "win_rate": 0.5230769230769231,
+            "gross_realized": 462.0188680999944,
+            "closed_costs": 1529.4389879490425,
+            "net_realized": -1067.4201198490482,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -1067.4201198490482,
+            "total_costs": 1529.4389879490425
+          },
+          "TSLA": {
+            "closed_trades": 7,
+            "open_trades": 0,
+            "win_rate": 0.42857142857142855,
+            "gross_realized": -792.7900756500021,
+            "closed_costs": 97.88614313453294,
+            "net_realized": -890.6762187845351,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -890.6762187845351,
+            "total_costs": 97.88614313453294
+          }
+        }
+      },
+      "performance_2022": {
+        "return_pct": -0.26602315798255893,
+        "max_drawdown_pct": -0.26602315798255893
+      },
+      "cv_metrics_summary": {
+        "mean_accuracy": 0.5011,
+        "mean_roc_auc": 0.5048,
+        "mean_strategy_sharpe": 0.1623,
+        "per_ticker": {
+          "NVDA": {
+            "accuracy": 0.5187393526405452,
+            "roc_auc": 0.5067438979963571,
+            "precision": 0.538560411311054,
+            "recall": 0.6704,
+            "f1": 0.5972915181753385,
+            "strategy_sharpe": 0.8145923040297556
+          },
+          "AAPL": {
+            "accuracy": 0.4940374787052811,
+            "roc_auc": 0.47407763175129897,
+            "precision": 0.5148632580261593,
+            "recall": 0.6995153473344103,
+            "f1": 0.5931506849315068,
+            "strategy_sharpe": 0.08381847329257737
+          },
+          "MSFT": {
+            "accuracy": 0.4846678023850085,
+            "roc_auc": 0.5028372688998719,
+            "precision": 0.5033783783783784,
+            "recall": 0.24546952224052718,
+            "f1": 0.3300110741971207,
+            "strategy_sharpe": -0.3469795441600631
+          },
+          "GOOGL": {
+            "accuracy": 0.479557069846678,
+            "roc_auc": 0.5077143438808748,
+            "precision": 0.5071090047393365,
+            "recall": 0.1742671009771987,
+            "f1": 0.2593939393939394,
+            "strategy_sharpe": -0.4906890153724916
+          },
+          "META": {
+            "accuracy": 0.5255536626916525,
+            "roc_auc": 0.5372710154361169,
+            "precision": 0.5245428296438883,
+            "recall": 0.8963815789473685,
+            "f1": 0.6618093503339405,
+            "strategy_sharpe": 0.7860338261974292
+          },
+          "AMZN": {
+            "accuracy": 0.510221465076661,
+            "roc_auc": 0.4826399472811777,
+            "precision": 0.5117021276595745,
+            "recall": 0.8056951423785594,
+            "f1": 0.6258945998698764,
+            "strategy_sharpe": 0.33730095217058986
+          },
+          "TSLA": {
+            "accuracy": 0.4948892674616695,
+            "roc_auc": 0.5225278985286304,
+            "precision": 0.5392156862745098,
+            "recall": 0.09151414309484193,
+            "f1": 0.15647226173541964,
+            "strategy_sharpe": -0.04817221118075226
+          }
+        }
+      },
+      "top_10_shap_features": [
+        {
+          "rank": 1,
+          "feature": "KSFT2",
+          "mean_abs_shap": 0.07558400183916092
+        },
+        {
+          "rank": 2,
+          "feature": "WVMA10",
+          "mean_abs_shap": 0.061980001628398895
+        },
+        {
+          "rank": 3,
+          "feature": "KLOW2",
+          "mean_abs_shap": 0.06179799884557724
+        },
+        {
+          "rank": 4,
+          "feature": "volume_ratio",
+          "mean_abs_shap": 0.06021599844098091
+        },
+        {
+          "rank": 5,
+          "feature": "rsi_slope",
+          "mean_abs_shap": 0.057992998510599136
+        },
+        {
+          "rank": 6,
+          "feature": "CORR5",
+          "mean_abs_shap": 0.0520550012588501
+        },
+        {
+          "rank": 7,
+          "feature": "return_5d",
+          "mean_abs_shap": 0.04694100096821785
+        },
+        {
+          "rank": 8,
+          "feature": "return_21d",
+          "mean_abs_shap": 0.04543500021100044
+        },
+        {
+          "rank": 9,
+          "feature": "ma_spread",
+          "mean_abs_shap": 0.04373599961400032
+        },
+        {
+          "rank": 10,
+          "feature": "macd",
+          "mean_abs_shap": 0.04203600063920021
+        }
+      ],
+      "collinearity_analysis": {
+        "max_pairwise_correlation": 1.0,
+        "mean_pairwise_correlation": 0.2183,
+        "collinear_pairs_count": 21,
+        "collinear_pairs": [
+          {
+            "feature_a": "ma7",
+            "feature_b": "ma21",
+            "correlation": 0.9917
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "sma200",
+            "correlation": 0.8622
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9868
+          },
+          {
+            "feature_a": "ma7",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9811
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "sma200",
+            "correlation": 0.8753
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.9931
+          },
+          {
+            "feature_a": "ma21",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9915
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_upper",
+            "correlation": 0.8748
+          },
+          {
+            "feature_a": "sma200",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.8626
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "rsi",
+            "correlation": 0.8441
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "macd",
+            "correlation": 0.7898
+          },
+          {
+            "feature_a": "ma_spread",
+            "feature_b": "return_21d",
+            "correlation": 0.8495
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "stochastic_oscillator",
+            "correlation": 0.8196
+          },
+          {
+            "feature_a": "rsi",
+            "feature_b": "return_21d",
+            "correlation": 0.7529
+          },
+          {
+            "feature_a": "macd",
+            "feature_b": "return_21d",
+            "correlation": 0.8147
+          },
+          {
+            "feature_a": "stochastic_oscillator",
+            "feature_b": "return_5d",
+            "correlation": 0.7353
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "bollinger_lower",
+            "correlation": 0.9693
+          },
+          {
+            "feature_a": "bollinger_upper",
+            "feature_b": "atr",
+            "correlation": 0.7037
+          },
+          {
+            "feature_a": "atr_ratio",
+            "feature_b": "volatility_21d",
+            "correlation": 0.7932
+          },
+          {
+            "feature_a": "atr_ratio",
+            "feature_b": "WVMA10",
+            "correlation": 0.7043
+          },
+          {
+            "feature_a": "volatility_21d",
+            "feature_b": "WVMA10",
+            "correlation": 0.7256
+          }
+        ]
+      }
+    }
+  }
+}

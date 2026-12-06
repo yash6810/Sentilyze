@@ -1,0 +1,52 @@
+{
+  "ticker": "AMZN",
+  "model_format": "xgboost_native_json",
+  "model_file": "AMZN_xgb.json",
+  "calibration_method": "platt_sigmoid",
+  "platt_parameters": {
+    "slope_A": 4.433319319149993,
+    "intercept_B": -0.15903415317639524,
+    "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
+  },
+  "features": [
+    "ma7",
+    "ma21",
+    "sma200",
+    "price_to_sma200",
+    "ma_spread",
+    "rsi",
+    "rsi_slope",
+    "macd",
+    "stochastic_oscillator",
+    "return_1d",
+    "return_5d",
+    "return_21d",
+    "bollinger_upper",
+    "bollinger_lower",
+    "atr",
+    "atr_ratio",
+    "volatility_21d",
+    "volume_ratio",
+    "poc_distance_pct",
+    "vwap_distance_pct",
+    "vpin_proxy",
+    "alpha_money_flow_accel",
+    "alpha_vol_skew_20d",
+    "alpha_range_vol_ratio"
+  ],
+  "features_count": 24,
+  "training_samples": 1174,
+  "training_date_range": [
+    "2022-01-03",
+    "2026-09-08"
+  ],
+  "oof_metrics": {
+    "brier_score": 0.26084,
+    "expected_calibration_error": 0.08293,
+    "accuracy": 0.5026,
+    "roc_auc": 0.4901,
+    "precision": 0.5066,
+    "recall": 0.8342,
+    "f1": 0.6304
+  }
+}

@@ -1,0 +1,1494 @@
+{
+  "experiment_metadata": {
+    "evaluation_window": "2022-01-03 to 2026-09-09",
+    "trading_days": 1175,
+    "universe": [
+      "NVDA",
+      "AAPL",
+      "MSFT",
+      "GOOGL",
+      "META",
+      "AMZN",
+      "TSLA"
+    ],
+    "initial_capital": 70000.0,
+    "feature_set": "Config 3 (24 Features: Technical + Microstructure / Order Flow)",
+    "risk_gates": {
+      "macro_regime": "SPY Close > SPY SMA200",
+      "sector_cap": 0.5,
+      "gross_leverage": 0.8,
+      "cost_hurdle": 2.5
+    }
+  },
+  "phase_a_calibration_diagnostics": {
+    "raw": {
+      "NVDA": {
+        "brier_score": 0.2637,
+        "log_loss": 0.723,
+        "ece": 0.1019,
+        "unique_levels": 1017
+      },
+      "AAPL": {
+        "brier_score": 0.2737,
+        "log_loss": 0.7445,
+        "ece": 0.1445,
+        "unique_levels": 1022
+      },
+      "MSFT": {
+        "brier_score": 0.2634,
+        "log_loss": 0.721,
+        "ece": 0.1119,
+        "unique_levels": 1020
+      },
+      "GOOGL": {
+        "brier_score": 0.2579,
+        "log_loss": 0.7105,
+        "ece": 0.0803,
+        "unique_levels": 1042
+      },
+      "META": {
+        "brier_score": 0.2645,
+        "log_loss": 0.7236,
+        "ece": 0.0938,
+        "unique_levels": 1016
+      },
+      "AMZN": {
+        "brier_score": 0.2609,
+        "log_loss": 0.7168,
+        "ece": 0.0748,
+        "unique_levels": 1024
+      },
+      "TSLA": {
+        "brier_score": 0.2558,
+        "log_loss": 0.7059,
+        "ece": 0.0646,
+        "unique_levels": 982
+      }
+    },
+    "isotonic": {
+      "NVDA": {
+        "brier_score": 0.299,
+        "log_loss": 1.0248,
+        "ece": 0.1274,
+        "unique_levels": 70
+      },
+      "AAPL": {
+        "brier_score": 0.2595,
+        "log_loss": 0.7252,
+        "ece": 0.051,
+        "unique_levels": 58
+      },
+      "MSFT": {
+        "brier_score": 0.2591,
+        "log_loss": 0.7346,
+        "ece": 0.0753,
+        "unique_levels": 62
+      },
+      "GOOGL": {
+        "brier_score": 0.2547,
+        "log_loss": 0.7076,
+        "ece": 0.0549,
+        "unique_levels": 26
+      },
+      "META": {
+        "brier_score": 0.2638,
+        "log_loss": 0.7251,
+        "ece": 0.0677,
+        "unique_levels": 49
+      },
+      "AMZN": {
+        "brier_score": 0.3067,
+        "log_loss": 0.9829,
+        "ece": 0.1634,
+        "unique_levels": 84
+      },
+      "TSLA": {
+        "brier_score": 0.2791,
+        "log_loss": 0.8525,
+        "ece": 0.1075,
+        "unique_levels": 103
+      }
+    },
+    "platt": {
+      "NVDA": {
+        "brier_score": 0.2507,
+        "log_loss": 0.6946,
+        "ece": 0.0186,
+        "unique_levels": 709
+      },
+      "AAPL": {
+        "brier_score": 0.2505,
+        "log_loss": 0.6941,
+        "ece": 0.0327,
+        "unique_levels": 708
+      },
+      "MSFT": {
+        "brier_score": 0.2522,
+        "log_loss": 0.6977,
+        "ece": 0.0352,
+        "unique_levels": 707
+      },
+      "GOOGL": {
+        "brier_score": 0.2545,
+        "log_loss": 0.7022,
+        "ece": 0.0674,
+        "unique_levels": 751
+      },
+      "META": {
+        "brier_score": 0.2515,
+        "log_loss": 0.6962,
+        "ece": 0.017,
+        "unique_levels": 678
+      },
+      "AMZN": {
+        "brier_score": 0.2608,
+        "log_loss": 0.7161,
+        "ece": 0.0829,
+        "unique_levels": 954
+      },
+      "TSLA": {
+        "brier_score": 0.2515,
+        "log_loss": 0.6962,
+        "ece": 0.0544,
+        "unique_levels": 593
+      }
+    }
+  },
+  "phase_b_threshold_sweep": {
+    "th_0.54": {
+      "final_equity": 55018.83,
+      "total_net_pnl": -14981.17,
+      "gross_realized_pnl": -12055.8,
+      "total_return": -0.214,
+      "annualized_return": -0.0503,
+      "max_drawdown": -0.292,
+      "sharpe_ratio": -0.5284,
+      "sortino_ratio": -0.4749,
+      "calmar_ratio": 0.1724,
+      "total_trades": 120,
+      "closed_trades": 118,
+      "terminal_open_trades": 2,
+      "win_rate": 0.4661,
+      "total_transaction_costs": 2425.87,
+      "itemized_frictions": {
+        "sec_fees": 41.76,
+        "finra_fees": 1.96,
+        "spread_costs": 2077.78,
+        "slippage_costs": 304.37,
+        "total_frictions": 2425.87
+      },
+      "diagnostic_counts": {
+        "total_candidates": 1770,
+        "cost_hurdle_vetoes": 325,
+        "macro_regime_vetoes": 695,
+        "sector_cap_vetoes": 5,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 120,
+        "stop_loss_exits": 51,
+        "gap_down_exits": 15,
+        "take_profit_exits": 52
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 24,
+          "open_trades": 0,
+          "win_rate": 0.5,
+          "gross_realized": -506.56895759999685,
+          "closed_costs": 389.4474896810354,
+          "net_realized": -896.0164472810322,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -896.0164472810322,
+          "total_costs": 389.4474896810354
+        },
+        "AAPL": {
+          "closed_trades": 8,
+          "open_trades": 0,
+          "win_rate": 0.5,
+          "gross_realized": 657.4906489999967,
+          "closed_costs": 218.5809789827278,
+          "net_realized": 438.90967001726887,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 438.90967001726887,
+          "total_costs": 218.5809789827278
+        },
+        "MSFT": {
+          "closed_trades": 12,
+          "open_trades": 1,
+          "win_rate": 0.5,
+          "gross_realized": -931.7975149999979,
+          "closed_costs": 330.3035121685157,
+          "net_realized": -1262.1010271685136,
+          "terminal_gross_unrealized": -499.5,
+          "terminal_entry_costs": 7.713468000000001,
+          "terminal_net_unrealized": -507.213468,
+          "total_net_pnl": -1769.3144951685135,
+          "total_costs": 338.01698016851566
+        },
+        "GOOGL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": -926.5571326999999,
+          "closed_costs": 14.50350443939894,
+          "net_realized": -941.0606371393989,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -941.0606371393989,
+          "total_costs": 14.50350443939894
+        },
+        "META": {
+          "closed_trades": 11,
+          "open_trades": 0,
+          "win_rate": 0.36363636363636365,
+          "gross_realized": -6570.522405700004,
+          "closed_costs": 207.39589257876094,
+          "net_realized": -6777.918298278765,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -6777.918298278765,
+          "total_costs": 207.39589257876094
+        },
+        "AMZN": {
+          "closed_trades": 59,
+          "open_trades": 0,
+          "win_rate": 0.4745762711864407,
+          "gross_realized": -2573.9246311500024,
+          "closed_costs": 1214.4160552701974,
+          "net_realized": -3788.3406864201997,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -3788.3406864201997,
+          "total_costs": 1214.4160552701974
+        },
+        "TSLA": {
+          "closed_trades": 3,
+          "open_trades": 1,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -1203.920501600002,
+          "closed_costs": 35.881528451159525,
+          "net_realized": -1239.8020300511614,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 7.6226808,
+          "terminal_net_unrealized": -7.6226808,
+          "total_net_pnl": -1247.4247108511613,
+          "total_costs": 43.50420925115952
+        }
+      }
+    },
+    "th_0.56": {
+      "final_equity": 53742.32,
+      "total_net_pnl": -16257.68,
+      "gross_realized_pnl": -13725.48,
+      "total_return": -0.2323,
+      "annualized_return": -0.0551,
+      "max_drawdown": -0.2819,
+      "sharpe_ratio": -0.6578,
+      "sortino_ratio": -0.5529,
+      "calmar_ratio": 0.1955,
+      "total_trades": 102,
+      "closed_trades": 101,
+      "terminal_open_trades": 1,
+      "win_rate": 0.4554,
+      "total_transaction_costs": 2051.2,
+      "itemized_frictions": {
+        "sec_fees": 36.49,
+        "finra_fees": 1.78,
+        "spread_costs": 1747.73,
+        "slippage_costs": 265.2,
+        "total_frictions": 2051.2
+      },
+      "diagnostic_counts": {
+        "total_candidates": 1123,
+        "cost_hurdle_vetoes": 94,
+        "macro_regime_vetoes": 452,
+        "sector_cap_vetoes": 1,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 102,
+        "stop_loss_exits": 42,
+        "gap_down_exits": 14,
+        "take_profit_exits": 45
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 18,
+          "open_trades": 0,
+          "win_rate": 0.4444444444444444,
+          "gross_realized": -4181.456027699997,
+          "closed_costs": 272.9836741248026,
+          "net_realized": -4454.4397018248,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -4454.4397018248,
+          "total_costs": 272.9836741248026
+        },
+        "AAPL": {
+          "closed_trades": 7,
+          "open_trades": 0,
+          "win_rate": 0.42857142857142855,
+          "gross_realized": -59.62958960000282,
+          "closed_costs": 201.31022022599197,
+          "net_realized": -260.93980982599476,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -260.93980982599476,
+          "total_costs": 201.31022022599197
+        },
+        "MSFT": {
+          "closed_trades": 10,
+          "open_trades": 1,
+          "win_rate": 0.4,
+          "gross_realized": -1631.6668495999993,
+          "closed_costs": 246.9755545524992,
+          "net_realized": -1878.6424041524986,
+          "terminal_gross_unrealized": -481.0,
+          "terminal_entry_costs": 7.427784,
+          "terminal_net_unrealized": -488.427784,
+          "total_net_pnl": -2367.0701881524983,
+          "total_costs": 254.4033385524992
+        },
+        "GOOGL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": -926.5571326999999,
+          "closed_costs": 14.50350443939894,
+          "net_realized": -941.0606371393989,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -941.0606371393989,
+          "total_costs": 14.50350443939894
+        },
+        "META": {
+          "closed_trades": 7,
+          "open_trades": 0,
+          "win_rate": 0.42857142857142855,
+          "gross_realized": -3970.592351000003,
+          "closed_costs": 109.1592570800822,
+          "net_realized": -4079.751608080085,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -4079.751608080085,
+          "total_costs": 109.1592570800822
+        },
+        "AMZN": {
+          "closed_trades": 56,
+          "open_trades": 0,
+          "win_rate": 0.48214285714285715,
+          "gross_realized": -2438.3511998000004,
+          "closed_costs": 1169.2802377141195,
+          "net_realized": -3607.63143751412,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -3607.63143751412,
+          "total_costs": 1169.2802377141195
+        },
+        "TSLA": {
+          "closed_trades": 2,
+          "open_trades": 0,
+          "win_rate": 0.5,
+          "gross_realized": -517.2219297000008,
+          "closed_costs": 29.56091778372234,
+          "net_realized": -546.7828474837231,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -546.7828474837231,
+          "total_costs": 29.56091778372234
+        }
+      }
+    },
+    "th_0.58": {
+      "final_equity": 64857.68,
+      "total_net_pnl": -5142.32,
+      "gross_realized_pnl": -2694.39,
+      "total_return": -0.0735,
+      "annualized_return": -0.0162,
+      "max_drawdown": -0.1926,
+      "sharpe_ratio": -0.215,
+      "sortino_ratio": -0.1799,
+      "calmar_ratio": 0.0843,
+      "total_trades": 74,
+      "closed_trades": 73,
+      "terminal_open_trades": 1,
+      "win_rate": 0.5068,
+      "total_transaction_costs": 1855.93,
+      "itemized_frictions": {
+        "sec_fees": 30.38,
+        "finra_fees": 1.37,
+        "spread_costs": 1603.69,
+        "slippage_costs": 220.48,
+        "total_frictions": 1855.93
+      },
+      "diagnostic_counts": {
+        "total_candidates": 805,
+        "cost_hurdle_vetoes": 36,
+        "macro_regime_vetoes": 345,
+        "sector_cap_vetoes": 0,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 74,
+        "stop_loss_exits": 28,
+        "gap_down_exits": 9,
+        "take_profit_exits": 36
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 6,
+          "open_trades": 0,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -2817.005068999999,
+          "closed_costs": 118.21421915429094,
+          "net_realized": -2935.2192881542896,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -2935.2192881542896,
+          "total_costs": 118.21421915429094
+        },
+        "AAPL": {
+          "closed_trades": 5,
+          "open_trades": 0,
+          "win_rate": 0.4,
+          "gross_realized": 322.78424699999545,
+          "closed_costs": 194.62036767841605,
+          "net_realized": 128.1638793215794,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 128.1638793215794,
+          "total_costs": 194.62036767841605
+        },
+        "MSFT": {
+          "closed_trades": 10,
+          "open_trades": 1,
+          "win_rate": 0.4,
+          "gross_realized": -1865.851859599999,
+          "closed_costs": 292.9784568490871,
+          "net_realized": -2158.8303164490862,
+          "terminal_gross_unrealized": -592.0,
+          "terminal_entry_costs": 9.141888,
+          "terminal_net_unrealized": -601.141888,
+          "total_net_pnl": -2759.9722044490863,
+          "total_costs": 302.1203448490871
+        },
+        "GOOGL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 1.0,
+          "gross_realized": 585.4514511999989,
+          "closed_costs": 18.06212809101536,
+          "net_realized": 567.3893231089836,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 567.3893231089836,
+          "total_costs": 18.06212809101536
+        },
+        "META": {
+          "closed_trades": 2,
+          "open_trades": 0,
+          "win_rate": 0.5,
+          "gross_realized": -2746.220000000001,
+          "closed_costs": 34.73004927,
+          "net_realized": -2780.9500492700013,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -2780.9500492700013,
+          "total_costs": 34.73004927
+        },
+        "AMZN": {
+          "closed_trades": 48,
+          "open_trades": 0,
+          "win_rate": 0.5416666666666666,
+          "gross_realized": 3131.7198497500003,
+          "closed_costs": 1172.285411280396,
+          "net_realized": 1959.4344384696044,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 1959.4344384696044,
+          "total_costs": 1172.285411280396
+        },
+        "TSLA": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 1.0,
+          "gross_realized": 694.728591999999,
+          "closed_costs": 15.893067226377603,
+          "net_realized": 678.8355247736214,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 678.8355247736214,
+          "total_costs": 15.893067226377603
+        }
+      }
+    },
+    "th_0.60": {
+      "final_equity": 63848.69,
+      "total_net_pnl": -6151.31,
+      "gross_realized_pnl": -4230.29,
+      "total_return": -0.0879,
+      "annualized_return": -0.0195,
+      "max_drawdown": -0.1291,
+      "sharpe_ratio": -0.3815,
+      "sortino_ratio": -0.3412,
+      "calmar_ratio": 0.1513,
+      "total_trades": 51,
+      "closed_trades": 50,
+      "terminal_open_trades": 1,
+      "win_rate": 0.44,
+      "total_transaction_costs": 1347.53,
+      "itemized_frictions": {
+        "sec_fees": 21.64,
+        "finra_fees": 1.0,
+        "spread_costs": 1167.17,
+        "slippage_costs": 157.72,
+        "total_frictions": 1347.53
+      },
+      "diagnostic_counts": {
+        "total_candidates": 576,
+        "cost_hurdle_vetoes": 33,
+        "macro_regime_vetoes": 219,
+        "sector_cap_vetoes": 0,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 51,
+        "stop_loss_exits": 21,
+        "gap_down_exits": 7,
+        "take_profit_exits": 22
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 2,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": -1976.0086543999969,
+          "closed_costs": 85.83859480435484,
+          "net_realized": -2061.8472492043516,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -2061.8472492043516,
+          "total_costs": 85.83859480435484
+        },
+        "AAPL": {
+          "closed_trades": 3,
+          "open_trades": 0,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -164.6615568000032,
+          "closed_costs": 103.48093328725797,
+          "net_realized": -268.1424900872612,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -268.1424900872612,
+          "total_costs": 103.48093328725797
+        },
+        "MSFT": {
+          "closed_trades": 7,
+          "open_trades": 1,
+          "win_rate": 0.42857142857142855,
+          "gross_realized": -790.7636028000009,
+          "closed_costs": 122.44133336870652,
+          "net_realized": -913.2049361687074,
+          "terminal_gross_unrealized": -573.5,
+          "terminal_entry_costs": 8.856204,
+          "terminal_net_unrealized": -582.356204,
+          "total_net_pnl": -1495.5611401687074,
+          "total_costs": 131.29753736870651
+        },
+        "GOOGL": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "META": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AMZN": {
+          "closed_trades": 38,
+          "open_trades": 0,
+          "win_rate": 0.47368421052631576,
+          "gross_realized": -1298.85249715,
+          "closed_costs": 1026.908817537887,
+          "net_realized": -2325.761314687887,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -2325.761314687887,
+          "total_costs": 1026.908817537887
+        },
+        "TSLA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        }
+      }
+    },
+    "th_0.62": {
+      "final_equity": 69225.05,
+      "total_net_pnl": -774.95,
+      "gross_realized_pnl": 437.98,
+      "total_return": -0.0111,
+      "annualized_return": -0.0024,
+      "max_drawdown": -0.0897,
+      "sharpe_ratio": -0.0384,
+      "sortino_ratio": -0.0326,
+      "calmar_ratio": 0.0266,
+      "total_trades": 41,
+      "closed_trades": 41,
+      "terminal_open_trades": 0,
+      "win_rate": 0.4878,
+      "total_transaction_costs": 1212.93,
+      "itemized_frictions": {
+        "sec_fees": 18.98,
+        "finra_fees": 0.73,
+        "spread_costs": 1056.72,
+        "slippage_costs": 136.51,
+        "total_frictions": 1212.93
+      },
+      "diagnostic_counts": {
+        "total_candidates": 386,
+        "cost_hurdle_vetoes": 27,
+        "macro_regime_vetoes": 119,
+        "sector_cap_vetoes": 0,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 41,
+        "stop_loss_exits": 16,
+        "gap_down_exits": 5,
+        "take_profit_exits": 20
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AAPL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 1.0,
+          "gross_realized": 904.5970160000008,
+          "closed_costs": 19.7406626980048,
+          "net_realized": 884.856353301996,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 884.856353301996,
+          "total_costs": 19.7406626980048
+        },
+        "MSFT": {
+          "closed_trades": 6,
+          "open_trades": 0,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -1609.7586151999997,
+          "closed_costs": 114.00988164732627,
+          "net_realized": -1723.7684968473259,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -1723.7684968473259,
+          "total_costs": 114.00988164732627
+        },
+        "GOOGL": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "META": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AMZN": {
+          "closed_trades": 34,
+          "open_trades": 0,
+          "win_rate": 0.5,
+          "gross_realized": 1143.1459218500004,
+          "closed_costs": 1079.183749941964,
+          "net_realized": 63.96217190803645,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 63.96217190803645,
+          "total_costs": 1079.183749941964
+        },
+        "TSLA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        }
+      }
+    }
+  },
+  "phase_c_gap_sizing": {
+    "baseline_sizing": {
+      "portfolio": {
+        "final_equity": 69225.05,
+        "total_net_pnl": -774.95,
+        "gross_realized_pnl": 437.98,
+        "total_return": -0.0111,
+        "annualized_return": -0.0024,
+        "max_drawdown": -0.0897,
+        "sharpe_ratio": -0.0384,
+        "sortino_ratio": -0.0326,
+        "calmar_ratio": 0.0266,
+        "total_trades": 41,
+        "closed_trades": 41,
+        "terminal_open_trades": 0,
+        "win_rate": 0.4878,
+        "total_transaction_costs": 1212.93,
+        "itemized_frictions": {
+          "sec_fees": 18.98,
+          "finra_fees": 0.73,
+          "spread_costs": 1056.72,
+          "slippage_costs": 136.51,
+          "total_frictions": 1212.93
+        },
+        "diagnostic_counts": {
+          "total_candidates": 386,
+          "cost_hurdle_vetoes": 27,
+          "macro_regime_vetoes": 119,
+          "sector_cap_vetoes": 0,
+          "gross_leverage_vetoes": 0,
+          "cash_buffer_vetoes": 0,
+          "orders_accepted": 41,
+          "stop_loss_exits": 16,
+          "gap_down_exits": 5,
+          "take_profit_exits": 20
+        },
+        "per_ticker_stats": {
+          "NVDA": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          },
+          "AAPL": {
+            "closed_trades": 1,
+            "open_trades": 0,
+            "win_rate": 1.0,
+            "gross_realized": 904.5970160000008,
+            "closed_costs": 19.7406626980048,
+            "net_realized": 884.856353301996,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 884.856353301996,
+            "total_costs": 19.7406626980048
+          },
+          "MSFT": {
+            "closed_trades": 6,
+            "open_trades": 0,
+            "win_rate": 0.3333333333333333,
+            "gross_realized": -1609.7586151999997,
+            "closed_costs": 114.00988164732627,
+            "net_realized": -1723.7684968473259,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -1723.7684968473259,
+            "total_costs": 114.00988164732627
+          },
+          "GOOGL": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          },
+          "META": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          },
+          "AMZN": {
+            "closed_trades": 34,
+            "open_trades": 0,
+            "win_rate": 0.5,
+            "gross_realized": 1143.1459218500004,
+            "closed_costs": 1079.183749941964,
+            "net_realized": 63.96217190803645,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 63.96217190803645,
+            "total_costs": 1079.183749941964
+          },
+          "TSLA": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          }
+        }
+      },
+      "gap_statistics": {
+        "gap_down_trades_count": 5,
+        "total_gap_dollar_loss": -5135.87,
+        "worst_gap_dollar_loss": -1585.15,
+        "worst_gap_ticker": "AMZN",
+        "mean_gap_loss": -1027.17
+      }
+    },
+    "gap_protected_sizing": {
+      "portfolio": {
+        "final_equity": 68231.11,
+        "total_net_pnl": -1768.89,
+        "gross_realized_pnl": -695.69,
+        "total_return": -0.0253,
+        "annualized_return": -0.0055,
+        "max_drawdown": -0.0804,
+        "sharpe_ratio": -0.145,
+        "sortino_ratio": -0.1218,
+        "calmar_ratio": 0.0681,
+        "total_trades": 41,
+        "closed_trades": 41,
+        "terminal_open_trades": 0,
+        "win_rate": 0.4878,
+        "total_transaction_costs": 1073.2,
+        "itemized_frictions": {
+          "sec_fees": 16.68,
+          "finra_fees": 0.65,
+          "spread_costs": 935.8,
+          "slippage_costs": 120.08,
+          "total_frictions": 1073.2
+        },
+        "diagnostic_counts": {
+          "total_candidates": 386,
+          "cost_hurdle_vetoes": 27,
+          "macro_regime_vetoes": 119,
+          "sector_cap_vetoes": 0,
+          "gross_leverage_vetoes": 0,
+          "cash_buffer_vetoes": 0,
+          "orders_accepted": 41,
+          "stop_loss_exits": 16,
+          "gap_down_exits": 5,
+          "take_profit_exits": 20
+        },
+        "per_ticker_stats": {
+          "NVDA": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          },
+          "AAPL": {
+            "closed_trades": 1,
+            "open_trades": 0,
+            "win_rate": 1.0,
+            "gross_realized": 672.3356200000006,
+            "closed_costs": 14.672984167436,
+            "net_realized": 657.6626358325647,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 657.6626358325647,
+            "total_costs": 14.672984167436
+          },
+          "MSFT": {
+            "closed_trades": 6,
+            "open_trades": 0,
+            "win_rate": 0.3333333333333333,
+            "gross_realized": -1603.5771875999997,
+            "closed_costs": 112.88347233312187,
+            "net_realized": -1716.4606599331216,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -1716.4606599331216,
+            "total_costs": 112.88347233312187
+          },
+          "GOOGL": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          },
+          "META": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          },
+          "AMZN": {
+            "closed_trades": 34,
+            "open_trades": 0,
+            "win_rate": 0.5,
+            "gross_realized": 235.5550173000002,
+            "closed_costs": 945.6464206985207,
+            "net_realized": -710.0914033985205,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": -710.0914033985205,
+            "total_costs": 945.6464206985207
+          },
+          "TSLA": {
+            "closed_trades": 0,
+            "open_trades": 0,
+            "win_rate": 0.0,
+            "gross_realized": 0,
+            "closed_costs": 0,
+            "net_realized": 0,
+            "terminal_gross_unrealized": 0.0,
+            "terminal_entry_costs": 0.0,
+            "terminal_net_unrealized": 0.0,
+            "total_net_pnl": 0.0,
+            "total_costs": 0.0
+          }
+        }
+      },
+      "gap_statistics": {
+        "gap_down_trades_count": 5,
+        "total_gap_dollar_loss": -4408.31,
+        "worst_gap_dollar_loss": -1251.43,
+        "worst_gap_ticker": "AMZN",
+        "mean_gap_loss": -881.66
+      }
+    }
+  },
+  "phase_d_asymmetric_payoff": {
+    "baseline_tp_2_0": {
+      "final_equity": 68231.11,
+      "total_net_pnl": -1768.89,
+      "gross_realized_pnl": -695.69,
+      "total_return": -0.0253,
+      "annualized_return": -0.0055,
+      "max_drawdown": -0.0804,
+      "sharpe_ratio": -0.145,
+      "sortino_ratio": -0.1218,
+      "calmar_ratio": 0.0681,
+      "total_trades": 41,
+      "closed_trades": 41,
+      "terminal_open_trades": 0,
+      "win_rate": 0.4878,
+      "total_transaction_costs": 1073.2,
+      "itemized_frictions": {
+        "sec_fees": 16.68,
+        "finra_fees": 0.65,
+        "spread_costs": 935.8,
+        "slippage_costs": 120.08,
+        "total_frictions": 1073.2
+      },
+      "diagnostic_counts": {
+        "total_candidates": 386,
+        "cost_hurdle_vetoes": 27,
+        "macro_regime_vetoes": 119,
+        "sector_cap_vetoes": 0,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 41,
+        "stop_loss_exits": 16,
+        "gap_down_exits": 5,
+        "take_profit_exits": 20
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AAPL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 1.0,
+          "gross_realized": 672.3356200000006,
+          "closed_costs": 14.672984167436,
+          "net_realized": 657.6626358325647,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 657.6626358325647,
+          "total_costs": 14.672984167436
+        },
+        "MSFT": {
+          "closed_trades": 6,
+          "open_trades": 0,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -1603.5771875999997,
+          "closed_costs": 112.88347233312187,
+          "net_realized": -1716.4606599331216,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -1716.4606599331216,
+          "total_costs": 112.88347233312187
+        },
+        "GOOGL": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "META": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AMZN": {
+          "closed_trades": 34,
+          "open_trades": 0,
+          "win_rate": 0.5,
+          "gross_realized": 235.5550173000002,
+          "closed_costs": 945.6464206985207,
+          "net_realized": -710.0914033985205,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -710.0914033985205,
+          "total_costs": 945.6464206985207
+        },
+        "TSLA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        }
+      }
+    },
+    "runner_tp_2_5_breakeven": {
+      "final_equity": 69535.79,
+      "total_net_pnl": -464.21,
+      "gross_realized_pnl": 826.62,
+      "total_return": -0.0066,
+      "annualized_return": -0.0014,
+      "max_drawdown": -0.0806,
+      "sharpe_ratio": -0.0293,
+      "sortino_ratio": -0.0244,
+      "calmar_ratio": 0.0177,
+      "total_trades": 47,
+      "closed_trades": 47,
+      "terminal_open_trades": 0,
+      "win_rate": 0.3191,
+      "total_transaction_costs": 1290.83,
+      "itemized_frictions": {
+        "sec_fees": 19.84,
+        "finra_fees": 0.75,
+        "spread_costs": 1127.61,
+        "slippage_costs": 142.63,
+        "total_frictions": 1290.83
+      },
+      "diagnostic_counts": {
+        "total_candidates": 386,
+        "cost_hurdle_vetoes": 33,
+        "macro_regime_vetoes": 121,
+        "sector_cap_vetoes": 0,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 47,
+        "stop_loss_exits": 24,
+        "gap_down_exits": 8,
+        "take_profit_exits": 15
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AAPL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 1.0,
+          "gross_realized": 870.9802349999992,
+          "closed_costs": 15.308576028132999,
+          "net_realized": 855.6716589718662,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 855.6716589718662,
+          "total_costs": 15.308576028132999
+        },
+        "MSFT": {
+          "closed_trades": 6,
+          "open_trades": 0,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -1366.1311156000029,
+          "closed_costs": 114.15308589159115,
+          "net_realized": -1480.284201491594,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -1480.284201491594,
+          "total_costs": 114.15308589159115
+        },
+        "GOOGL": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "META": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AMZN": {
+          "closed_trades": 40,
+          "open_trades": 0,
+          "win_rate": 0.3,
+          "gross_realized": 1321.7721966499964,
+          "closed_costs": 1161.364861231719,
+          "net_realized": 160.4073354182774,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 160.4073354182774,
+          "total_costs": 1161.364861231719
+        },
+        "TSLA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        }
+      }
+    }
+  },
+  "final_champion_benchmark": {
+    "run_3_1_baseline": {
+      "final_equity": 58464.17,
+      "net_pnl": -11535.83,
+      "total_return": -0.1648,
+      "max_drawdown": -0.2816,
+      "sharpe_ratio": -0.33,
+      "win_rate": 0.4867,
+      "closed_trades": 150,
+      "total_costs": 3246.05
+    },
+    "run_3_2_champion": {
+      "final_equity": 62830.13,
+      "net_pnl": -7169.87,
+      "total_return": -0.1024,
+      "max_drawdown": -0.2595,
+      "sharpe_ratio": -0.2,
+      "win_rate": 0.5234,
+      "closed_trades": 128,
+      "total_costs": 3206.64
+    },
+    "run_3_3_final_champion": {
+      "final_equity": 69535.79,
+      "total_net_pnl": -464.21,
+      "gross_realized_pnl": 826.62,
+      "total_return": -0.0066,
+      "annualized_return": -0.0014,
+      "max_drawdown": -0.0806,
+      "sharpe_ratio": -0.0293,
+      "sortino_ratio": -0.0244,
+      "calmar_ratio": 0.0177,
+      "total_trades": 47,
+      "closed_trades": 47,
+      "terminal_open_trades": 0,
+      "win_rate": 0.3191,
+      "total_transaction_costs": 1290.83,
+      "itemized_frictions": {
+        "sec_fees": 19.84,
+        "finra_fees": 0.75,
+        "spread_costs": 1127.61,
+        "slippage_costs": 142.63,
+        "total_frictions": 1290.83
+      },
+      "diagnostic_counts": {
+        "total_candidates": 386,
+        "cost_hurdle_vetoes": 33,
+        "macro_regime_vetoes": 121,
+        "sector_cap_vetoes": 0,
+        "gross_leverage_vetoes": 0,
+        "cash_buffer_vetoes": 0,
+        "orders_accepted": 47,
+        "stop_loss_exits": 24,
+        "gap_down_exits": 8,
+        "take_profit_exits": 15
+      },
+      "per_ticker_stats": {
+        "NVDA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AAPL": {
+          "closed_trades": 1,
+          "open_trades": 0,
+          "win_rate": 1.0,
+          "gross_realized": 870.9802349999992,
+          "closed_costs": 15.308576028132999,
+          "net_realized": 855.6716589718662,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 855.6716589718662,
+          "total_costs": 15.308576028132999
+        },
+        "MSFT": {
+          "closed_trades": 6,
+          "open_trades": 0,
+          "win_rate": 0.3333333333333333,
+          "gross_realized": -1366.1311156000029,
+          "closed_costs": 114.15308589159115,
+          "net_realized": -1480.284201491594,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": -1480.284201491594,
+          "total_costs": 114.15308589159115
+        },
+        "GOOGL": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "META": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        },
+        "AMZN": {
+          "closed_trades": 40,
+          "open_trades": 0,
+          "win_rate": 0.3,
+          "gross_realized": 1321.7721966499964,
+          "closed_costs": 1161.364861231719,
+          "net_realized": 160.4073354182774,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 160.4073354182774,
+          "total_costs": 1161.364861231719
+        },
+        "TSLA": {
+          "closed_trades": 0,
+          "open_trades": 0,
+          "win_rate": 0.0,
+          "gross_realized": 0,
+          "closed_costs": 0,
+          "net_realized": 0,
+          "terminal_gross_unrealized": 0.0,
+          "terminal_entry_costs": 0.0,
+          "terminal_net_unrealized": 0.0,
+          "total_net_pnl": 0.0,
+          "total_costs": 0.0
+        }
+      }
+    },
+    "performance_2022": {
+      "return_pct": -0.04784811673012675,
+      "max_drawdown_pct": -0.04784811673012675
+    },
+    "gap_statistics": {
+      "gap_down_trades_count": 8,
+      "total_gap_dollar_loss": -4471.33,
+      "worst_gap_dollar_loss": -1125.31,
+      "worst_gap_ticker": "AMZN",
+      "mean_gap_loss": -558.92
+    }
+  }
+}

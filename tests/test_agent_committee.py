@@ -52,7 +52,25 @@ def test_forensic_fundamental_agent():
     assert "altman_z_score" in rep["key_metrics"]
 
 
-def test_cro_agent_approval_and_veto():
+def test_cro_agent_approval_and_veto(mocker):
+    import numpy as np
+    import pandas as pd
+
+    dates = pd.date_range("2026-01-01", periods=250, freq="B")
+    close = np.linspace(180.0, 220.0, 250)
+    bull_df = pd.DataFrame(
+        {
+            "Open": close * 0.995,
+            "High": close * 1.01,
+            "Low": close * 0.99,
+            "Close": close,
+            "Volume": np.full(250, 5_000_000.0),
+        },
+        index=dates,
+    )
+    mocker.patch("src.agent_committee.get_price_history", return_value=bull_df)
+    mocker.patch("src.data_ingestion.get_price_history", return_value=bull_df)
+
     cro = ChiefRiskOfficerAgent()
 
     # 1. Normal Approval

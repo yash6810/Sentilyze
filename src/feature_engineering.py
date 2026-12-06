@@ -1,3 +1,4 @@
+import math
 import pandas as pd
 import numpy as np
 
@@ -353,6 +354,46 @@ def aggregate_sentiment_scores(news_with_sentiment: pd.DataFrame) -> pd.DataFram
     return daily_sentiment
 
 
+def apply_exponential_sentiment_decay(
+    series: pd.Series,
+    half_life_sessions: float = 3.0,
+) -> pd.Series:
+    """
+    Applies point-in-time causal exponential decay to sentiment series across missing trading sessions.
+
+    When a session has no new news headline (represented by NaN), sentiment decays toward zero with a
+    half-life of `half_life_sessions` trading sessions:
+        S_t = S_{t-1} * exp(-lambda * delta_sessions)
+    where lambda = ln(2) / half_life_sessions.
+
+    Args:
+        series (pd.Series): A time series of sentiment values with NaNs on days without fresh headlines.
+        half_life_sessions (float): Half-life in trading sessions (default: 3.0 sessions).
+
+    Returns:
+        pd.Series: Decayed sentiment series without forward-fill distortion.
+    """
+    if series.empty:
+        return series
+
+    decay_factor = math.exp(-math.log(2.0) / max(0.1, float(half_life_sessions)))
+    vals = series.to_numpy(dtype=float, copy=True)
+    current_val = 0.0
+    out = np.zeros_like(vals)
+
+    for i in range(len(vals)):
+        v = vals[i]
+        if not np.isnan(v):
+            current_val = float(v)
+        else:
+            current_val = current_val * decay_factor
+            if abs(current_val) <= 1e-4:
+                current_val = 0.0
+        out[i] = current_val
+
+    return pd.Series(out, index=series.index, name=series.name)
+
+
 def create_features(
     price_history_with_indicators: pd.DataFrame,
     daily_sentiment: pd.DataFrame,
@@ -404,7 +445,38 @@ def create_features(
         merged_df["vix_ma5"] = 0
         merged_df["vix_change_1d"] = 0
 
-    merged_df.ffill(inplace=True)
+    sentiment_continuous_cols = [
+        "mean_sentiment_score",
+        "sentiment_shock_z",
+        "asymmetric_negative_shock",
+        "catalyst_intensity",
+    ]
+    sentiment_discrete_cols = [
+        "positive",
+        "negative",
+        "neutral",
+        "sentiment_dispersion",
+    ]
+
+    # Apply causal exponential decay to continuous sentiment metrics
+    for col in sentiment_continuous_cols:
+        if col in merged_df.columns:
+            merged_df[col] = apply_exponential_sentiment_decay(
+                merged_df[col], half_life_sessions=3.0
+            )
+
+    # Discrete headline counts and dispersion reset to 0 on days without news
+    for col in sentiment_discrete_cols:
+        if col in merged_df.columns:
+            merged_df[col] = merged_df[col].fillna(0.0)
+
+    # Forward fill technical indicators and macro volatility
+    non_sentiment_cols = [
+        c
+        for c in merged_df.columns
+        if c not in sentiment_continuous_cols and c not in sentiment_discrete_cols
+    ]
+    merged_df[non_sentiment_cols] = merged_df[non_sentiment_cols].ffill()
     merged_df.replace([float("inf"), float("-inf")], 0.0, inplace=True)
     merged_df.fillna(0.0, inplace=True)
 

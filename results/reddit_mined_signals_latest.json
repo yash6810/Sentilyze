@@ -1,15 +1,15 @@
 {
-  "timestamp": "2026-10-26T04:45:45.161504+00:00",
-  "target_ticker": "NVDA",
-  "market_shift_verdict": "\ud83d\udfe1 BALANCED_TACTICAL_FLOW (Orderly Range Consolidation)",
-  "tactical_posture": "SELECTIVE_QUORUM_ENTRIES",
+  "timestamp": "2026-12-06T08:36:00.996194+00:00",
+  "target_ticker": "AAPL",
+  "market_shift_verdict": "\ud83d\udfe2 MARKET_TOTAL_ENTERING (Broad Cashflow Accumulation Active)",
+  "tactical_posture": "AGGRESSIVE_SCALE_IN",
   "metrics": {
-    "market_entry_probability_pct": 0.0,
-    "double_crash_probability_pct": 0.0,
-    "total_mined_threads": 0,
-    "cashflow_threads_count": 0,
-    "crash_warning_threads_count": 0,
-    "darkpool_relay_threads_count": 0
+    "market_entry_probability_pct": 66.7,
+    "double_crash_probability_pct": 33.3,
+    "total_mined_threads": 24,
+    "cashflow_threads_count": 8,
+    "crash_warning_threads_count": 8,
+    "darkpool_relay_threads_count": 8
   },
   "best_predictive_channels": [
     {
@@ -42,8 +42,20 @@
     }
   ],
   "sample_mined_threads": {
-    "cashflow_and_whales": [],
-    "crash_and_double_top": [],
-    "darkpool_and_borrow_relays": []
+    "cashflow_and_whales": [
+      "Home depot vs Apple since the 80s",
+      "Unusual Options Activity 101: Whale Watching Tips",
+      "Is Apple the AI Hedge?"
+    ],
+    "crash_and_double_top": [
+      "Am I crazy or is there underappreciated risk of AAPL re-rating significantly downward?",
+      "Apple is pretty overpriced right now",
+      "AAPL price debate: still a \u201csafe premium\u201d or quietly becoming dead money?"
+    ],
+    "darkpool_and_borrow_relays": [
+      "How do dark pools benefit all participants?",
+      "Retail volume doesn't move markets, $50M Dark Pool prints do. I built a platform to track them in real-time (plus a custom alert engine). Meet Valhalla.",
+      "My method on using AI to track institutional/big money options trades to make consistent profits"
+    ]
   }
 }

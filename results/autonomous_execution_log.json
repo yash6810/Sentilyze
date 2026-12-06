@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-26T00:41:11.027549-04:00",
+  "timestamp": "2026-10-24T07:42:25.828971-04:00",
   "buys": [],
   "take_profits_tp1": [
     {
@@ -35,20 +35,20 @@
     }
   ],
   "self_improvement": {
-    "total_cycles": 43,
+    "total_cycles": 20,
     "agent_weights": {
-      "technicals_weight": 0.27,
-      "sentiment_weight": 0.41,
-      "valuation_weight": 0.14,
-      "cro_weight": 0.18
+      "technicals_weight": 0.288,
+      "sentiment_weight": 0.374,
+      "valuation_weight": 0.146,
+      "cro_weight": 0.192
     },
-    "kelly_multiplier": 1.2,
+    "kelly_multiplier": 1.08,
     "new_autopsies_count": 1
   },
-  "elapsed_seconds": 10.89,
+  "elapsed_seconds": 1.39,
   "execution_telemetry": {
-    "cycle_latency_ns": 10893470600,
-    "cycle_latency_us": 10893470.6,
-    "cycle_latency_ms": 10893.471
+    "cycle_latency_ns": 1385270800,
+    "cycle_latency_us": 1385270.8,
+    "cycle_latency_ms": 1385.271
   }
 }

@@ -3,6 +3,10 @@ Unit tests for the Tri-Model Neural Brain (Fast FinBERT + Event Companion + DLin
 """
 
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import numpy as np
 import torch
 from src.event_classifier_model import EventClassifierModel

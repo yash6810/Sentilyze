@@ -1,41 +1,115 @@
 # src/config.py
 import os
 from pathlib import Path
-from typing import Dict
+from typing import Any, Dict, List
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = os.path.join(PROJECT_ROOT, "data", "raw")
 PROCESSED_DATA_DIR = os.path.join(PROJECT_ROOT, "data", "processed")
 
-# List of features to be used for model training and prediction
-FEATURES = [
+# Certified Champion Feature Set (24 Features: 18 Technical + 6 Microstructure / Order Flow)
+CHAMPION_FEATURES_24: List[str] = [
+    # 18 Pure Technical Features
     "ma7",
     "ma21",
     "sma200",
+    "price_to_sma200",
+    "ma_spread",
     "rsi",
+    "rsi_slope",
     "macd",
-    "bollinger_upper",
-    "bollinger_lower",
     "stochastic_oscillator",
-    "atr",
     "return_1d",
     "return_5d",
     "return_21d",
-    "volatility_21d",
-    "price_to_sma200",
-    "rsi_slope",
-    "ma_spread",
-    "volume_ratio",
+    "bollinger_upper",
+    "bollinger_lower",
+    "atr",
     "atr_ratio",
-    "vix_close",
-    "vix_ma5",
-    "vix_change_1d",
-    "mean_sentiment_score",
-    "positive",
-    "negative",
-    "neutral",
-    "Close_FFD",
+    "volatility_21d",
+    "volume_ratio",
+    # 6 Microstructure / Order Flow Features
+    "poc_distance_pct",
+    "vwap_distance_pct",
+    "vpin_proxy",
+    "alpha_money_flow_accel",
+    "alpha_vol_skew_20d",
+    "alpha_range_vol_ratio",
 ]
+
+# Production default feature list
+FEATURES = CHAMPION_FEATURES_24
+
+# Certified GICS Sector Mapping for Multi-Sector Shared Portfolio
+GICS_SECTOR_MAP: Dict[str, str] = {
+    # Technology
+    "NVDA": "TECH",
+    "AAPL": "TECH",
+    "MSFT": "TECH",
+    "GOOGL": "TECH",
+    "META": "TECH",
+    "AMD": "TECH",
+    # Consumer Discretionary
+    "AMZN": "CONSUMER_DISC",
+    "TSLA": "CONSUMER_DISC",
+    # Industrials
+    "CAT": "INDUSTRIALS",
+    # Healthcare
+    "LLY": "HEALTHCARE",
+    "UNH": "HEALTHCARE",
+    # Energy
+    "XOM": "ENERGY",
+    # Financials
+    "JPM": "FINANCIALS",
+    # Consumer Staples (Control / Low Beta)
+    "PG": "STAPLES",
+}
+
+# Unified 12-Asset Production Multi-Sector Universe (Negative Control 'PG' Evicted)
+UNIFIED_PORTFOLIO_TICKERS: List[str] = [
+    "NVDA",
+    "AAPL",
+    "MSFT",
+    "GOOGL",
+    "META",
+    "AMD",
+    "AMZN",
+    "CAT",
+    "LLY",
+    "UNH",
+    "XOM",
+    "JPM",
+]
+
+# Certified Production Champion Strategy Parameters (Freeze for Run 4.0)
+CHAMPION_STRATEGY_PARAMS: Dict[str, Any] = {
+    "prob_threshold": 0.62,
+    "take_profit_atr_mult": 2.5,
+    "trailing_stop_atr_mult_bull": 3.0,
+    "trailing_stop_atr_mult_bear": 1.5,
+    "risk_fraction": 0.02,
+    "max_single_position_pct": 0.25,
+    "max_single_sector_pct": 0.50,
+    "max_gross_leverage": 0.80,
+    "min_cash_buffer": 50.0,
+    "cash_moat": 1000.0,
+    "use_cost_filter": True,
+    "cost_filter_hurdle": 2.5,
+    "min_atr_pct": 0.0125,
+    "use_macro_regime_gate": True,
+    "slippage_bps": 1.0,
+    "gamma_gap": 1.0,
+    "use_breakeven_stop": True,
+    "breakeven_trigger_atr": 1.0,
+    "committee_weights": {
+        "technical": 0.35,
+        "sentiment": 0.25,
+        "forensic": 0.20,
+        "scout": 0.20,
+    },
+    "calibration_method": "platt",
+    "cv_splits": 5,
+}
 
 # Hyperparameters for the XGBoost Classifier (regularized for low-noise time series)
 XGB_MODEL_PARAMS = {

@@ -46,7 +46,7 @@ from src.autonomous_trader import (
 from src.macro_calendar import evaluate_macro_volatility_blackout
 from src.sec_crawler import SECCatalystCrawler
 from src.biotech_catalyst_radar import compile_biotech_catalyst_radar
-from src.market_session import get_us_market_session, is_crypto_asset
+from src.market_session import get_us_market_session
 
 logger = get_logger(__name__)
 
@@ -255,17 +255,6 @@ class MasterTradingLoop:
         alpaca_orders: List[Dict[str, Any]] = []
 
         for ticker in candidates:
-            # Skip if already in local open positions or active on Alpaca
-            if ticker in self.broker.state.get("open_positions", {}):
-                logger.info(f"Skipping {ticker}: already held in open paper positions.")
-                continue
-            if self.alpaca.is_connected() and self.alpaca.has_open_position_or_order(
-                ticker
-            ):
-                logger.info(
-                    f"Skipping {ticker}: active position or open order already exists on Alpaca."
-                )
-                continue
             try:
                 # Convene 8-Agent Council
                 delib = convene_trading_committee(ticker, save_resolution=True)
@@ -318,12 +307,7 @@ class MasterTradingLoop:
                                 or exec_record.get("sl")
                                 or 0.0
                             )
-                            if (
-                                not is_crypto_asset(ticker)
-                                and shares > 0
-                                and tp > 0
-                                and sl > 0
-                            ):
+                            if shares > 0 and tp > 0 and sl > 0:
                                 alpaca_res = self.alpaca.submit_bracket_order(
                                     ticker=ticker,
                                     qty=shares,

@@ -107,7 +107,7 @@ def _render_monday_premarket_intel():
                     f"**TP1 Target**: `${brackets.get('tp1_target', 0):.2f}` | **TP2**: `${brackets.get('tp2_target', 0):.2f}`"
                 )
                 st.caption(
-                    f"**Slicing**: Almgren-Chriss 10-interval optimal execution (09:30 - 10:00 EDT)"
+                    "**Slicing**: Almgren-Chriss 10-interval optimal execution (09:30 - 10:00 EDT)"
                 )
 
         with col_p:
@@ -115,7 +115,8 @@ def _render_monday_premarket_intel():
             impacts = pulse_data.get("position_impacts", {})
             for t, imp in impacts.items():
                 st.caption(
-                    f"• **{t}**: ${imp.get('position_value', 0):,.2f} | Implied `{imp.get('projected_change_pct', 0):+.2f}%` [`{imp.get('locked_profit')}`]"
+                    f"• **{t}**: ${imp.get('position_value', 0):,.2f} | "
+                    f"Implied `{imp.get('projected_change_pct', 0):+.2f}%` [`{imp.get('locked_profit')}`]"
                 )
 
 
@@ -196,7 +197,9 @@ def _render_tier1_asymmetric_radar_widget():
     avg_acc = sum(c["validation_accuracy"] for c in candidates) / count
 
     with st.expander(
-        f"🌌 **TIER-1 ASYMMETRIC ALPHA RADAR (1,974 MULTI-ASSET UNIVERSE)** | Top Alpha Pick: **{top['ticker']}** (RR: {top['reward_to_risk']:.1f}:1, Acc: {top['validation_accuracy']:.1%}, Sharpe: {top['strategy_sharpe']:.2f})",
+        f"🌌 **TIER-1 ASYMMETRIC ALPHA RADAR (1,974 MULTI-ASSET UNIVERSE)** | "
+        f"Top Alpha Pick: **{top['ticker']}** (RR: {top['reward_to_risk']:.1f}:1, "
+        f"Acc: {top['validation_accuracy']:.1%}, Sharpe: {top['strategy_sharpe']:.2f})",
         expanded=False,
     ):
         r1, r2, r3, r4 = st.columns(4)
@@ -238,7 +241,8 @@ def _render_tier1_asymmetric_radar_widget():
         )
         st.dataframe(df_display, use_container_width=True, hide_index=True)
         st.caption(
-            "Filtered using TimesFM Quantile Corridors + CUDA XGBoost Models (Walk-Forward Out-of-Sample Validated). Minimum filters: Accuracy ≥ 70%, Sharpe ≥ 2.0."
+            "Filtered using TimesFM Quantile Corridors + CUDA XGBoost Models "
+            "(Walk-Forward Out-of-Sample Validated). Minimum filters: Accuracy ≥ 70%, Sharpe ≥ 2.0."
         )
 
 
@@ -266,6 +270,7 @@ def render_trading_cockpit(selected_ticker: str):
         "🏛️ 5-Agent Committee War Room",
         "🧬 Proprietary Alpha & Physics",
         "🤖 Autonomous Paper Trader",
+        "🛡️ Canary Production Desk (v4.1)",
         "⚡ Broker Execution Webhooks",
         "🎙️ Morning AI Audio Briefing",
     ]
@@ -293,6 +298,10 @@ def render_trading_cockpit(selected_ticker: str):
         render_proprietary_alpha_workspace(selected_ticker)
     elif selected_tab == "🤖 Autonomous Paper Trader":
         render_autonomous_trader_workspace(selected_ticker)
+    elif selected_tab == "🛡️ Canary Production Desk (v4.1)":
+        from src.ui.ws_canary_desk import render_canary_desk_workspace
+
+        render_canary_desk_workspace()
     elif selected_tab == "⚡ Broker Execution Webhooks":
         render_broker_webhooks_workspace(selected_ticker)
     elif selected_tab == "🎙️ Morning AI Audio Briefing":

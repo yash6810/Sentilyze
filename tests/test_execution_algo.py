@@ -3,6 +3,10 @@ Unit tests for Transient Market Impact Decay & Execution Algorithms (Sprint 2, M
 """
 
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import numpy as np
 from src.execution_algo import (
     transient_impact_kernel,

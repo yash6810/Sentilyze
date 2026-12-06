@@ -3,6 +3,10 @@ Unit tests for Synthetic Crash Diffusion Engine (Sprint 3, Module 3.5)
 """
 
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import numpy as np
 from src.stress_simulator import (
     SyntheticCrashDiffusionEngine,

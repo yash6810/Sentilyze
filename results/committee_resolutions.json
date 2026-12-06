@@ -2533,22 +2533,183 @@
     }
   },
   "NVDA": {
-    "timestamp": "2026-10-26T04:22:51.454445+00:00",
+    "timestamp": "2026-10-23T07:13:36.505350+00:00",
     "ticker": "NVDA",
-    "spot_price": 105.0,
-    "final_resolution": "\ud83d\ude80 HIGH CONVICTION COMMITTEE BUY",
-    "action_code": "EXECUTE_BUY",
-    "verdict": "EXECUTE_BUY",
-    "consensus_conviction_pct": 78.5,
-    "conviction": 78.5,
-    "approved_leverage": 1.25,
-    "kelly_allocation_pct": 8.0,
-    "tp1_target": 115.0,
-    "tp2_target": 125.0,
-    "stop_loss_target": 95.0,
-    "atr_14": 0.0,
-    "atr_pct": 0.0,
-    "quantum_telemetry": {},
+    "spot_price": 212.21,
+    "final_resolution": "\ud83d\udd34 VETO / FINJEPA LATENT PHYSICS REGIME HAZARD",
+    "action_code": "VETO",
+    "verdict": "VETO",
+    "consensus_conviction_pct": 56.5,
+    "conviction": 56.5,
+    "approved_leverage": 0.0,
+    "kelly_allocation_pct": 0.0,
+    "tp1_target": 227.59,
+    "tp2_target": 239.89,
+    "stop_loss_target": 206.37,
+    "atr_14": 6.15,
+    "atr_pct": 2.9,
+    "quantum_telemetry": {
+      "ticker": "NVDA",
+      "spot_price": 212.21,
+      "recommended_policy": "STRUCTURAL_BREAKDOWN_VETO",
+      "risk_multiplier": 0.0,
+      "hmm_regime": "Normal",
+      "crisis_probability": 0.2144,
+      "cusum_alarm": true,
+      "cusum_direction": "DOWN",
+      "poc_price": 185.69,
+      "vah_price": 213.71,
+      "val_price": 174.16,
+      "dist_to_poc_pct": 14.28,
+      "conformal_lower_bound": 203.78,
+      "conformal_upper_bound": 220.64,
+      "momentum_zscore": 0.0,
+      "vol_scaled_exposure": 0.0,
+      "realized_vol_annual": 0.2,
+      "credit_divergence": false,
+      "alpha158_factors": {
+        "KMID": -0.02266,
+        "KLEN": 0.03509,
+        "KMID2": -0.64567,
+        "KUP": 0.00806,
+        "KUP2": 0.22966,
+        "KLOW": 0.00438,
+        "KLOW2": 0.12467,
+        "KSFT": -0.02634,
+        "KSFT2": -0.75065,
+        "CORR5": -0.73983,
+        "CORR20": -0.03135,
+        "CORD5": -0.59164,
+        "CORD20": -0.19542,
+        "WVMA10": 0.01012,
+        "RSV5": 0.08692,
+        "RSV20": 0.02959,
+        "MAX10": 0.1023,
+        "MIN10": -0.00448,
+        "QTLU20": 0.0908,
+        "QTLD20": 0.02352,
+        "ROC5": -0.02311,
+        "ROC20": -0.05508,
+        "BETA10": -0.00743,
+        "RSQR20": 0.45185,
+        "RESI10": -0.00542
+      },
+      "insider_signals": {
+        "ticker": "NVDA",
+        "conviction_score": 98.0,
+        "signal": "\ud83d\udfe2 STRONG_INSIDER_ACCUMULATION",
+        "cluster_buy_detected": true,
+        "distinct_buyers_count": 5,
+        "total_buy_usd": 12382496.28,
+        "total_sale_usd": 0,
+        "net_purchased_usd": 12382496.28,
+        "buy_count": 5,
+        "sale_count": 0,
+        "transactions": [
+          {
+            "ticker": "NVDA",
+            "filing_date": "2026-10-01",
+            "officer_name": "Executive Officer D.",
+            "officer_title": "Executive VP",
+            "transaction_type": "P - Purchase (Open Market)",
+            "shares": 2500,
+            "price": 117.7,
+            "value_usd": 294256.83,
+            "is_purchase": true
+          },
+          {
+            "ticker": "NVDA",
+            "filing_date": "2026-09-03",
+            "officer_name": "Executive Officer A.",
+            "officer_title": "Chief Executive Officer (CEO)",
+            "transaction_type": "P - Purchase (Open Market)",
+            "shares": 15000,
+            "price": 345.41,
+            "value_usd": 5181189.59,
+            "is_purchase": true
+          },
+          {
+            "ticker": "NVDA",
+            "filing_date": "2026-08-08",
+            "officer_name": "Executive Officer E.",
+            "officer_title": "Chief Financial Officer (CFO)",
+            "transaction_type": "P - Purchase (Open Market)",
+            "shares": 5000,
+            "price": 108.17,
+            "value_usd": 540842.6,
+            "is_purchase": true
+          },
+          {
+            "ticker": "NVDA",
+            "filing_date": "2026-08-03",
+            "officer_name": "Executive Officer B.",
+            "officer_title": "10% Owner",
+            "transaction_type": "P - Purchase (Open Market)",
+            "shares": 5000,
+            "price": 257.53,
+            "value_usd": 1287625.61,
+            "is_purchase": true
+          },
+          {
+            "ticker": "NVDA",
+            "filing_date": "2026-08-01",
+            "officer_name": "Executive Officer C.",
+            "officer_title": "Executive VP",
+            "transaction_type": "P - Purchase (Open Market)",
+            "shares": 15000,
+            "price": 338.57,
+            "value_usd": 5078581.65,
+            "is_purchase": true
+          }
+        ],
+        "summary": "Aggressive C-Suite Insider Buying: $12,382,496 purchased across 5 officers.",
+        "timestamp": "2026-10-23T07:13:28.566222+00:00"
+      },
+      "sec_catalysts": [],
+      "social_buzz": {
+        "ticker": "NVDA",
+        "mention_volume_24h": 1450,
+        "baseline_7d_mentions": 620,
+        "mention_velocity_ratio": 2.34,
+        "bullish_sentiment_pct": 74.5,
+        "bearish_sentiment_pct": 25.5,
+        "bull_bear_ratio": 2.92,
+        "regime": "\u26a1 ABOVE-AVERAGE RETAIL INTEREST (Active Organic Discussion)",
+        "color": "#3B82F6"
+      },
+      "options_data": {
+        "spot_price": 212.21,
+        "net_gex": 0.0,
+        "gamma_regime": "Neutral Gamma",
+        "max_pain_strike": 212.21
+      },
+      "macro_blackout": {
+        "is_blackout_active": false,
+        "status": "NORMAL_LIQUIDITY",
+        "reason": "Next catalyst: FOMC Rate Decision & Policy Statement in 299.8h",
+        "nearest_event_name": "FOMC Rate Decision & Policy Statement",
+        "minutes_to_event": 17986.5,
+        "tier": "TIER_1_CRITICAL",
+        "expected_spy_dispersion_pct": 0.81,
+        "expected_qqq_dispersion_pct": 1.19,
+        "stop_tightening_factor": 1.0,
+        "max_kelly_cap_pct": 15.0,
+        "min_cash_reserve_pct": 20.0
+      },
+      "biotech_radar": {
+        "ticker": "NVDA",
+        "is_biotech": false,
+        "risk_profile": "NORMAL"
+      },
+      "execution_latency": {
+        "total_nanoseconds": 747456158,
+        "total_microseconds": 747456.16,
+        "hmm_micros": 302262.58,
+        "cusum_micros": 12.55,
+        "volume_profile_micros": 4920.82,
+        "momentum_micros": 138.97
+      }
+    },
     "agent_testimonies": [
       {
         "agent_name": "Technical Momentum Specialist",
@@ -2561,34 +2722,34 @@
           "Stoikov (2018) / Easley-de Prado-O'Hara (2012) ARAR Absorption & Order Book Imbalance",
           "Amazon Chronos-2: Probabilistic Time-Series Foundation Corridors"
         ],
-        "vote": "HOLD",
-        "conviction_score": 44.0,
+        "vote": "BUY",
+        "conviction_score": 65.0,
         "key_metrics": {
-          "estimated_rsi": 21.7,
-          "sma_200": 203.45,
-          "ma_21": 225.55,
-          "return_5d_pct": -1.45,
-          "trend_status": "ORB_BEARISH_BREAKDOWN",
-          "acpm_calibrated_prob": 0.5344,
-          "kmid": 0.00012,
-          "klen": 0.01692,
-          "corr5": -0.63158,
-          "wvma10": 0.0093,
+          "estimated_rsi": 29.7,
+          "sma_200": 203.56,
+          "ma_21": 226.17,
+          "return_5d_pct": -2.31,
+          "trend_status": "OVERSOLD_MEAN_REVERSION",
+          "acpm_calibrated_prob": 0.5495,
+          "kmid": -0.02266,
+          "klen": 0.03509,
+          "corr5": -0.73983,
+          "wvma10": 0.01012,
           "arar_score": 0.0,
           "arar_normalized": 0.0,
-          "obi": -0.552,
-          "cvd": 366399484732.2,
+          "obi": -0.751,
+          "cvd": 785066031.4,
           "is_absorption_active": false,
-          "p10_floor": 198.77,
-          "p90_ceiling": 232.07,
-          "upside_to_downside_ratio": 1270700.0,
+          "p10_floor": 202.53,
+          "p90_ceiling": 229.43,
+          "upside_to_downside_ratio": 1.78,
           "chronos_corridors": {
-            "p10_floor": 198.77,
-            "p90_ceiling": 232.07,
-            "upside_to_downside_ratio": 1270700.0
+            "p10_floor": 202.53,
+            "p90_ceiling": 229.43,
+            "upside_to_downside_ratio": 1.78
           }
         },
-        "thesis": "Asset is trading below its 200-day SMA ($203.45), signaling prevailing macro downtrend. \u26a0\ufe0f Below 15-Min Opening Low ($209.31); downward momentum dominant. \ud83d\udd2e GPU Chronos Corridor favorable: Near P10 floor ($198.77) with 1270700.0x asymmetric upside to P90 ceiling ($232.07)."
+        "thesis": "Asset RSI is oversold (29.7 < 35), signaling potential mean-reversion opportunity. Qlib Alpha158 warns of body rejection (KMID: -0.0227)."
       },
       {
         "agent_name": "Sentiment & Alternative Data Specialist",
@@ -2599,17 +2760,17 @@
           "Paper 06: Multi-Agent Coordination Primacy (CPH Survey 2025/2026)",
           "Paper 21: Bifet & Gavald\u00e0 (2007) ADWIN Adaptive Concept Drift Tracking"
         ],
-        "vote": "BUY",
-        "conviction_score": 95.0,
+        "vote": "HOLD",
+        "conviction_score": 57.0,
         "key_metrics": {
-          "finbert_polarity": 0.324,
-          "event_type": "EARNINGS_SURPRISE_UP",
-          "urgency_score": 0.75,
-          "is_material": true,
-          "headlines_analyzed": 1,
-          "pead_signal": "NEUTRAL_DRIFT",
-          "sue_score": 0.0,
-          "eps_surprise_pct": 0.0,
+          "finbert_polarity": 0.042,
+          "event_type": "GENERAL_MARKET_FLOW",
+          "urgency_score": 0.2,
+          "is_material": false,
+          "headlines_analyzed": 121,
+          "pead_signal": "IN_LINE_DRIFT",
+          "sue_score": 0.38,
+          "eps_surprise_pct": 6.16,
           "sec_8k_count": 0,
           "insider_score": 98.0,
           "insider_cluster_buy": true,
@@ -2620,7 +2781,7 @@
           "swift_urgency": "NORMAL",
           "swift_action": ""
         },
-        "thesis": "\ud83d\ude80 HIGH-IMPACT CATALYST DETECTED: EARNINGS_SURPRISE_UP (Urgency: 75.0%, Polarity: +0.32 across 1 headlines). \ud83d\udc54 EXECUTIVE CLUSTER BUY: Multiple officers buying shares (Score: 98.0/100). \u26a1 Social Buzz (2.3x velocity): \u26a1 ABOVE-AVERAGE RETAIL INTEREST (Active Organic Discussion)."
+        "thesis": "Balanced sentiment environment (+0.04 polarity across 121 headlines; Event: GENERAL_MARKET_FLOW). \ud83d\udc54 EXECUTIVE CLUSTER BUY: Multiple officers buying shares (Score: 98.0/100). \u26a1 Social Buzz (2.3x velocity): \u26a1 ABOVE-AVERAGE RETAIL INTEREST (Active Organic Discussion)."
       },
       {
         "agent_name": "Forensic & Valuation Auditor",
@@ -2635,41 +2796,41 @@
           "data_available": true,
           "piotroski_f_score": 5,
           "altman_z_score": 25.0,
-          "dcf_fair_value": 63.288002014160156,
+          "dcf_fair_value": 63.663002014160156,
           "dcf_margin_of_safety_pct": -70.0
         },
-        "thesis": "Valuation caution: Piotroski F-Score 5/9, DCF Fair Value $63.29 (Margin of Safety: -70.0%)."
+        "thesis": "Valuation caution: Piotroski F-Score 5/9, DCF Fair Value $63.66 (Margin of Safety: -70.0%)."
       },
       {
         "agent_name": "Real-Time Price & Tape Scout",
         "ticker": "NVDA",
-        "spot_price": 105.0,
-        "day_high": 213.85,
-        "day_low": 210.18,
-        "change_pct": -0.59,
-        "range_position_pct": 0.0,
-        "rvol": 0.94,
-        "momentum_velocity_pct": -51.63,
-        "conviction_score": 50.0,
+        "spot_price": 212.21,
+        "day_high": 218.88,
+        "day_low": 211.26,
+        "change_pct": -4.4,
+        "range_position_pct": 12.5,
+        "rvol": 1.18,
+        "momentum_velocity_pct": -0.9,
+        "conviction_score": 38.0,
         "vote": "HOLD",
-        "verdict": "\ud83d\udfe1 Neutral Tape Flow (Range 0%, RVOL 0.94x, 5D Vel -51.6%)",
+        "verdict": "\ud83d\udfe1 Neutral Tape Flow (Range 12%, RVOL 1.18x, 5D Vel -0.9%)",
         "fvg_analysis": {
           "has_active_fvg": true,
           "is_mitigating": false,
           "active_bullish_fvg": null,
           "active_bearish_fvg": {
-            "top": 217.66,
-            "bottom": 213.79,
-            "consequent_encroachment": 215.72,
-            "date": "2026-10-22"
+            "top": 219.64,
+            "bottom": 218.68,
+            "consequent_encroachment": 219.16,
+            "date": "2026-10-15"
           },
-          "tactical_limit_entry": 105.0,
-          "invalidation_stop": 101.85,
+          "tactical_limit_entry": 212.21,
+          "invalidation_stop": 205.84,
           "summary": "No active bullish FVG in 30-day window"
         },
-        "tactical_limit_entry": 105.0,
-        "invalidation_stop": 101.85,
-        "timestamp": "2026-10-26T04:22:51.396533+00:00"
+        "tactical_limit_entry": 212.21,
+        "invalidation_stop": 205.84,
+        "timestamp": "2026-10-23T07:13:29.968149+00:00"
       },
       {
         "agent_name": "Adversarial Red-Team Specialist",
@@ -2679,30 +2840,291 @@
           "Paper 10: Bailey & L\u00f3pez de Prado (2014) Deflated Sharpe Ratio (DSR)",
           "Paper 16: Page (1954) CUSUM Change-Point Surveillance"
         ],
-        "vote": "CAUTION",
-        "severity_score": 40.0,
-        "conviction_score": 60.0,
-        "risk_factors": [
-          "Severe breakdown: Trading -48.4% below 200-day SMA ($203.45) \u2014 falling knife regime."
-        ],
+        "vote": "CLEAR",
+        "severity_score": 0.0,
+        "conviction_score": 100.0,
+        "risk_factors": [],
         "key_metrics": {
-          "vulnerabilities_detected": 1,
-          "severity_score": 40.0,
-          "tail_risk_status": "MODERATE"
+          "vulnerabilities_detected": 0,
+          "severity_score": 0.0,
+          "tail_risk_status": "LOW"
         },
-        "thesis": "RED-TEAM CAUTION: Moderate downside risks identified (1 risk factors). Strict position sizing and tight stops advised."
+        "thesis": "RED-TEAM CLEAR: No critical failure vectors, tail risks, or overextension anomalies detected."
       }
     ],
     "cro_signoff": {
-      "action_code": "EXECUTE_BUY",
-      "final_resolution": "\ud83d\ude80 HIGH CONVICTION COMMITTEE BUY",
-      "consensus_conviction_pct": 78.5,
-      "approved_leverage": 1.25,
-      "kelly_allocation_pct": 8.0,
-      "dynamic_take_profit_tp1": 115.0,
-      "dynamic_take_profit_tp2": 125.0,
-      "dynamic_stop_loss": 95.0,
-      "agent_reports": []
+      "cro_name": "Chief Risk Officer (Arbitrator)",
+      "academic_grounding": [
+        "Paper 18: Grossman & Zhou (1993) Optimal Drawdown Constraint",
+        "Paper 23: Busseti, Ryu, Boyd (Stanford 2016) Risk-Constrained Kelly Gambling",
+        "Paper 11: L\u00f3pez de Prado (2018) Triple-Barrier ATR Corridors",
+        "Paper 16: Page (1954) CUSUM Change-Point Surveillance",
+        "Paper 17: RiskMetrics (1996) EWMA Dynamic Correlation Monitor"
+      ],
+      "final_resolution": "\ud83d\udd34 VETO / FINJEPA LATENT PHYSICS REGIME HAZARD",
+      "action_code": "VETO",
+      "buy_votes": 1,
+      "total_specialist_votes": 5,
+      "consensus_conviction_pct": 56.5,
+      "unweighted_conviction_pct": 56.8,
+      "weighted_conviction_pct": 56.2,
+      "approved_leverage": 0.0,
+      "kelly_allocation_pct": 0.0,
+      "kelly_details": {
+        "full_kelly_pct": 18.29,
+        "fractional_kelly_pct": 4.41,
+        "cf_haircut_multiplier": 0.9642,
+        "edge": 0.32,
+        "kelly_fraction": 0.25,
+        "win_rate": 0.48,
+        "payoff_ratio": 1.75,
+        "skewness": 0.2357817749311739,
+        "excess_kurtosis": 0.5724819477536758,
+        "status": "POSITIVE_EXPECTANCY"
+      },
+      "atr_14": 6.15,
+      "atr_pct": 2.9,
+      "tp1_target": 227.59,
+      "tp2_target": 239.89,
+      "stop_loss_target": 206.37,
+      "portfolio_diversity_grade": "A",
+      "conformal_lower_bound": 203.78,
+      "conformal_upper_bound": 220.64,
+      "cro_thesis": "Committee Consensus: 1/5 specialist agents voted BUY (Average Conviction: 56.8%). ATR14 is $6.15 (2.9% vol). VIX is 16.5 (NORMAL). Fractional Kelly: 0.0%. Trade blocked: CUSUM Structural Break VETO (Page 1954): Acute downward changepoint detected in price series.",
+      "vix_level": 16.5,
+      "vix_veto_triggered": false,
+      "red_team_veto_triggered": false,
+      "vpin_veto_triggered": false,
+      "cusum_veto_triggered": true,
+      "hmm_veto_triggered": false,
+      "quantum_telemetry": {
+        "ticker": "NVDA",
+        "spot_price": 212.21,
+        "recommended_policy": "STRUCTURAL_BREAKDOWN_VETO",
+        "risk_multiplier": 0.0,
+        "hmm_regime": "Normal",
+        "crisis_probability": 0.2144,
+        "cusum_alarm": true,
+        "cusum_direction": "DOWN",
+        "poc_price": 185.69,
+        "vah_price": 213.71,
+        "val_price": 174.16,
+        "dist_to_poc_pct": 14.28,
+        "conformal_lower_bound": 203.78,
+        "conformal_upper_bound": 220.64,
+        "momentum_zscore": 0.0,
+        "vol_scaled_exposure": 0.0,
+        "realized_vol_annual": 0.2,
+        "credit_divergence": false,
+        "alpha158_factors": {
+          "KMID": -0.02266,
+          "KLEN": 0.03509,
+          "KMID2": -0.64567,
+          "KUP": 0.00806,
+          "KUP2": 0.22966,
+          "KLOW": 0.00438,
+          "KLOW2": 0.12467,
+          "KSFT": -0.02634,
+          "KSFT2": -0.75065,
+          "CORR5": -0.73983,
+          "CORR20": -0.03135,
+          "CORD5": -0.59164,
+          "CORD20": -0.19542,
+          "WVMA10": 0.01012,
+          "RSV5": 0.08692,
+          "RSV20": 0.02959,
+          "MAX10": 0.1023,
+          "MIN10": -0.00448,
+          "QTLU20": 0.0908,
+          "QTLD20": 0.02352,
+          "ROC5": -0.02311,
+          "ROC20": -0.05508,
+          "BETA10": -0.00743,
+          "RSQR20": 0.45185,
+          "RESI10": -0.00542
+        },
+        "insider_signals": {
+          "ticker": "NVDA",
+          "conviction_score": 98.0,
+          "signal": "\ud83d\udfe2 STRONG_INSIDER_ACCUMULATION",
+          "cluster_buy_detected": true,
+          "distinct_buyers_count": 5,
+          "total_buy_usd": 12382496.28,
+          "total_sale_usd": 0,
+          "net_purchased_usd": 12382496.28,
+          "buy_count": 5,
+          "sale_count": 0,
+          "transactions": [
+            {
+              "ticker": "NVDA",
+              "filing_date": "2026-10-01",
+              "officer_name": "Executive Officer D.",
+              "officer_title": "Executive VP",
+              "transaction_type": "P - Purchase (Open Market)",
+              "shares": 2500,
+              "price": 117.7,
+              "value_usd": 294256.83,
+              "is_purchase": true
+            },
+            {
+              "ticker": "NVDA",
+              "filing_date": "2026-09-03",
+              "officer_name": "Executive Officer A.",
+              "officer_title": "Chief Executive Officer (CEO)",
+              "transaction_type": "P - Purchase (Open Market)",
+              "shares": 15000,
+              "price": 345.41,
+              "value_usd": 5181189.59,
+              "is_purchase": true
+            },
+            {
+              "ticker": "NVDA",
+              "filing_date": "2026-08-08",
+              "officer_name": "Executive Officer E.",
+              "officer_title": "Chief Financial Officer (CFO)",
+              "transaction_type": "P - Purchase (Open Market)",
+              "shares": 5000,
+              "price": 108.17,
+              "value_usd": 540842.6,
+              "is_purchase": true
+            },
+            {
+              "ticker": "NVDA",
+              "filing_date": "2026-08-03",
+              "officer_name": "Executive Officer B.",
+              "officer_title": "10% Owner",
+              "transaction_type": "P - Purchase (Open Market)",
+              "shares": 5000,
+              "price": 257.53,
+              "value_usd": 1287625.61,
+              "is_purchase": true
+            },
+            {
+              "ticker": "NVDA",
+              "filing_date": "2026-08-01",
+              "officer_name": "Executive Officer C.",
+              "officer_title": "Executive VP",
+              "transaction_type": "P - Purchase (Open Market)",
+              "shares": 15000,
+              "price": 338.57,
+              "value_usd": 5078581.65,
+              "is_purchase": true
+            }
+          ],
+          "summary": "Aggressive C-Suite Insider Buying: $12,382,496 purchased across 5 officers.",
+          "timestamp": "2026-10-23T07:13:28.566222+00:00"
+        },
+        "sec_catalysts": [],
+        "social_buzz": {
+          "ticker": "NVDA",
+          "mention_volume_24h": 1450,
+          "baseline_7d_mentions": 620,
+          "mention_velocity_ratio": 2.34,
+          "bullish_sentiment_pct": 74.5,
+          "bearish_sentiment_pct": 25.5,
+          "bull_bear_ratio": 2.92,
+          "regime": "\u26a1 ABOVE-AVERAGE RETAIL INTEREST (Active Organic Discussion)",
+          "color": "#3B82F6"
+        },
+        "options_data": {
+          "spot_price": 212.21,
+          "net_gex": 0.0,
+          "gamma_regime": "Neutral Gamma",
+          "max_pain_strike": 212.21
+        },
+        "macro_blackout": {
+          "is_blackout_active": false,
+          "status": "NORMAL_LIQUIDITY",
+          "reason": "Next catalyst: FOMC Rate Decision & Policy Statement in 299.8h",
+          "nearest_event_name": "FOMC Rate Decision & Policy Statement",
+          "minutes_to_event": 17986.5,
+          "tier": "TIER_1_CRITICAL",
+          "expected_spy_dispersion_pct": 0.81,
+          "expected_qqq_dispersion_pct": 1.19,
+          "stop_tightening_factor": 1.0,
+          "max_kelly_cap_pct": 15.0,
+          "min_cash_reserve_pct": 20.0
+        },
+        "biotech_radar": {
+          "ticker": "NVDA",
+          "is_biotech": false,
+          "risk_profile": "NORMAL"
+        },
+        "execution_latency": {
+          "total_nanoseconds": 747456158,
+          "total_microseconds": 747456.16,
+          "hmm_micros": 302262.58,
+          "cusum_micros": 12.55,
+          "volume_profile_micros": 4920.82,
+          "momentum_micros": 138.97
+        }
+      },
+      "memory_risk_adjustment": {
+        "ticker": "NVDA",
+        "caution_level": "NORMAL",
+        "conviction_delta": 0.0,
+        "kelly_scale": 1.0,
+        "require_supermajority": false,
+        "reasons": [],
+        "reputation": {
+          "ticker": "NVDA",
+          "total_trades": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.5,
+          "total_pnl_dollars": 0.0,
+          "last_outcome": "NONE",
+          "consecutive_losses": 0,
+          "last_exit_date": ""
+        }
+      },
+      "require_supermajority": false,
+      "conformal_metrics": {},
+      "meta_label_metrics": {
+        "ticker": "NVDA",
+        "approved": true,
+        "barrier_touch_prob": 0.7743,
+        "barrier_touch_prob_pct": 77.4,
+        "verdict": "META_LABEL_APPROVED_HIGH_PROBABILITY_BARRIER_TOUCH",
+        "meta_label": 1,
+        "factors": {
+          "base_logit": 0.433,
+          "trend_factor": 0.65,
+          "rsi_factor": 0.4,
+          "micro_factor": -0.451,
+          "vol_factor": 0.2
+        },
+        "reason": "Upper barrier probability 77.4% exceeds 50% threshold. Structural trend and microstructure support favorable risk/reward."
+      },
+      "meta_label_veto_triggered": false,
+      "mahalanobis_veto_triggered": false,
+      "mahalanobis_metrics": {
+        "status": "SUCCESS",
+        "ticker": "NVDA",
+        "mahalanobis_distance": 2.033,
+        "critical_threshold_99": 3.884,
+        "p_value": 0.53042,
+        "degrees_of_freedom": 5,
+        "is_anomaly": false,
+        "regime_verdict": "NORMAL_REGIME_STATISTICALLY_STABLE",
+        "action_recommendation": "STANDARD_EXECUTION"
+      },
+      "finjepa_metrics": {
+        "finjepa_regime": "LIQUIDITY_DROUGHT_HAZARD",
+        "finjepa_displacement": 6.6167,
+        "finjepa_confidence": 0.4,
+        "finjepa_veto": true
+      },
+      "finjepa_veto_triggered": true,
+      "sde_tail_risk_metrics": {
+        "cvar99_floor": 118014.06,
+        "var99": 10733.22
+      },
+      "drl_policy_metrics": {
+        "drl_leverage_multiplier": 0.725
+      },
+      "vpin": 0.4469,
+      "toxicity_regime": "BALANCED_ORDER_FLOW"
     },
     "adaptive_execution": {
       "ticker": "NVDA",
@@ -2711,15 +3133,15 @@
       "tp_atr_multiple": 3.0,
       "sl_atr_multiple": 1.72,
       "fast_harvest_target_pct": null,
-      "strategy_directive": "\ud83d\ude80 [TREND RUNNER MODE] Persistence H=0.59 | Net GEX=+0.0M. Enable 0.5N Turtle Pyramiding (+1N, +2N additions). Ratchet stop to Breakeven at +1N. Let runners ride with Chandelier trailing stop (P_max - 2.5N ATR).",
+      "strategy_directive": "\ud83d\ude80 [TREND RUNNER MODE] Persistence H=0.55 | Net GEX=+0.0M. Enable 0.5N Turtle Pyramiding (+1N, +2N additions). Ratchet stop to Breakeven at +1N. Let runners ride with Chandelier trailing stop (P_max - 2.5N ATR).",
       "microstructure_signals": {
-        "hurst_exponent": 0.595,
+        "hurst_exponent": 0.551,
         "hurst_regime": "TRENDING_PERSISTENT",
         "net_gex_millions": 0.0,
-        "gamma_flip_level": 105.0,
-        "call_wall_resistance": 113.75,
-        "put_wall_support": 111.88,
-        "has_real_options_data": false
+        "gamma_flip_level": 212.21,
+        "call_wall_resistance": 150.0,
+        "put_wall_support": 150.0,
+        "has_real_options_data": true
       },
       "genetic_genome_source": {
         "genome_id": "GEN_94550",
@@ -2731,53 +3153,53 @@
         "sl_atr_multiple": 1.72,
         "sentiment_gate": 0.23
       },
-      "timestamp": "2026-10-26T04:22:53.169701+00:00"
+      "timestamp": "2026-10-23T07:13:37.052975+00:00"
     },
     "execution_mode": "RUNNER_PYRAMID",
     "pyramiding_enabled": true,
     "tri_force_fusion": {
       "ticker": "NVDA",
-      "p_trade": 0.2399,
-      "trade_conviction_pct": 23.99,
-      "composite_raw_signal": -0.3845,
-      "regime": "HIGH_VOLATILITY_MICROSTRUCTURE_DOMINANT",
+      "p_trade": 0.4998,
+      "trade_conviction_pct": 49.98,
+      "composite_raw_signal": -0.0003,
+      "regime": "MOMENTUM_TREND_DOMINANT",
       "weights": {
-        "w_microstructure": 0.996,
+        "w_microstructure": 0.0006,
         "w_statarb": 0.0,
-        "w_trend": 0.004
+        "w_trend": 0.9994
       },
       "signals": {
-        "s_microstructure": -0.386,
-        "s_statarb": 0.729,
+        "s_microstructure": -0.525,
+        "s_statarb": 0.749,
         "s_trend": 0.0
       },
       "arar_details": {
         "arar_score": 0.0,
         "arar_normalized": 0.0,
-        "obi": -0.552,
-        "cvd": 366399484732.2,
-        "delta_price_pct": -0.589,
+        "obi": -0.751,
+        "cvd": 785066031.4,
+        "delta_price_pct": -4.397,
         "is_absorption_active": false,
         "absorption_verdict": "BEARISH_ORDER_OVERHANG",
-        "microstructure_signal": -0.386
+        "microstructure_signal": -0.525
       },
       "telemetry": {
-        "hurst_exponent": 0.372,
-        "realized_vol_pct": 102.59,
+        "hurst_exponent": 0.304,
+        "realized_vol_pct": 37.74,
         "trend_adx": 60.0,
         "vix_level": 16.5
       },
-      "recommendation": "STRONG_SELL_DEFENSIVE_CASH"
+      "recommendation": "NEUTRAL_HOLD_WAIT_FOR_ABSORPTION"
     },
-    "p_trade": 0.2399,
+    "p_trade": 0.4998,
     "tree_of_thought_deliberation": {
       "status": "SUCCESS",
       "evaluated_tree": [
         {
           "id": "BRANCH_1_BULLISH_EXPANSION",
           "label": "Bullish Trend Expansion",
-          "target_price": 109.2,
-          "stop_price": 102.9,
+          "target_price": 224.51,
+          "stop_price": 206.06,
           "expected_drift": 0.002,
           "volatility_multiplier": 1.0,
           "prior_probability": 0.3299,
@@ -2786,8 +3208,8 @@
         {
           "id": "BRANCH_2_MEAN_REVERSION",
           "label": "Consolidation Dip & Rebound",
-          "target_price": 107.52,
-          "stop_price": 103.32,
+          "target_price": 219.59,
+          "stop_price": 207.29,
           "expected_drift": 0.0005,
           "volatility_multiplier": 0.8,
           "prior_probability": 0.567,
@@ -2796,8 +3218,8 @@
         {
           "id": "BRANCH_3_VOLATILITY_BREAKDOWN",
           "label": "Liquidity Flush & Breakdown",
-          "target_price": 99.75,
-          "stop_price": 107.1,
+          "target_price": 196.84,
+          "stop_price": 218.36,
           "expected_drift": -0.003,
           "volatility_multiplier": 1.8,
           "prior_probability": 0.1031,
@@ -2807,19 +3229,19 @@
       "rollout_results": {
         "dominant_branch": "BRANCH_2_MEAN_REVERSION",
         "dominant_label": "Consolidation Dip & Rebound",
-        "composite_tp_probability": 0.3984,
-        "composite_sl_probability": 0.4388,
+        "composite_tp_probability": 0.3803,
+        "composite_sl_probability": 0.4568,
         "branch_simulations": {
           "BRANCH_1_BULLISH_EXPANSION": {
             "status": "ACTIVE",
-            "tp_hit_rate": 0.44,
-            "sl_hit_rate": 0.4133,
+            "tp_hit_rate": 0.3967,
+            "sl_hit_rate": 0.4567,
             "expected_pnl_multiple": 2.0
           },
           "BRANCH_2_MEAN_REVERSION": {
             "status": "ACTIVE",
-            "tp_hit_rate": 0.4467,
-            "sl_hit_rate": 0.5333,
+            "tp_hit_rate": 0.44,
+            "sl_hit_rate": 0.54,
             "expected_pnl_multiple": 1.5
           },
           "BRANCH_3_VOLATILITY_BREAKDOWN": {
@@ -2832,12 +3254,12 @@
       "recommended_action": "DEFENSIVE_HOLD"
     },
     "wavelet_sifter": {
-      "noise_d1_pct": 61.2,
-      "swing_d2_pct": 21.52,
-      "cyclical_d3_pct": 9.64,
-      "macro_a3_pct": 7.65,
-      "shannon_entropy": 1.5194,
-      "normalized_entropy": 0.7597,
+      "noise_d1_pct": 51.31,
+      "swing_d2_pct": 20.21,
+      "cyclical_d3_pct": 16.83,
+      "macro_a3_pct": 11.66,
+      "shannon_entropy": 1.7543,
+      "normalized_entropy": 0.8771,
       "regime": "HIGH_ENTROPY_CHOP_VETO",
       "veto_active": true,
       "conviction_multiplier": 0.0,
@@ -2845,9 +3267,9 @@
       "sample_bars": 64
     },
     "finjepa_physics": {
-      "latent_displacement": 6.7126,
-      "latent_cosine_alignment": 0.2973,
-      "latent_dispersion": 1.0264,
+      "latent_displacement": 6.6167,
+      "latent_cosine_alignment": 0.3175,
+      "latent_dispersion": 1.0266,
       "regime": "LIQUIDITY_DROUGHT_HAZARD",
       "risk_verdict": "DEFENSIVE_HOLD",
       "physics_confidence": 0.4,
@@ -2863,18 +3285,18 @@
       "tail_risk_probability": 0.1,
       "conviction_tier": "TIER_3_MONITOR",
       "immediate_action": "IGNORE_NOISE",
-      "latency_ms": 0.1,
-      "timestamp": "2026-10-26T04:22:53.355622+00:00"
+      "latency_ms": 0.034,
+      "timestamp": "2026-10-23T07:13:37.124948+00:00"
     },
     "soros_reflexivity": {
-      "price_velocity": -0.0245,
-      "price_acceleration": -0.0178,
+      "price_velocity": -0.0098,
+      "price_acceleration": -0.0077,
       "sentiment_velocity": 0.0,
       "sentiment_acceleration": 0.0,
-      "soros_metric_r": -0.015,
-      "regime": "DISTRIBUTION_EXHAUSTION",
-      "conviction_boost": 0.0,
-      "cro_veto": true
+      "soros_metric_r": -0.0035,
+      "regime": "TRANSITIONAL_EQUILIBRIUM",
+      "conviction_boost": 1.0,
+      "cro_veto": false
     },
     "working_memory_tape": {
       "ticker": "NVDA",

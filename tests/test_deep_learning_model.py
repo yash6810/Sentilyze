@@ -1,4 +1,8 @@
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import os
 import torch
 import numpy as np

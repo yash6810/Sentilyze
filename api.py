@@ -1,11 +1,9 @@
 import os
 import shap
-import pandas as pd
-import numpy as np
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 
 from src.preprocessing import preprocess_data
 from src.modeling import load_model, get_prediction_on_latest_data
@@ -71,6 +69,14 @@ def root():
 @app.get("/health", tags=["Monitoring"])
 def health_check():
     return {"status": "healthy", "service": "sentilyze-api"}
+
+
+@app.get("/canary/status", tags=["Canary Production Desk"])
+def canary_status():
+    """Returns live Run 4.1/5.0 Canary Production Desk portfolio & graduation gate telemetry."""
+    from src.canary_trader import get_canary_telemetry
+
+    return get_canary_telemetry()
 
 
 @app.get("/predict", response_model=PredictionResponse, tags=["Inference"])

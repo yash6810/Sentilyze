@@ -1,0 +1,227 @@
+"""
+tests/test_canary_deployment.py
+
+Automated Test Suite for Run 5.0 Canary Deployment & MLOps Integration.
+
+Verifies:
+1. Model Artifact Verification: All 12 production models and calibration metadata exist in
+   models/production_v4_1/ and match manifest.json SHA-256 hashes.
+2. Zero Pickle/Joblib Rule: Confirms zero pickle or joblib imports or references in the model
+   loading path and model files are valid native XGBoost JSON.
+3. Canary Autonomous Trader Cycle: Evaluates a full session across all 12 tickers, respects
+   the 50% GICS sector cap, 80% gross leverage ceiling, logs diagnostic vetoes, and generates
+   valid execution records.
+4. Isolated Canary Ledger Verification: Confirms results/canary_paper_portfolio.json exists,
+   initialized at $70,000 baseline, and updates atomically.
+5. Strict Legacy Ledger Protection: Cryptographically asserts that results/paper_portfolio.json
+   and results/executed_trades.csv remain 100% untouched before and after test execution.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from src.canary_trader import CanaryAutonomousTrader, get_canary_telemetry
+from src.config import GICS_SECTOR_MAP, UNIFIED_PORTFOLIO_TICKERS
+
+KNOWN_PORTFOLIO_HASH = (
+    "1BD76579C08E1D4BB49132E1E6010ED634E0A1D32BAF0C85AB4FC82E19EA5961".lower()
+)
+KNOWN_TRADES_HASH = (
+    "90A8ADCBFF9E9302FF6C20D4CCD8A371E45229EDFFA5A3E72195DF79879593E0".lower()
+)
+
+
+def compute_file_sha256(filepath: Path) -> str:
+    sha = hashlib.sha256()
+    with open(filepath, "rb") as f:
+        while chunk := f.read(8192):
+            sha.update(chunk)
+    return sha.hexdigest().lower()
+
+
+@pytest.fixture(autouse=True)
+def enforce_legacy_ledger_safety():
+    """Verify results/paper_portfolio.json and results/executed_trades.csv remain untouched."""
+    port_path = Path("results/paper_portfolio.json")
+    trades_path = Path("results/executed_trades.csv")
+
+    assert port_path.exists(), "results/paper_portfolio.json missing!"
+    assert trades_path.exists(), "results/executed_trades.csv missing!"
+
+    assert compute_file_sha256(port_path) == KNOWN_PORTFOLIO_HASH
+    assert compute_file_sha256(trades_path) == KNOWN_TRADES_HASH
+
+    yield
+
+    assert compute_file_sha256(port_path) == KNOWN_PORTFOLIO_HASH
+    assert compute_file_sha256(trades_path) == KNOWN_TRADES_HASH
+
+
+def test_production_model_artifacts_and_manifest_integrity():
+    """Verify all 12 production models and calibration files match manifest.json."""
+    models_dir = Path("models/production_v4_1")
+    manifest_path = models_dir / "manifest.json"
+
+    assert manifest_path.exists(), "manifest.json missing in models/production_v4_1/"
+
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+
+    assert len(manifest["tickers"]) == 12
+    assert set(manifest["tickers"]) == set(UNIFIED_PORTFOLIO_TICKERS)
+
+    for ticker in UNIFIED_PORTFOLIO_TICKERS:
+        xgb_file = models_dir / f"{ticker}_xgb.json"
+        cal_file = models_dir / f"{ticker}_calibration.json"
+
+        assert xgb_file.exists(), f"Missing XGBoost model: {xgb_file}"
+        assert cal_file.exists(), f"Missing calibration file: {cal_file}"
+
+        # Verify SHA-256 against manifest
+        assert (
+            compute_file_sha256(xgb_file)
+            == manifest["artifacts"][ticker]["xgb_model"]["sha256"]
+        )
+        assert (
+            compute_file_sha256(cal_file)
+            == manifest["artifacts"][ticker]["calibration"]["sha256"]
+        )
+
+        # Verify calibration metadata contents
+        with open(cal_file, "r", encoding="utf-8") as cf:
+            cal_data = json.load(cf)
+
+        assert cal_data["ticker"] == ticker
+        assert cal_data["model_format"] == "xgboost_native_json"
+        assert "slope_A" in cal_data["platt_parameters"]
+        assert "intercept_B" in cal_data["platt_parameters"]
+        assert len(cal_data["features"]) == 24
+
+
+def test_zero_pickle_and_joblib_security_invariant():
+    """Verify zero pickle or joblib serialization is present in production models or loader code."""
+    # Check canary_trader.py source
+    canary_src = Path("src/canary_trader.py").read_text(encoding="utf-8")
+    assert "import pickle" not in canary_src
+    assert "import joblib" not in canary_src
+    assert "pickle.load" not in canary_src
+    assert "joblib.load" not in canary_src
+
+    # Check model files are valid JSON and not binary pickles
+    models_dir = Path("models/production_v4_1")
+    for ticker in UNIFIED_PORTFOLIO_TICKERS:
+        xgb_file = models_dir / f"{ticker}_xgb.json"
+        with open(xgb_file, "r", encoding="utf-8") as f:
+            content = json.load(f)
+            assert isinstance(content, dict)
+            # XGBoost JSON booster has learner property
+            assert "learner" in content or "version" in content
+
+
+def test_canary_trader_dry_run_cycle():
+    """Verify a complete dry-run session evaluates all 12 tickers and respects risk caps."""
+    trader = CanaryAutonomousTrader(dry_run=True)
+    summary = trader.run_daily_session(dry_run=True)
+
+    assert summary["dry_run"] is True
+    assert "macro_regime" in summary
+    assert "portfolio_summary" in summary
+    assert len(summary["diagnostic_table"]) == 12
+
+    # Check that diagnostic reasons exist for each ticker
+    tickers_evaluated = [row["ticker"] for row in summary["diagnostic_table"]]
+    assert set(tickers_evaluated) == set(UNIFIED_PORTFOLIO_TICKERS)
+
+    # Gross exposure cap check
+    assert summary["portfolio_summary"]["gross_exposure"] <= 0.80001
+
+    # Check that each admitted ticker cleared hurdle
+    for row in summary["diagnostic_table"]:
+        if row["admitted"]:
+            assert row["hurdle_decision"] == "CLEARED_HURDLE"
+            assert row["status"] == "ADMITTED"
+        else:
+            assert not row["admitted"]
+            assert row["status"].startswith("VETO_") or row["status"] == "HELD"
+
+
+def test_canary_ledger_persistence_and_isolation(tmp_path):
+    """Verify isolated Canary paper ledger initialization and execution."""
+    test_port = tmp_path / "test_canary_portfolio.json"
+    test_trades = tmp_path / "test_canary_trades.csv"
+
+    trader = CanaryAutonomousTrader(
+        portfolio_path=test_port,
+        trades_path=test_trades,
+        initial_cash=70000.0,
+        dry_run=False,
+    )
+
+    assert test_port.exists()
+    assert test_trades.exists()
+
+    with open(test_port, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    assert data["initial_cash"] == 70000.0
+    assert data["cash"] == 70000.0
+
+    # Run session
+    summary = trader.run_daily_session(dry_run=False)
+    assert summary["portfolio_summary"]["total_equity"] > 0.0
+    assert test_port.exists()
+
+    with open(test_port, "r", encoding="utf-8") as f:
+        updated_data = json.load(f)
+
+    # Cash + holdings should balance within total equity
+    holdings_sum = sum(p["mtm_value"] for p in updated_data["open_positions"].values())
+    assert (
+        abs(updated_data["total_equity"] - (updated_data["cash"] + holdings_sum)) < 1e-2
+    )
+
+    # Verify sector cap invariant on open positions
+    sector_sums = {}
+    for p in updated_data["open_positions"].values():
+        sec = GICS_SECTOR_MAP.get(p["ticker"], "OTHER")
+        sector_sums[sec] = sector_sums.get(sec, 0.0) + p["mtm_value"]
+
+    for sec, val in sector_sums.items():
+        sec_pct = val / max(updated_data["total_equity"], 1.0)
+        assert sec_pct <= 0.50001, f"Sector {sec} exceeded 50% cap: {sec_pct:.2%}"
+
+
+def test_canary_telemetry_and_graduation_gates(tmp_path):
+    """Verify get_canary_telemetry computes open positions, sector exposure, and 4 graduation gates."""
+    test_port = tmp_path / "test_canary_portfolio.json"
+    test_trades = tmp_path / "test_canary_trades.csv"
+
+    trader = CanaryAutonomousTrader(
+        portfolio_path=test_port,
+        trades_path=test_trades,
+        initial_cash=70000.0,
+        dry_run=False,
+    )
+    trader.run_daily_session(dry_run=False)
+
+    telemetry = get_canary_telemetry(portfolio_path=test_port, trades_path=test_trades)
+    assert telemetry["status"] == "ACTIVE"
+    assert telemetry["total_equity"] > 0.0
+    assert telemetry["trading_days_logged"] == 1
+
+    # Running again on the same bar date should deduplicate history entry
+    trader.run_daily_session(dry_run=False)
+    telemetry_after = get_canary_telemetry(
+        portfolio_path=test_port, trades_path=test_trades
+    )
+    assert telemetry_after["trading_days_logged"] == 1
+
+    gates = telemetry["graduation_gates"]
+    assert set(gates.keys()) == {
+        "cumulative_net_pnl",
+        "max_drawdown",
+        "profit_factor",
+        "forward_psr",
+    }

@@ -3,6 +3,10 @@ Unit tests for Chronos Foundation Forecaster & Price Cones (Sprint 3, Module 3.2
 """
 
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import numpy as np
 from src.models.chronos_forecaster import (
     ChronosTokenizer,

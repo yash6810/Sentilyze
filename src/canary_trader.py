@@ -1,0 +1,871 @@
+"""
+Canary Autonomous Trader Engine (src/canary_trader.py).
+
+Implements the institutional Run 4.1 / 5.0 production trading gates for forward Canary paper trading:
+1. Macro Trend Gate: Vetoes long entries if SPY Close_{t-1} <= SPY SMA200_{t-1} (with 2-year lookback warmup).
+2. Calibrated Inference: Zero-pickle native XGBoost JSON inference + Platt Sigmoid logit mapping (A, B).
+3. Fast-Mode Committee Deliberation: Static 4-agent weights (0.35 / 0.25 / 0.20 / 0.20) in < 50ms.
+4. Pre-Trade Economic Cost & Volatility Hurdle: ATR14 >= 1.25% and expected return >= 2.5x roundtrip friction.
+5. Multi-Sector Risk Allocator: 50% GICS sector cap, 80% gross leverage ceiling, gamma_gap = 1.0 sizing,
+   2.5x ATR take profit, and +1.0x ATR breakeven ratchet.
+6. Isolated Ledger Persistence: Operates strictly on `results/canary_paper_portfolio.json` and
+   `results/canary_executed_trades.csv`, with zero access to legacy paper ledgers.
+"""
+
+import hashlib
+import json
+import logging
+import math
+import os
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+import xgboost as xgb
+
+from src.agent_committee import convene_trading_committee
+from src.config import (
+    CHAMPION_FEATURES_24,
+    CHAMPION_STRATEGY_PARAMS,
+    GICS_SECTOR_MAP,
+    UNIFIED_PORTFOLIO_TICKERS,
+)
+from src.cost_filter import CostAwareTradeFilter
+from src.cost_model import calculate_execution_cost
+from src.data_ingestion import get_price_history
+from src.feature_engineering import create_technical_indicators
+from src.position_sizing import calculate_risk_constrained_shares
+
+logger = logging.getLogger(__name__)
+
+CANARY_PORTFOLIO_PATH = Path("results/canary_paper_portfolio.json")
+CANARY_TRADES_PATH = Path("results/canary_executed_trades.csv")
+MODELS_DIR = Path("models/production_v4_1")
+
+
+@dataclass
+class CanaryPosition:
+    """Active open position in the Canary portfolio."""
+
+    ticker: str
+    shares: int
+    entry_price: float
+    entry_timestamp: str
+    trailing_stop_price: float
+    take_profit_price: float
+    atr14_entry: float
+    entry_cost: float
+    current_price: float
+    mtm_value: float
+    unrealized_pnl: float
+    high_water_mark: float
+    breakeven_locked: bool
+
+
+class CanaryAutonomousTrader:
+    """Production Canary Autonomous Trader implementing certified Run 4.1 gates."""
+
+    def __init__(
+        self,
+        portfolio_path: Path = CANARY_PORTFOLIO_PATH,
+        trades_path: Path = CANARY_TRADES_PATH,
+        models_dir: Path = MODELS_DIR,
+        initial_cash: float = 70000.0,
+        dry_run: bool = False,
+    ):
+        self.portfolio_path = Path(portfolio_path)
+        self.trades_path = Path(trades_path)
+        self.models_dir = Path(models_dir)
+        self.initial_cash = float(initial_cash)
+        self.dry_run = dry_run
+        self.params = CHAMPION_STRATEGY_PARAMS
+        self.tickers = list(UNIFIED_PORTFOLIO_TICKERS)
+        self.sector_map = dict(GICS_SECTOR_MAP)
+
+        self.cost_filter = CostAwareTradeFilter(
+            hurdle_multiplier=self.params["cost_filter_hurdle"],
+            slippage_base_bps=self.params["slippage_bps"],
+            min_atr_pct=self.params["min_atr_pct"],
+        )
+
+        self.boosters: Dict[str, xgb.Booster] = {}
+        self.calibration_meta: Dict[str, Dict[str, Any]] = {}
+        self._load_production_models()
+        self.state = self._load_or_initialize_ledger()
+
+    def _load_production_models(self):
+        """Load native JSON XGBoost boosters and Platt Sigmoid coefficients (strictly zero pickle)."""
+        manifest_path = self.models_dir / "manifest.json"
+        if not manifest_path.exists():
+            raise FileNotFoundError(
+                f"Production manifest missing at {manifest_path}. Run serialize_production_models.py first."
+            )
+
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+
+        for ticker in self.tickers:
+            xgb_path = self.models_dir / f"{ticker}_xgb.json"
+            cal_path = self.models_dir / f"{ticker}_calibration.json"
+
+            if not xgb_path.exists() or not cal_path.exists():
+                raise FileNotFoundError(
+                    f"Model artifacts for {ticker} missing in {self.models_dir}"
+                )
+
+            # Verify artifact integrity against manifest
+            xgb_hash = self._compute_sha256(xgb_path)
+            expected_xgb_hash = manifest["artifacts"][ticker]["xgb_model"]["sha256"]
+            if xgb_hash != expected_xgb_hash:
+                raise ValueError(
+                    f"SHA-256 mismatch for {xgb_path}: expected {expected_xgb_hash}, got {xgb_hash}"
+                )
+
+            booster = xgb.Booster()
+            booster.load_model(str(xgb_path))
+            self.boosters[ticker] = booster
+
+            with open(cal_path, "r", encoding="utf-8") as f:
+                self.calibration_meta[ticker] = json.load(f)
+
+    @staticmethod
+    def _compute_sha256(filepath: Path) -> str:
+        sha = hashlib.sha256()
+        with open(filepath, "rb") as f:
+            while chunk := f.read(8192):
+                sha.update(chunk)
+        return sha.hexdigest().lower()
+
+    def _load_or_initialize_ledger(self) -> Dict[str, Any]:
+        """Load or initialize isolated Canary paper portfolio ledger at $70,000."""
+        if self.portfolio_path.exists():
+            try:
+                with open(self.portfolio_path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as e:
+                logger.error(f"Error loading canary portfolio ledger: {e}")
+
+        initial_state = {
+            "version": "v4_1_canary",
+            "initialized_at": datetime.now(timezone.utc).isoformat(),
+            "initial_cash": self.initial_cash,
+            "cash": self.initial_cash,
+            "total_equity": self.initial_cash,
+            "gross_exposure": 0.0,
+            "net_realized_pnl": 0.0,
+            "gross_realized_pnl": 0.0,
+            "total_frictions_paid": 0.0,
+            "closed_trades_count": 0,
+            "open_positions": {},
+            "history": [],
+        }
+
+        if not self.dry_run:
+            self._save_ledger(initial_state)
+            if not self.trades_path.exists():
+                self.trades_path.parent.mkdir(parents=True, exist_ok=True)
+                with open(self.trades_path, "w", encoding="utf-8") as f:
+                    f.write(
+                        "trade_id,ticker,side,shares,entry_price,exit_price,entry_time,exit_time,pnl_gross,costs,pnl_net,exit_reason\n"
+                    )
+
+        return initial_state
+
+    def _save_ledger(self, state: Dict[str, Any]):
+        """Atomic write of isolated Canary paper ledger."""
+        if self.dry_run:
+            return
+        self.portfolio_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = self.portfolio_path.with_suffix(".tmp")
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2)
+        os.replace(tmp_path, self.portfolio_path)
+
+    def predict_calibrated_prob(self, ticker: str, features_series: pd.Series) -> float:
+        """Compute native XGBoost raw prediction and apply parametric Platt Sigmoid calibration."""
+        booster = self.boosters[ticker]
+        cal_info = self.calibration_meta[ticker]
+        feature_order = cal_info.get("features", CHAMPION_FEATURES_24)
+
+        x_vals = features_series[feature_order].values.astype(np.float32).reshape(1, -1)
+        dmatrix = xgb.DMatrix(x_vals, feature_names=feature_order)
+        raw_prob = float(booster.predict(dmatrix)[0])
+
+        # Platt Sigmoid: logit(s) -> P_cal = 1 / (1 + exp(-(A * logit(s) + B)))
+        slope_a = cal_info["platt_parameters"]["slope_A"]
+        intercept_b = cal_info["platt_parameters"]["intercept_B"]
+
+        p_clipped = max(1e-4, min(raw_prob, 1.0 - 1e-4))
+        logit_s = math.log(p_clipped / (1.0 - p_clipped))
+        cal_z = slope_a * logit_s + intercept_b
+        cal_prob = 1.0 / (1.0 + math.exp(-cal_z))
+        return float(np.clip(cal_prob, 0.01, 0.99))
+
+    def _fetch_live_ohlcv(self, ticker: str, use_cache: bool = False) -> pd.DataFrame:
+        """Fetch fresh daily OHLCV bars via src.data_ingestion.get_price_history."""
+        df = get_price_history(ticker, period="10y", use_cache=use_cache)
+        if df is None or df.empty:
+            raise ValueError(f"Failed to fetch live OHLCV data for {ticker}")
+        df = df.copy()
+        df.index = pd.to_datetime(df.index).tz_localize(None)
+        return df.sort_index()
+
+    def evaluate_spy_macro_regime(self) -> Tuple[bool, float, float]:
+        """Evaluate live SPY Close vs 200 SMA with 2-year lookback warmup buffer."""
+        spy_raw = self._fetch_live_ohlcv("SPY", use_cache=False)
+
+        # Full 2-year warmup from 2020-01-01
+        spy_warmup = spy_raw.loc["2020-01-01":].copy()
+        spy_warmup["sma200"] = (
+            spy_warmup["Close"].rolling(window=200, min_periods=200).mean()
+        )
+
+        latest_bar = spy_warmup.dropna(subset=["sma200"]).iloc[-1]
+        self._last_spy_bar_date = str(latest_bar.name)[:10]
+        close_p = float(latest_bar["Close"])
+        sma200_p = float(latest_bar["sma200"])
+        is_bull = close_p > sma200_p
+        return is_bull, close_p, sma200_p
+
+    def run_daily_session(self, dry_run: Optional[bool] = None) -> Dict[str, Any]:
+        """Execute complete daily Canary cycle across all 12 assets."""
+        if dry_run is not None:
+            self.dry_run = dry_run
+
+        logger.info(
+            f"=== Starting Canary Autonomous Session (Dry Run: {self.dry_run}) ==="
+        )
+
+        # 1. Macro Regime Gate
+        self._last_spy_bar_date = "N/A"
+        is_macro_bull, spy_close, spy_sma200 = self.evaluate_spy_macro_regime()
+        logger.info(
+            f"SPY Macro Gate ({self._last_spy_bar_date}): Close=${spy_close:.2f}, "
+            f"SMA200=${spy_sma200:.2f} -> Bull Regime: {is_macro_bull}"
+        )
+
+        live_ohlcv_cache: Dict[str, pd.DataFrame] = {}
+
+        def _get_ticker_df(tk: str) -> pd.DataFrame:
+            if tk not in live_ohlcv_cache:
+                live_ohlcv_cache[tk] = self._fetch_live_ohlcv(tk, use_cache=False)
+            return live_ohlcv_cache[tk]
+
+        cash = float(self.state["cash"])
+        open_positions = {
+            k: CanaryPosition(**v)
+            for k, v in self.state.get("open_positions", {}).items()
+        }
+
+        closed_trades_this_session = []
+        executed_orders_this_session = []
+        diagnostic_table = []
+
+        # 2. Process Exits on Open Positions (Take-Profit, Trailing Stop, Breakeven Ratchet)
+        holdings_val = 0.0
+        tickers_to_close = []
+
+        for ticker, pos in open_positions.items():
+            raw_df = _get_ticker_df(ticker)
+            latest_bar = raw_df.iloc[-1]
+
+            open_p = float(latest_bar["Open"])
+            high_p = float(latest_bar["High"])
+            low_p = float(latest_bar["Low"])
+            close_p = float(latest_bar["Close"])
+            atr14 = float(latest_bar.get("atr", close_p * 0.02))
+
+            # Update High Water Mark & Ratchet Breakeven
+            if high_p > pos.high_water_mark:
+                pos.high_water_mark = high_p
+                # Ratchet to breakeven if price gained +1.0x ATR
+                if not pos.breakeven_locked and (
+                    pos.high_water_mark - pos.entry_price
+                ) >= (self.params["breakeven_trigger_atr"] * pos.atr14_entry):
+                    pos.trailing_stop_price = max(
+                        pos.trailing_stop_price, pos.entry_price
+                    )
+                    pos.breakeven_locked = True
+                    logger.info(
+                        f"[{ticker}] Breakeven stop ratchet locked at ${pos.entry_price:.2f}"
+                    )
+
+            # Check exits
+            exit_triggered = False
+            exit_price = 0.0
+            exit_reason = ""
+
+            if open_p <= pos.trailing_stop_price:
+                exit_triggered = True
+                exit_price = open_p
+                exit_reason = "GAP_DOWN_STOP"
+            elif low_p <= pos.trailing_stop_price and high_p >= pos.take_profit_price:
+                exit_triggered = True
+                exit_price = pos.trailing_stop_price
+                exit_reason = "CONFLICT_STOP_FIRST"
+            elif low_p <= pos.trailing_stop_price:
+                exit_triggered = True
+                exit_price = pos.trailing_stop_price
+                exit_reason = "INTRADAY_STOP"
+            elif high_p >= pos.take_profit_price:
+                exit_triggered = True
+                exit_price = pos.take_profit_price
+                exit_reason = "TAKE_PROFIT"
+
+            if exit_triggered:
+                exit_cost_bd = calculate_execution_cost(
+                    side="SELL",
+                    shares=pos.shares,
+                    price=exit_price,
+                    half_spread_cs=0.0005,
+                    slippage_bps=self.params["slippage_bps"],
+                )
+                gross_pnl = float(pos.shares) * (exit_price - pos.entry_price)
+                total_trade_costs = pos.entry_cost + exit_cost_bd.total_cost
+                net_pnl = gross_pnl - total_trade_costs
+
+                cash += (float(pos.shares) * exit_price) - exit_cost_bd.total_cost
+                tickers_to_close.append(ticker)
+
+                trade_record = {
+                    "trade_id": f"CANARY_{ticker}_{int(datetime.now(timezone.utc).timestamp())}",
+                    "ticker": ticker,
+                    "side": "SELL",
+                    "shares": pos.shares,
+                    "entry_price": round(pos.entry_price, 2),
+                    "exit_price": round(exit_price, 2),
+                    "entry_time": pos.entry_timestamp,
+                    "exit_time": datetime.now(timezone.utc).isoformat(),
+                    "pnl_gross": round(gross_pnl, 2),
+                    "costs": round(total_trade_costs, 2),
+                    "pnl_net": round(net_pnl, 2),
+                    "exit_reason": exit_reason,
+                }
+                closed_trades_this_session.append(trade_record)
+                logger.info(
+                    f"[{ticker}] EXIT TRIGGERED ({exit_reason}): Net PnL = ${net_pnl:,.2f}"
+                )
+            else:
+                pos.current_price = close_p
+                pos.mtm_value = float(pos.shares) * close_p
+                pos.unrealized_pnl = pos.mtm_value - (
+                    float(pos.shares) * pos.entry_price
+                )
+                holdings_val += pos.mtm_value
+
+        for t in tickers_to_close:
+            del open_positions[t]
+
+        current_equity = cash + holdings_val
+
+        # 3. Deliberation and Candidate Evaluation for New Orders
+        candidates = []
+        for ticker in self.tickers:
+            if ticker in open_positions:
+                diagnostic_table.append(
+                    {
+                        "ticker": ticker,
+                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                        "status": "HELD",
+                        "close": open_positions[ticker].current_price,
+                        "atr_pct": "N/A",
+                        "p_up": "N/A",
+                        "p_eff": "N/A",
+                        "hurdle_decision": "POSITION_OPEN",
+                        "admitted": False,
+                    }
+                )
+                continue
+
+            raw_df = _get_ticker_df(ticker)
+
+            ti = create_technical_indicators(raw_df)
+            latest_ti = ti.iloc[-1]
+            close_p = float(latest_ti["Close"])
+            atr14 = (
+                float(latest_ti["atr"])
+                if "atr" in latest_ti and not np.isnan(latest_ti["atr"])
+                else close_p * 0.02
+            )
+            atr_pct = atr14 / max(close_p, 1e-4)
+
+            # 1. Model Inference
+            p_up = self.predict_calibrated_prob(ticker, latest_ti)
+
+            # 2. Fast-Mode Committee Deliberation
+            comm_decision = convene_trading_committee(
+                ticker=ticker,
+                spot_price=close_p,
+                prob_up=p_up,
+                sentiment_score=0.0,
+                rsi_14=float(latest_ti.get("rsi", 50.0)),
+                sma_200=float(latest_ti.get("sma200", close_p)),
+                return_5d_pct=float(latest_ti.get("return_5d", 0.0)) * 100.0,
+                volume_ratio=float(latest_ti.get("volume_ratio", 1.0)),
+                range_pos=0.5,
+                fast_mode=True,
+            )
+
+            v_comm = float(comm_decision["consensus_conviction_pct"]) / 100.0
+            p_eff = 0.50 * p_up + 0.50 * v_comm
+
+            # 3. Macro Gate Suppression
+            if not is_macro_bull:
+                diagnostic_table.append(
+                    {
+                        "ticker": ticker,
+                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                        "status": "VETO_MACRO_REGIME",
+                        "close": round(close_p, 2),
+                        "atr_pct": f"{atr_pct:.2%}",
+                        "p_up": round(p_up, 4),
+                        "p_eff": round(p_eff, 4),
+                        "hurdle_decision": "SPY_BELOW_SMA200",
+                        "admitted": False,
+                    }
+                )
+                continue
+
+            # 4. Conviction Threshold
+            if p_eff < self.params["prob_threshold"]:
+                diagnostic_table.append(
+                    {
+                        "ticker": ticker,
+                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                        "status": "VETO_LOW_CONVICTION",
+                        "close": round(close_p, 2),
+                        "atr_pct": f"{atr_pct:.2%}",
+                        "p_up": round(p_up, 4),
+                        "p_eff": round(p_eff, 4),
+                        "hurdle_decision": f"P_EFF_{p_eff:.4f}_BELOW_{self.params['prob_threshold']}",
+                        "admitted": False,
+                    }
+                )
+                continue
+
+            # 5. Pre-Trade Economic Cost Hurdle Filter (with 1.25% Volatility Floor)
+            filter_res = self.cost_filter.evaluate(
+                ticker=ticker,
+                p_up=p_eff,
+                entry_price=close_p,
+                atr14=atr14,
+                half_spread_cs=0.0005,
+            )
+
+            if not filter_res.admitted:
+                diagnostic_table.append(
+                    {
+                        "ticker": ticker,
+                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                        "status": f"VETO_{filter_res.reason}",
+                        "close": round(close_p, 2),
+                        "atr_pct": f"{atr_pct:.2%}",
+                        "p_up": round(p_up, 4),
+                        "p_eff": round(p_eff, 4),
+                        "hurdle_decision": filter_res.reason,
+                        "admitted": False,
+                    }
+                )
+                continue
+
+            priority_edge = (p_eff - 0.50) / max(atr_pct, 0.005)
+            candidates.append((priority_edge, ticker, p_eff, close_p, atr14))
+
+            diagnostic_table.append(
+                {
+                    "ticker": ticker,
+                    "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                    "status": "ADMITTED",
+                    "close": round(close_p, 2),
+                    "atr_pct": f"{atr_pct:.2%}",
+                    "p_up": round(p_up, 4),
+                    "p_eff": round(p_eff, 4),
+                    "hurdle_decision": "CLEARED_HURDLE",
+                    "admitted": True,
+                }
+            )
+
+        # Sort candidates descending by priority edge
+        candidates.sort(key=lambda x: x[0], reverse=True)
+
+        # 4. Sizing & Capital Allocation under Sector and Gross Exposure Caps
+        for priority_edge, ticker, p_eff, close_p, atr14 in candidates:
+            current_gross_exposure = holdings_val / max(current_equity, 1.0)
+            if current_gross_exposure >= self.params["max_gross_leverage"]:
+                logger.warning(
+                    f"[{ticker}] Vetoed: Gross leverage {current_gross_exposure:.2%} >= ceiling 80%"
+                )
+                continue
+
+            candidate_sector = self.sector_map.get(ticker, "OTHER")
+            current_sector_val = sum(
+                p.mtm_value
+                for p in open_positions.values()
+                if self.sector_map.get(p.ticker, "OTHER") == candidate_sector
+            )
+            if (current_sector_val / max(current_equity, 1.0)) >= self.params[
+                "max_single_sector_pct"
+            ]:
+                logger.warning(
+                    f"[{ticker}] Vetoed: Sector {candidate_sector} exposure >= 50% cap"
+                )
+                continue
+
+            # Targets
+            initial_sl = close_p - (self.params["trailing_stop_atr_mult_bull"] * atr14)
+            initial_tp = close_p + (self.params["take_profit_atr_mult"] * atr14)
+
+            shares = calculate_risk_constrained_shares(
+                ticker=ticker,
+                entry_price=close_p,
+                stop_loss_price=initial_sl,
+                total_equity=current_equity,
+                available_cash=cash - self.params["min_cash_buffer"],
+                risk_fraction=self.params["risk_fraction"],
+                max_position_equity_pct=self.params["max_single_position_pct"],
+                cash_buffer=self.params["cash_moat"],
+                slippage_buffer_pct=self.params["slippage_bps"] * 1e-4,
+                atr14=atr14,
+                gamma_gap=self.params["gamma_gap"],
+            )
+
+            # Enforce Gross Leverage and Sector Cap limits on proposed position size
+            max_allowed_gross_val = (
+                self.params["max_gross_leverage"] * current_equity
+            ) - holdings_val
+            max_allowed_sector_val = (
+                self.params["max_single_sector_pct"] * current_equity
+            ) - current_sector_val
+            max_allowed_capital = min(max_allowed_gross_val, max_allowed_sector_val)
+
+            if max_allowed_capital <= 0:
+                continue
+
+            max_cap_shares = int(math.floor(max_allowed_capital / max(close_p, 1e-4)))
+            shares = min(shares, max_cap_shares)
+
+            if shares <= 0:
+                continue
+
+            entry_cost_bd = calculate_execution_cost(
+                side="BUY",
+                shares=shares,
+                price=close_p,
+                half_spread_cs=0.0005,
+                slippage_bps=self.params["slippage_bps"],
+            )
+            total_entry_capital = (float(shares) * close_p) + entry_cost_bd.total_cost
+
+            if total_entry_capital > (cash - self.params["min_cash_buffer"]):
+                spendable = max(0.0, cash - self.params["min_cash_buffer"])
+                shares = int(
+                    math.floor(
+                        spendable
+                        / (
+                            close_p
+                            * (1.0 + (self.params["slippage_bps"] * 1e-4) + 0.0005)
+                        )
+                    )
+                )
+                if shares <= 0:
+                    continue
+                entry_cost_bd = calculate_execution_cost(
+                    side="BUY",
+                    shares=shares,
+                    price=close_p,
+                    half_spread_cs=0.0005,
+                    slippage_bps=self.params["slippage_bps"],
+                )
+                total_entry_capital = (
+                    float(shares) * close_p
+                ) + entry_cost_bd.total_cost
+
+            cash -= total_entry_capital
+            holdings_val += float(shares) * close_p
+
+            new_pos = CanaryPosition(
+                ticker=ticker,
+                shares=shares,
+                entry_price=close_p,
+                entry_timestamp=datetime.now(timezone.utc).isoformat(),
+                trailing_stop_price=initial_sl,
+                take_profit_price=initial_tp,
+                atr14_entry=atr14,
+                entry_cost=entry_cost_bd.total_cost,
+                current_price=close_p,
+                mtm_value=float(shares) * close_p,
+                unrealized_pnl=0.0,
+                high_water_mark=close_p,
+                breakeven_locked=False,
+            )
+            open_positions[ticker] = new_pos
+
+            order_record = {
+                "ticker": ticker,
+                "shares": shares,
+                "entry_price": round(close_p, 2),
+                "allocated_capital": round(total_entry_capital, 2),
+                "initial_sl": round(initial_sl, 2),
+                "initial_tp": round(initial_tp, 2),
+                "costs": round(entry_cost_bd.total_cost, 2),
+            }
+            executed_orders_this_session.append(order_record)
+            logger.info(
+                f"[{ticker}] ORDER ALLOCATED: {shares} shares @ ${close_p:.2f} (${total_entry_capital:,.2f})"
+            )
+
+        # 5. Ledger State Update & Persistence
+        total_realized_net = float(self.state.get("net_realized_pnl", 0.0)) + sum(
+            t["pnl_net"] for t in closed_trades_this_session
+        )
+        total_realized_gross = float(self.state.get("gross_realized_pnl", 0.0)) + sum(
+            t["pnl_gross"] for t in closed_trades_this_session
+        )
+        total_frictions = float(self.state.get("total_frictions_paid", 0.0)) + sum(
+            t["costs"] for t in closed_trades_this_session
+        )
+
+        final_equity = cash + sum(p.mtm_value for p in open_positions.values())
+        holdings_total = sum(p.mtm_value for p in open_positions.values())
+        gross_exposure = holdings_total / max(final_equity, 1.0)
+
+        history = list(self.state.get("history", []))
+        history_entry = {
+            "date": self._last_spy_bar_date,
+            "total_equity": round(final_equity, 2),
+            "cash": round(cash, 2),
+            "holdings_value": round(holdings_total, 2),
+            "gross_exposure": round(gross_exposure, 4),
+            "net_realized_pnl": round(total_realized_net, 2),
+            "spy_bull": is_macro_bull,
+        }
+        if history and history[-1].get("date") == self._last_spy_bar_date:
+            history[-1] = history_entry
+        else:
+            history.append(history_entry)
+
+        updated_state = {
+            "version": "v4_1_canary",
+            "manifest_ref": self.state.get(
+                "manifest_ref", "models/production_v4_1/manifest.json"
+            ),
+            "last_session_timestamp": datetime.now(timezone.utc).isoformat(),
+            "initial_cash": self.initial_cash,
+            "cash": round(cash, 2),
+            "total_equity": round(final_equity, 2),
+            "gross_exposure": round(gross_exposure, 4),
+            "net_realized_pnl": round(total_realized_net, 2),
+            "gross_realized_pnl": round(total_realized_gross, 2),
+            "total_frictions_paid": round(total_frictions, 2),
+            "closed_trades_count": int(self.state.get("closed_trades_count", 0))
+            + len(closed_trades_this_session),
+            "open_positions": {k: asdict(v) for k, v in open_positions.items()},
+            "history": history,
+        }
+
+        if not self.dry_run:
+            self._save_ledger(updated_state)
+            if closed_trades_this_session:
+                with open(self.trades_path, "a", encoding="utf-8") as f:
+                    for t in closed_trades_this_session:
+                        f.write(
+                            f"{t['trade_id']},{t['ticker']},{t['side']},{t['shares']},"
+                            f"{t['entry_price']},{t['exit_price']},{t['entry_time']},{t['exit_time']},"
+                            f"{t['pnl_gross']},{t['costs']},{t['pnl_net']},{t['exit_reason']}\n"
+                        )
+
+        self.state = updated_state
+
+        return {
+            "session_timestamp": datetime.now(timezone.utc).isoformat(),
+            "latest_bar_date": self._last_spy_bar_date,
+            "dry_run": self.dry_run,
+            "macro_regime": {
+                "is_bull": is_macro_bull,
+                "spy_close": round(spy_close, 2),
+                "spy_sma200": round(spy_sma200, 2),
+                "latest_bar_date": self._last_spy_bar_date,
+            },
+            "portfolio_summary": {
+                "cash": round(cash, 2),
+                "holdings_value": round(
+                    sum(p.mtm_value for p in open_positions.values()), 2
+                ),
+                "total_equity": round(final_equity, 2),
+                "gross_exposure": round(gross_exposure, 4),
+                "open_positions_count": len(open_positions),
+            },
+            "closed_trades": closed_trades_this_session,
+            "executed_orders": executed_orders_this_session,
+            "diagnostic_table": diagnostic_table,
+        }
+
+
+def get_canary_telemetry(
+    portfolio_path: Path = CANARY_PORTFOLIO_PATH,
+    trades_path: Path = CANARY_TRADES_PATH,
+) -> Dict[str, Any]:
+    """Compute live Canary Production Desk (v4.1) telemetry & 4 graduation gates."""
+    from src.statistical_testing import calculate_probabilistic_sharpe_ratio
+
+    p_path = Path(portfolio_path)
+    t_path = Path(trades_path)
+
+    if not p_path.exists():
+        return {"status": "NOT_INITIALIZED", "error": f"Missing {p_path}"}
+
+    with open(p_path, "r", encoding="utf-8") as f:
+        state = json.load(f)
+
+    initial_cash = float(state.get("initial_cash", 70000.0))
+    cash = float(state.get("cash", initial_cash))
+    total_equity = float(state.get("total_equity", cash))
+    gross_exposure = float(state.get("gross_exposure", 0.0))
+    net_realized_pnl = float(state.get("net_realized_pnl", 0.0))
+
+    raw_positions = state.get("open_positions", {})
+    open_positions = []
+    sector_values: Dict[str, float] = {}
+    holdings_value = 0.0
+    unrealized_pnl = 0.0
+
+    for ticker, pos in raw_positions.items():
+        sector = GICS_SECTOR_MAP.get(ticker, "OTHER")
+        mtm = float(pos.get("mtm_value", 0.0))
+        upnl = float(pos.get("unrealized_pnl", 0.0))
+        holdings_value += mtm
+        unrealized_pnl += upnl
+        sector_values[sector] = sector_values.get(sector, 0.0) + mtm
+        open_positions.append(
+            {
+                "ticker": ticker,
+                "sector": sector,
+                "shares": int(pos.get("shares", 0)),
+                "entry_price": float(pos.get("entry_price", 0.0)),
+                "current_price": float(pos.get("current_price", 0.0)),
+                "mtm_value": mtm,
+                "unrealized_pnl": upnl,
+                "trailing_stop_price": float(pos.get("trailing_stop_price", 0.0)),
+                "take_profit_price": float(pos.get("take_profit_price", 0.0)),
+                "breakeven_locked": bool(pos.get("breakeven_locked", False)),
+                "high_water_mark": float(pos.get("high_water_mark", 0.0)),
+            }
+        )
+
+    sector_exposure = {
+        sec: {
+            "value": round(val, 2),
+            "pct": round(val / max(total_equity, 1.0), 4),
+            "cap_pct": 0.50,
+            "within_cap": (val / max(total_equity, 1.0)) <= 0.50001,
+        }
+        for sec, val in sorted(sector_values.items())
+    }
+
+    closed_trades = []
+    if t_path.exists():
+        try:
+            df_trades = pd.read_csv(t_path)
+            if not df_trades.empty:
+                closed_trades = df_trades.to_dict(orient="records")
+        except Exception as e:
+            logger.warning(f"Could not read canary trades CSV: {e}")
+
+    # 4 Real-Money Graduation Gates (120-day forward window)
+    cumulative_net_pnl = round(total_equity - initial_cash, 2)
+    history = state.get("history", [])
+
+    if closed_trades:
+        pnls = [float(t.get("pnl_net", 0.0)) for t in closed_trades]
+        wins = sum(p for p in pnls if p > 0)
+        losses = abs(sum(p for p in pnls if p < 0))
+        profit_factor = (
+            round(wins / losses, 2) if losses > 0 else (99.0 if wins > 0 else 0.0)
+        )
+    else:
+        profit_factor = 0.0
+
+    if len(history) >= 2:
+        eq_series = [initial_cash] + [
+            float(h.get("total_equity", initial_cash)) for h in history
+        ]
+        eq_arr = np.asarray(eq_series, dtype=float)
+        peaks = np.maximum.accumulate(eq_arr)
+        dds = (peaks - eq_arr) / np.maximum(peaks, 1.0)
+        max_drawdown = round(float(np.max(dds)), 4)
+
+        daily_rets = np.diff(eq_arr) / np.maximum(eq_arr[:-1], 1.0)
+        forward_psr = (
+            round(
+                calculate_probabilistic_sharpe_ratio(daily_rets, benchmark_sharpe=0.0),
+                4,
+            )
+            if len(daily_rets) >= 3
+            else 0.50
+        )
+        psr_ready = len(daily_rets) >= 3
+    elif closed_trades:
+        pnls = [float(t.get("pnl_net", 0.0)) for t in closed_trades]
+        eq_curve = [initial_cash]
+        for p in pnls:
+            eq_curve.append(eq_curve[-1] + p)
+        eq_arr = np.asarray(eq_curve, dtype=float)
+        peaks = np.maximum.accumulate(eq_arr)
+        dds = (peaks - eq_arr) / np.maximum(peaks, 1.0)
+        max_drawdown = round(float(np.max(dds)), 4)
+
+        trade_rets = [p / initial_cash for p in pnls]
+        forward_psr = round(
+            calculate_probabilistic_sharpe_ratio(trade_rets, benchmark_sharpe=0.0), 4
+        )
+        psr_ready = len(closed_trades) >= 3
+    else:
+        max_drawdown = max(0.0, round((initial_cash - total_equity) / initial_cash, 4))
+        forward_psr = 0.50
+        psr_ready = False
+
+    return {
+        "status": "ACTIVE",
+        "version": state.get("version", "v4_1_canary"),
+        "last_session_timestamp": state.get(
+            "last_session_timestamp", state.get("initialized_at")
+        ),
+        "trading_days_logged": len(history),
+        "initial_cash": round(initial_cash, 2),
+        "cash": round(cash, 2),
+        "holdings_value": round(holdings_value, 2),
+        "total_equity": round(total_equity, 2),
+        "gross_exposure": round(gross_exposure, 4),
+        "net_realized_pnl": round(net_realized_pnl, 2),
+        "unrealized_pnl": round(unrealized_pnl, 2),
+        "cumulative_net_pnl": cumulative_net_pnl,
+        "open_positions": open_positions,
+        "sector_exposure": sector_exposure,
+        "closed_trades_count": len(closed_trades),
+        "closed_trades": closed_trades,
+        "graduation_gates": {
+            "cumulative_net_pnl": {
+                "value": cumulative_net_pnl,
+                "target": "> $0.00",
+                "passed": cumulative_net_pnl > 0.0,
+            },
+            "max_drawdown": {
+                "value": max_drawdown,
+                "target": "< 13.80%",
+                "passed": max_drawdown < 0.1380,
+            },
+            "profit_factor": {
+                "value": profit_factor,
+                "target": ">= 1.25",
+                "passed": profit_factor >= 1.25,
+            },
+            "forward_psr": {
+                "value": forward_psr,
+                "target": ">= 0.90",
+                "passed": forward_psr >= 0.90 and psr_ready,
+            },
+        },
+    }

@@ -8,6 +8,10 @@ Validates:
 5. Functional gatekeeper evaluate_finjepa_physics_gate().
 """
 
+import pytest
+
+pytest.importorskip("torch")
+
 import os
 import numpy as np
 import pandas as pd

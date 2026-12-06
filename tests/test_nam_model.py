@@ -3,6 +3,10 @@ Unit tests for Neural Additive Models (NAMs) (Sprint 3, Module 3.3)
 """
 
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import numpy as np
 import torch
 from src.models.nam_model import NeuralAdditiveModel, NAMClassifier

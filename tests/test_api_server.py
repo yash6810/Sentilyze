@@ -4,6 +4,10 @@ Validates all REST endpoints, portfolio inspection, session detection, and FX co
 Uses tmp_path for strict portfolio file preservation.
 """
 
+import pytest
+
+pytest.importorskip("fastapi")
+
 import json
 from fastapi.testclient import TestClient
 from src.api_server import app

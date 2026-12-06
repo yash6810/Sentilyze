@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("torch")
+
 from src.options_surface import (
     generate_volatility_surface_mesh,
     calculate_multileg_payoff,
