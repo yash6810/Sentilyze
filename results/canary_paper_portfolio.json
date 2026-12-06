@@ -1,7 +1,7 @@
 {
   "version": "v4_1_canary",
   "manifest_ref": "models/production_v4_1/manifest.json",
-  "initialized_at": "2026-11-28T18:00:00+00:00",
+  "last_session_timestamp": "2026-12-06T17:11:29.030438+00:00",
   "initial_cash": 70000.0,
   "cash": 70000.0,
   "total_equity": 70000.0,
@@ -11,5 +11,15 @@
   "total_frictions_paid": 0.0,
   "closed_trades_count": 0,
   "open_positions": {},
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-04",
+      "total_equity": 70000.0,
+      "cash": 70000.0,
+      "holdings_value": 0,
+      "gross_exposure": 0.0,
+      "net_realized_pnl": 0.0,
+      "spy_bull": false
+    }
+  ]
 }
