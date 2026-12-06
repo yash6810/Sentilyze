@@ -74,23 +74,7 @@
       "cash": 25000.0,
       "invested": 0,
       "daily_return": 0.0
-    },
-    {
-      "date": "2026-10-25",
-      "timestamp": "2026-10-25T01:58:43.936553-04:00",
-      "total_equity": 25000.0,
-      "cash": 25000.0,
-      "invested": 0,
-      "daily_return": 0.0
-    },
-    {
-      "date": "2026-10-26",
-      "timestamp": "2026-10-26T00:21:01.735764-04:00",
-      "total_equity": 25000.0,
-      "cash": 25000.0,
-      "invested": 0,
-      "daily_return": 0.0
     }
   ],
-  "last_updated": "2026-10-26T04:41:21.954208+00:00"
+  "last_updated": "2026-10-24T11:42:27.232569+00:00"
 }

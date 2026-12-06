@@ -3,6 +3,10 @@ Unit tests for DuckDB Columnar Data Lake & High-Speed Scanner Engine.
 """
 
 import pytest
+
+pytest.importorskip("duckdb")
+
+import pytest
 import pandas as pd
 from datetime import date, timedelta
 

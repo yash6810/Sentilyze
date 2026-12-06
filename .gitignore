@@ -99,3 +99,7 @@ results/*_significance.json
 scratch/
 research/data_cache/
 
+
+# Virtual environments
+.venv/
+venv/

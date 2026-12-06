@@ -1,0 +1,227 @@
+"""
+Script to train and serialize production model artifacts for Run 4.1 / 5.0 (12-asset universe).
+
+Generates in models/production_v4_1/:
+- {ticker}_xgb.json: Native JSON XGBoost booster.
+- {ticker}_calibration.json: Platt Sigmoid calibration parameters (slope_A, intercept_B),
+  out-of-fold diagnostic metrics (Brier score, ECE, accuracy, ROC-AUC), training dates, and feature metadata.
+- manifest.json: Index with SHA-256 hashes of all 24 artifacts.
+"""
+
+import hashlib
+import json
+import logging
+import sys
+from pathlib import Path
+from typing import Any, Dict
+
+import pandas as pd
+
+sys.path.insert(0, ".")
+
+from src.config import (
+    CHAMPION_FEATURES_24,
+    CHAMPION_STRATEGY_PARAMS,
+    UNIFIED_PORTFOLIO_TICKERS,
+)
+from src.conformal_calibration import (
+    PlattSigmoidCalibrator,
+    calculate_brier_score,
+    calculate_expected_calibration_error,
+)
+from src.feature_engineering import create_technical_indicators
+from src.modeling import train_model
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+ARTIFACTS_DIR = Path("models/production_v4_1")
+
+
+def compute_file_sha256(filepath: Path) -> str:
+    """Compute SHA-256 hash of a file."""
+    sha = hashlib.sha256()
+    with open(filepath, "rb") as f:
+        while chunk := f.read(8192):
+            sha.update(chunk)
+    return sha.hexdigest().lower()
+
+
+def train_and_serialize_all():
+    """Train XGBoost + Platt Sigmoid models across the 12 production tickers."""
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    tickers = UNIFIED_PORTFOLIO_TICKERS
+    logger.info(
+        f"Starting production serialization for {len(tickers)} tickers: {tickers}"
+    )
+
+    start_date = "2022-01-03"
+    end_date = "2026-09-09"
+    manifest: Dict[str, Any] = {
+        "version": "v4_1_production",
+        "created_at": pd.Timestamp.now().isoformat(),
+        "evaluation_window": f"{start_date} to {end_date}",
+        "features": CHAMPION_FEATURES_24,
+        "parameters": CHAMPION_STRATEGY_PARAMS,
+        "tickers": tickers,
+        "artifacts": {},
+    }
+
+    summary_table = []
+
+    for ticker in tickers:
+        logger.info(f"--- Training & Calibrating Production Booster for {ticker} ---")
+        raw_path = f"data/raw/{ticker}_price_history.csv"
+        port_path = f"results/{ticker}_portfolio.csv"
+        xtest_path = f"results/{ticker}_X_test.csv"
+
+        raw_df = pd.read_csv(raw_path, index_col=0, parse_dates=True)
+        raw_df.index = pd.to_datetime(raw_df.index).tz_localize(None)
+
+        port_df = pd.read_csv(port_path, index_col=0, parse_dates=True)
+        port_df.index = pd.to_datetime(port_df.index).tz_localize(None)
+
+        xtest_df = pd.read_csv(xtest_path, index_col=0, parse_dates=True)
+        xtest_df.index = pd.to_datetime(xtest_df.index).tz_localize(None)
+
+        # Align to canonical dates
+        canonical_index = raw_df.loc[start_date:end_date].index
+        xtest_aligned = xtest_df.reindex(canonical_index).ffill()
+        port_aligned = port_df.reindex(canonical_index).ffill()
+
+        ti = create_technical_indicators(raw_df)
+        ti.index = pd.to_datetime(ti.index).tz_localize(None)
+        ti_aligned = ti.reindex(canonical_index).ffill()
+
+        tech_18 = CHAMPION_FEATURES_24[:18]
+        micro_6 = CHAMPION_FEATURES_24[18:]
+
+        micro_sub = ti_aligned[micro_6].fillna(0.0)
+        X = pd.concat([xtest_aligned[tech_18], micro_sub], axis=1)
+        X = X.loc[:, ~X.columns.duplicated()].fillna(0.0)
+        X = X[CHAMPION_FEATURES_24]
+
+        close = port_aligned["Close"]
+        target = (close.shift(-1) > close).astype(int)
+
+        X_train = X.iloc[:-1]
+        y_train = target.iloc[:-1]
+
+        # Train with 5-fold Purged Cross-Validation using Platt Calibration
+        model, metrics, oos_preds = train_model(
+            X_train,
+            y_train,
+            use_purged_cv=True,
+            n_splits=5,
+            calibration_method="platt",
+        )
+
+        # Compute raw model predictions on holdout/full to fit overall Platt Sigmoid parameter
+        raw_in_sample_probs = model.predict_proba(X_train)[:, 1]
+        calibrator = PlattSigmoidCalibrator()
+        calibrator.fit(raw_in_sample_probs, y_train.values)
+
+        slope_a = float(calibrator.model.coef_[0][0])
+        intercept_b = float(calibrator.model.intercept_[0])
+
+        # Compute out-of-fold calibration diagnostics
+        y_true_oos = y_train.loc[oos_preds.index].values
+        brier = float(calculate_brier_score(oos_preds.values, y_true_oos))
+        ece = float(
+            calculate_expected_calibration_error(
+                oos_preds.values, y_true_oos, n_bins=10
+            )
+        )
+
+        # File paths
+        xgb_path = ARTIFACTS_DIR / f"{ticker}_xgb.json"
+        cal_path = ARTIFACTS_DIR / f"{ticker}_calibration.json"
+
+        # 1. Save Native XGBoost JSON Model
+        model.save_model(str(xgb_path))
+
+        # 2. Save Calibration JSON Metadata
+        cal_data = {
+            "ticker": ticker,
+            "model_format": "xgboost_native_json",
+            "model_file": xgb_path.name,
+            "calibration_method": "platt_sigmoid",
+            "platt_parameters": {
+                "slope_A": slope_a,
+                "intercept_B": intercept_b,
+                "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))",
+            },
+            "features": CHAMPION_FEATURES_24,
+            "features_count": len(CHAMPION_FEATURES_24),
+            "training_samples": len(X_train),
+            "training_date_range": [
+                str(X_train.index[0].date()),
+                str(X_train.index[-1].date()),
+            ],
+            "oof_metrics": {
+                "brier_score": round(brier, 5),
+                "expected_calibration_error": round(ece, 5),
+                "accuracy": round(metrics.get("accuracy", 0.0), 4),
+                "roc_auc": round(metrics.get("roc_auc", 0.0), 4),
+                "precision": round(metrics.get("precision", 0.0), 4),
+                "recall": round(metrics.get("recall", 0.0), 4),
+                "f1": round(metrics.get("f1", 0.0), 4),
+            },
+        }
+
+        with open(cal_path, "w", encoding="utf-8") as f:
+            json.dump(cal_data, f, indent=2)
+
+        # Hashes
+        xgb_hash = compute_file_sha256(xgb_path)
+        cal_hash = compute_file_sha256(cal_path)
+
+        manifest["artifacts"][ticker] = {
+            "xgb_model": {"file": xgb_path.name, "sha256": xgb_hash},
+            "calibration": {"file": cal_path.name, "sha256": cal_hash},
+            "oof_brier": round(brier, 5),
+            "oof_ece": round(ece, 5),
+            "slope_A": round(slope_a, 4),
+            "intercept_B": round(intercept_b, 4),
+        }
+
+        summary_table.append(
+            {
+                "ticker": ticker,
+                "samples": len(X_train),
+                "brier": round(brier, 4),
+                "ece": round(ece, 4),
+                "slope_A": round(slope_a, 4),
+                "intercept_B": round(intercept_b, 4),
+                "xgb_sha256_short": xgb_hash[:12] + "...",
+                "cal_sha256_short": cal_hash[:12] + "...",
+            }
+        )
+
+    # Save manifest.json
+    manifest_path = ARTIFACTS_DIR / "manifest.json"
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2)
+
+    logger.info(f"Saved manifest to {manifest_path}")
+    print("\n" + "=" * 90)
+    print("PRODUCTION MODEL ARTIFACT SERIALIZATION SUMMARY (models/production_v4_1/)")
+    print("=" * 90)
+    print(
+        f"{'Ticker':<8} {'Samples':<8} {'Brier':<8} {'ECE':<8} {'Slope A':<10} "
+        f"{'Int B':<10} {'XGB SHA-256':<16} {'Cal SHA-256':<16}"
+    )
+    print("-" * 90)
+    for row in summary_table:
+        print(
+            f"{row['ticker']:<8} {row['samples']:<8} {row['brier']:<8.4f} "
+            f"{row['ece']:<8.4f} {row['slope_A']:<10.4f} {row['intercept_B']:<10.4f} "
+            f"{row['xgb_sha256_short']:<16} {row['cal_sha256_short']:<16}"
+        )
+    print("=" * 90)
+
+
+if __name__ == "__main__":
+    train_and_serialize_all()

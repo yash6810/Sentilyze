@@ -17,7 +17,11 @@ from src.utils import get_logger, sanitize_filename, safe_path_join
 from src.config import XGB_MODEL_PARAMS
 from typing import Tuple, Dict, Any, List, Optional
 from src.purged_cv import PurgedGroupTimeSeriesSplit, compute_deflated_sharpe_ratio
-from src.conformal_calibration import ConformalCalibrator
+from src.conformal_calibration import (
+    ConformalCalibrator,
+    PlattSigmoidCalibrator,
+    IsotonicCalibrator,
+)
 
 logger = get_logger(__name__)
 
@@ -30,6 +34,7 @@ def train_model(
     tune_hyperparameters: bool = False,
     use_purged_cv: bool = True,
     n_splits: int = 5,
+    calibration_method: str = "conformal",
 ) -> Tuple[xgb.XGBClassifier, Dict[str, Any], pd.Series]:
     """
     Train the XGBoost model using Combinatorial Purged & Embargoed Cross-Validation (CPCV)
@@ -105,10 +110,21 @@ def train_model(
             raw_cal_probs = fold_model.predict_proba(X_cal)[:, 1]
             raw_test_probs = fold_model.predict_proba(X_test_fold)[:, 1]
 
-            # 2. Conformal Probability Calibration
-            calibrator = ConformalCalibrator(alpha=0.10)
-            calibrator.fit(raw_cal_probs, y_cal.values)
-            calibrated_test_probs = calibrator.calibrate(raw_test_probs)
+            # 2. Probability Calibration
+            if calibration_method.lower() == "platt":
+                calibrator = PlattSigmoidCalibrator()
+                calibrator.fit(raw_cal_probs, y_cal.values)
+                calibrated_test_probs = calibrator.calibrate(raw_test_probs)
+            elif calibration_method.lower() == "isotonic":
+                calibrator = IsotonicCalibrator()
+                calibrator.fit(raw_cal_probs, y_cal.values)
+                calibrated_test_probs = calibrator.calibrate(raw_test_probs)
+            elif calibration_method.lower() == "raw":
+                calibrated_test_probs = raw_test_probs
+            else:
+                calibrator = ConformalCalibrator(alpha=0.10)
+                calibrator.fit(raw_cal_probs, y_cal.values)
+                calibrated_test_probs = calibrator.calibrate(raw_test_probs)
 
             # 3. Train Fold Baseline Logistic Regression Model
             try:

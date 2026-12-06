@@ -29,3 +29,6 @@ line_length = 88
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+markers = [
+    "integration: marks external integration tests connecting to remote APIs",
+]

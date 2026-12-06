@@ -1,0 +1,274 @@
+"""
+Canary Paper Trading Session CLI Runner (scripts/run_canary_paper_session.py).
+
+Executes a daily Canary paper session over the 12-asset multi-sector universe.
+Enforces Run 4.1 Champion gates:
+- Macro trend gate (SPY 200 SMA lookback warmup)
+- Native JSON XGBoost + Platt Sigmoid probability inference
+- 4-Agent fast-mode committee deliberation
+- CostAwareTradeFilter (min_atr_pct = 0.0125, hurdle = 2.5x)
+- 50% GICS sector cap, 80% gross leverage ceiling, gamma_gap = 1.0 sizing
+- Isolated ledger persistence in results/canary_paper_portfolio.json and results/canary_executed_trades.csv
+
+Usage:
+  python scripts/run_canary_paper_session.py --dry-run
+  python scripts/run_canary_paper_session.py --execute-paper [--notify-discord] [--sync-alpaca-paper]
+  python scripts/run_canary_paper_session.py --train-models
+"""
+
+import argparse
+import logging
+import os
+import sys
+from typing import Any, Dict
+
+import requests
+from dotenv import load_dotenv
+
+sys.path.insert(0, ".")
+
+from src.alpaca_broker import ALPACA_PAPER_BASE_URL, AlpacaBrokerBridge  # noqa: E402
+from src.canary_trader import CanaryAutonomousTrader  # noqa: E402
+
+load_dotenv()
+
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+
+def _send_canary_discord_report(summary: Dict[str, Any]) -> None:
+    """Post a formatted Canary session summary embed to DISCORD_WEBHOOK_URL."""
+    webhook_url = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
+    if not webhook_url or not webhook_url.startswith("http"):
+        logger.warning("DISCORD_WEBHOOK_URL not configured; skipping Discord alert.")
+        return
+
+    macro = summary["macro_regime"]
+    port = summary["portfolio_summary"]
+    orders = summary.get("executed_orders", [])
+    closed = summary.get("closed_trades", [])
+
+    orders_str = (
+        "\n".join(
+            f"• BUY {o['shares']} {o['ticker']} @ ${o['entry_price']:.2f} "
+            f"(SL: ${o['initial_sl']:.2f}, TP: ${o['initial_tp']:.2f})"
+            for o in orders
+        )
+        if orders
+        else "None (Macro/Hurdle vetoed or fully deployed)"
+    )
+    closed_str = (
+        "\n".join(
+            f"• SELL {t['shares']} {t['ticker']} @ ${t['exit_price']:.2f} "
+            f"({t['exit_reason']}, Net: ${t['pnl_net']:+,.2f})"
+            for t in closed
+        )
+        if closed
+        else "None"
+    )
+
+    payload = {
+        "embeds": [
+            {
+                "title": "🛡️ Sentilyze Canary Production Desk (v4.1) — Daily Report",
+                "color": 0x10B981 if macro["is_bull"] else 0xF59E0B,
+                "fields": [
+                    {
+                        "name": "Latest Bar Date",
+                        "value": str(summary.get("latest_bar_date", "N/A")),
+                        "inline": True,
+                    },
+                    {
+                        "name": "SPY vs SMA200",
+                        "value": f"${macro['spy_close']:.2f} vs ${macro['spy_sma200']:.2f} "
+                        f"({'BULL' if macro['is_bull'] else 'BEAR'})",
+                        "inline": True,
+                    },
+                    {
+                        "name": "Total Equity",
+                        "value": f"${port['total_equity']:,.2f}",
+                        "inline": True,
+                    },
+                    {
+                        "name": "Gross Exposure",
+                        "value": f"{port['gross_exposure']:.2%}",
+                        "inline": True,
+                    },
+                    {
+                        "name": "Admitted Orders",
+                        "value": orders_str[:1024],
+                        "inline": False,
+                    },
+                    {
+                        "name": "Closed Exits",
+                        "value": closed_str[:1024],
+                        "inline": False,
+                    },
+                ],
+                "timestamp": summary["session_timestamp"],
+            }
+        ]
+    }
+    try:
+        resp = requests.post(webhook_url, json=payload, timeout=8)
+        logger.info(f"Discord Canary report dispatched (HTTP {resp.status_code}).")
+    except Exception as e:
+        logger.warning(f"Failed to dispatch Discord Canary report: {e}")
+
+
+def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> None:
+    """Mirror executed Canary orders/exits strictly to Alpaca Paper (paper-api.alpaca.markets)."""
+    bridge = AlpacaBrokerBridge(base_url=ALPACA_PAPER_BASE_URL, is_paper=True)
+    if not bridge.is_connected():
+        logger.warning(
+            "Alpaca Paper API not connected; skipping Alpaca Paper order mirroring."
+        )
+        return
+
+    for t in summary.get("closed_trades", []):
+        res = bridge.close_position(t["ticker"])
+        logger.info(f"[Alpaca Paper Mirror] Close {t['ticker']}: {res.get('status')}")
+
+    for o in summary.get("executed_orders", []):
+        qty = int(o["shares"])
+        if qty <= 0:
+            continue
+        res = bridge.submit_bracket_order(
+            ticker=o["ticker"],
+            qty=qty,
+            take_profit_price=float(o["initial_tp"]),
+            stop_loss_price=float(o["initial_sl"]),
+            side="buy",
+        )
+        logger.info(
+            f"[Alpaca Paper Mirror] Bracket BUY {qty} {o['ticker']}: {res.get('status')}"
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Sentilyze Canary Paper Trading Session Runner (Run 5.2)"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate today's Canary session without mutating paper trading ledgers",
+    )
+    parser.add_argument(
+        "--execute-paper",
+        action="store_true",
+        help="Execute today's Canary session and persist state to results/canary_paper_portfolio.json",
+    )
+    parser.add_argument(
+        "--notify-discord",
+        action="store_true",
+        help="Post formatted session summary to DISCORD_WEBHOOK_URL when executing paper",
+    )
+    parser.add_argument(
+        "--sync-alpaca-paper",
+        action="store_true",
+        help="Mirror whole-share bracket orders to Alpaca Paper (paper-api.alpaca.markets)",
+    )
+    parser.add_argument(
+        "--train-models",
+        action="store_true",
+        help="Retrain and serialize production model artifacts to models/production_v4_1/",
+    )
+
+    args = parser.parse_args()
+
+    if args.train_models:
+        from scripts.serialize_production_models import train_and_serialize_all
+
+        logger.info("Executing production model training & serialization...")
+        train_and_serialize_all()
+        return
+
+    # Default to dry-run if neither is explicitly passed
+    is_dry_run = True if args.dry_run or not args.execute_paper else False
+
+    logger.info(f"Initializing Canary Autonomous Trader (Dry Run: {is_dry_run})...")
+    trader = CanaryAutonomousTrader(dry_run=is_dry_run)
+    summary = trader.run_daily_session(dry_run=is_dry_run)
+
+    print("\n" + "=" * 105)
+    print(f"SENTILYZE CANARY PAPER TRADING SESSION ({summary['session_timestamp']})")
+    print(
+        f"Latest Bar Date: {summary.get('latest_bar_date', 'N/A')} | "
+        f"Mode: {'DRY RUN (Simulated Only - No Ledger Mutation)' if is_dry_run else 'LIVE PAPER EXECUTION (Ledger Mutated)'}"
+    )
+    print("=" * 105)
+
+    macro = summary["macro_regime"]
+    print(
+        f"Macro Gate : SPY Close = ${macro['spy_close']:.2f} | SMA200 = ${macro['spy_sma200']:.2f} | Bull Market: {macro['is_bull']}"
+    )
+
+    port = summary["portfolio_summary"]
+    print(
+        f"Portfolio  : Cash = ${port['cash']:,.2f} | Holdings = ${port['holdings_value']:,.2f} | "
+        f"Total Equity = ${port['total_equity']:,.2f} | Gross Exposure = {port['gross_exposure']:.2%}"
+    )
+    print("-" * 105)
+
+    print("DIAGNOSTIC ADMISSION & VETO MATRIX (12 ASSETS):")
+    print(
+        f"{'Ticker':<7} {'Sector':<14} {'Close':<9} {'ATR%':<8} {'P_up':<8} {'P_eff':<8} {'Decision':<24} {'Hurdle Reason'}"
+    )
+    print("-" * 105)
+    for row in summary["diagnostic_table"]:
+        close_str = (
+            f"${row['close']:.2f}"
+            if isinstance(row["close"], (int, float))
+            else str(row["close"])
+        )
+        p_up_str = (
+            f"{row['p_up']:.4f}"
+            if isinstance(row["p_up"], (int, float))
+            else str(row["p_up"])
+        )
+        p_eff_str = (
+            f"{row['p_eff']:.4f}"
+            if isinstance(row["p_eff"], (int, float))
+            else str(row["p_eff"])
+        )
+        print(
+            f"{row['ticker']:<7} {row['sector']:<14} {close_str:<9} {row['atr_pct']:<8} "
+            f"{p_up_str:<8} {p_eff_str:<8} {row['status']:<24} {row['hurdle_decision']}"
+        )
+    print("-" * 105)
+
+    if summary["executed_orders"]:
+        print(f"EXECUTED / PROPOSED ORDERS ({len(summary['executed_orders'])}):")
+        for o in summary["executed_orders"]:
+            print(
+                f"  🟢 BUY {o['shares']} shares of {o['ticker']} @ ${o['entry_price']:.2f} "
+                f"(Capital: ${o['allocated_capital']:,.2f}, Initial SL: ${o['initial_sl']:.2f}, "
+                f"Initial TP: ${o['initial_tp']:.2f}, Frictions: ${o['costs']:.2f})"
+            )
+    else:
+        print(
+            "EXECUTED / PROPOSED ORDERS: None (All signals vetoed or capital fully deployed)."
+        )
+
+    if summary["closed_trades"]:
+        print(f"\nCLOSED TRADES THIS SESSION ({len(summary['closed_trades'])}):")
+        for t in summary["closed_trades"]:
+            print(
+                f"  🔴 SELL {t['shares']} shares of {t['ticker']} @ ${t['exit_price']:.2f} | "
+                f"Reason: {t['exit_reason']} | Net PnL: ${t['pnl_net']:,.2f}"
+            )
+
+    print("=" * 105)
+
+    if not is_dry_run:
+        if args.sync_alpaca_paper:
+            _sync_alpaca_paper_orders(summary)
+        if args.notify_discord:
+            _send_canary_discord_report(summary)
+
+
+if __name__ == "__main__":
+    main()

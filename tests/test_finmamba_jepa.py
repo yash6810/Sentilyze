@@ -4,6 +4,10 @@ Ensures strict mathematical validity, gradient flow, epistemic uncertainty
 scaling, and portfolio safety invariants.
 """
 
+import pytest
+
+pytest.importorskip("torch")
+
 import os
 import pytest
 import torch

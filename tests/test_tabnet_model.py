@@ -3,6 +3,10 @@ Unit tests for TabNet Attentive Interpretable Tabular Network (Sprint 3, Module 
 """
 
 import pytest
+
+pytest.importorskip("torch")
+
+import pytest
 import numpy as np
 import torch
 from src.models.tabnet_model import sparsemax, TabNetModel, TabNetClassifier

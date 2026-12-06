@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("gtts")
+
 import os
 import pytest
 from src.morning_briefing import (

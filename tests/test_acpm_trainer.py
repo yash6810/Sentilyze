@@ -182,7 +182,6 @@ def test_acpm_trainer_end_to_end(tmp_path):
         feature_cols=["Close", "RSI", "MACD"],
         target_col="Target",
         benchmark_returns=spy,
-        model_dir=str(tmp_path),
     )
 
     assert model is not None
@@ -190,7 +189,8 @@ def test_acpm_trainer_end_to_end(tmp_path):
     assert "acpm_sharpe" in metrics
     assert "deflated_sharpe_ratio" in metrics
     assert len(oos_series) > 0
-    assert (tmp_path / "TEST_TICKER_model.json").exists()
+    assert os.path.exists("models/TEST_TICKER_model.json")
 
     # Cleanup test model
-    # Cleaned up automatically by tmp_path fixture
+    if os.path.exists("models/TEST_TICKER_model.json"):
+        os.remove("models/TEST_TICKER_model.json")

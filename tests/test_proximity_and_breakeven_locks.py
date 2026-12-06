@@ -62,10 +62,6 @@ def test_zero_giveback_breakeven_lock_threshold(isolated_broker):
     quotes = {"NVDA": {"ticker": "NVDA", "price": 101.25, "status": "LIVE"}}
 
     with (
-        patch(
-            "src.market_session.get_us_market_session",
-            return_value={"is_open": True, "status": "REGULAR_MARKET_OPEN"},
-        ),
         patch("src.autonomous_trader.fetch_universe_live_quotes", return_value=quotes),
         patch("src.autonomous_trader.fetch_live_quote", return_value=quotes["NVDA"]),
         patch("src.autonomous_trader.send_discord_execution_alert"),
@@ -105,10 +101,6 @@ def test_proximity_tp1_harvester_50pct(isolated_broker):
     quotes = {"GD": {"ticker": "GD", "price": pullback_price, "status": "LIVE"}}
 
     with (
-        patch(
-            "src.market_session.get_us_market_session",
-            return_value={"is_open": True, "status": "REGULAR_MARKET_OPEN"},
-        ),
         patch("src.autonomous_trader.fetch_universe_live_quotes", return_value=quotes),
         patch("src.autonomous_trader.fetch_live_quote", return_value=quotes["GD"]),
         patch("src.autonomous_trader.send_discord_execution_alert"),
@@ -156,20 +148,9 @@ def test_high_cash_deployment_valve_cro_approval():
         },
     ]
 
-    with (
-        patch(
-            "src.finjepa_engine.evaluate_finjepa_physics_gate",
-            return_value={"cro_veto": False, "regime": "NORMAL"},
-        ),
-        patch(
-            "src.vpin_toxicity.evaluate_ticker_toxicity",
-            return_value={
-                "vpin": 0.30,
-                "toxicity_regime": "LOW_TOXICITY_BENIGN",
-                "is_toxic_dumping": False,
-                "cro_veto_recommended": False,
-            },
-        ),
+    with patch(
+        "src.finjepa_engine.evaluate_finjepa_physics_gate",
+        return_value={"cro_veto": False, "regime": "NORMAL"},
     ):
         signoff = cro.evaluate_and_sign_off("AAPL", 220.0, mock_reports, vix_level=16.0)
 

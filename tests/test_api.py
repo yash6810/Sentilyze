@@ -1,3 +1,7 @@
+import pytest
+
+pytest.importorskip("fastapi")
+
 from fastapi.testclient import TestClient
 from unittest.mock import patch, MagicMock
 import pandas as pd

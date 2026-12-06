@@ -3,6 +3,10 @@ Unit tests for 3-Way Super-Ensemble (XGBoost + LightGBM + CatBoost).
 """
 
 import pytest
+
+pytest.importorskip("lightgbm")
+
+import pytest
 import numpy as np
 import pandas as pd
 import tempfile

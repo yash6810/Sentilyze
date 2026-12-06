@@ -1,0 +1,134 @@
+{
+  "provenance_metadata": {
+    "system": "Sentilyze Quantitative Research Platform",
+    "git_branch": "fix/risk-based-position-sizing",
+    "git_head_commit": "aeb8782948673089b4a85203e79c2f035d0c0622",
+    "audit_timestamp_utc": "2026-10-29T05:10:00Z",
+    "evaluation_window": {
+      "start_date": "2022-01-03",
+      "end_date": "2026-09-09",
+      "trading_days": 1175
+    },
+    "production_universe": [
+      "NVDA",
+      "AAPL",
+      "MSFT",
+      "GOOGL",
+      "META",
+      "AMZN",
+      "TSLA"
+    ],
+    "capital_configuration": {
+      "per_ticker_initial_capital": 10000.0,
+      "portfolio_initial_capital": 70000.0,
+      "risk_fraction_per_trade": 0.02,
+      "max_single_ticket_capital_pct": 0.25
+    },
+    "cost_model_parameters": {
+      "commission_per_share": 0.0,
+      "sec_section_31_schedule": "Effective-dated (SEC Advisories 2025-2, 2026-2)",
+      "finra_taf_schedule": "Effective-dated (Schedule A, SR-2024-019, SR-2026-021)",
+      "spread_model": "Corwin-Schultz (2012) 14-day rolling high-low estimator",
+      "base_slippage_bps": 1.0,
+      "market_impact_model": "Almgren-Chriss (disabled for daily liquid mega-caps)"
+    }
+  },
+  "canonical_baseline_metrics": {
+    "legacy_sizing": {
+      "initial_capital": 70000.0,
+      "final_equity": 162862.95,
+      "net_pnl": 92862.95,
+      "total_return": 1.3266,
+      "annualized_return": 0.1985,
+      "max_drawdown": -0.4903,
+      "max_drawdown_duration_days": 522,
+      "sharpe_ratio": 0.704,
+      "sortino_ratio": 0.992,
+      "calmar_ratio": 0.405,
+      "total_trades": 505
+    },
+    "risk_constrained_sizing": {
+      "initial_capital": 70000.0,
+      "final_equity": 75137.56,
+      "gross_pnl": 8578.05,
+      "total_transaction_costs": 3419.44,
+      "net_pnl": 5137.56,
+      "closed_trades_realized_pnl": 5284.78,
+      "terminal_open_position_unrealized_pnl": -126.17,
+      "total_return": 0.0734,
+      "annualized_return": 0.0153,
+      "max_drawdown": -0.1286,
+      "max_drawdown_duration_days": 597,
+      "sharpe_ratio": 0.319,
+      "sortino_ratio": 0.425,
+      "calmar_ratio": 0.119,
+      "total_trades": 757,
+      "closed_trades_count": 750,
+      "terminal_open_trades_count": 7,
+      "mean_win_rate": 0.4517,
+      "total_turnover": 3297569.86,
+      "effective_friction_bps": 10.37,
+      "cost_breakdown": {
+        "commission_dollars": 0.0,
+        "sec_section_31_dollars": 36.94,
+        "finra_taf_dollars": 1.04,
+        "half_spread_dollars": 3051.70,
+        "adverse_slippage_dollars": 329.76,
+        "market_impact_dollars": 0.0,
+        "total_dollars": 3419.44
+      },
+      "accounting_identity_proof": "gross_pnl ($8,578.05) - total_costs ($3,419.44) = net_pnl ($5,137.56); final_equity = initial_capital ($70,000.00) + net_pnl ($5,137.56) = $75,137.56"
+    },
+    "spy_buy_and_hold_benchmark": {
+      "initial_capital": 70000.0,
+      "final_equity": 111716.32,
+      "net_pnl": 41716.32,
+      "total_return": 0.5959,
+      "annualized_return": 0.1055,
+      "max_drawdown": -0.2536,
+      "max_drawdown_duration_days": 512,
+      "sharpe_ratio": 0.662
+    },
+    "cash_risk_free_benchmark": {
+      "initial_capital": 70000.0,
+      "final_equity": 83932.18,
+      "net_pnl": 13932.18,
+      "total_return": 0.1990,
+      "annualized_return": 0.0400,
+      "max_drawdown": 0.0,
+      "sharpe_ratio": null
+    }
+  },
+  "committee_ablation_summary": {
+    "NVDA": {
+      "technical_only": {"return_pct": 3.20, "sharpe": 0.19, "max_dd_pct": -21.23},
+      "minus_sentiment": {"return_pct": 2.59, "sharpe": 0.21, "max_dd_pct": -39.31},
+      "full_committee": {"return_pct": -5.39, "sharpe": 0.08, "max_dd_pct": -39.31},
+      "sentiment_delta_sharpe": -0.13
+    },
+    "GOOGL": {
+      "technical_only": {"return_pct": 22.85, "sharpe": 0.60, "max_dd_pct": -20.59},
+      "minus_sentiment": {"return_pct": 67.62, "sharpe": 1.14, "max_dd_pct": -16.05},
+      "full_committee": {"return_pct": 22.51, "sharpe": 0.53, "max_dd_pct": -23.51},
+      "sentiment_delta_sharpe": -0.61
+    },
+    "MSFT": {
+      "technical_only": {"return_pct": -11.91, "sharpe": -0.22, "max_dd_pct": -32.52},
+      "minus_sentiment": {"return_pct": 2.75, "sharpe": 0.18, "max_dd_pct": -33.56},
+      "full_committee": {"return_pct": -10.66, "sharpe": -0.12, "max_dd_pct": -32.73},
+      "sentiment_delta_sharpe": -0.30
+    },
+    "AAPL": {
+      "technical_only": {"return_pct": 2.25, "sharpe": 0.91, "max_dd_pct": -2.39},
+      "minus_sentiment": {"return_pct": 1.80, "sharpe": 0.75, "max_dd_pct": -3.68},
+      "full_committee": {"return_pct": -1.63, "sharpe": -0.42, "max_dd_pct": -3.68},
+      "sentiment_delta_sharpe": -1.33
+    },
+    "AMZN": {
+      "technical_only": {"return_pct": -17.15, "sharpe": -0.33, "max_dd_pct": -32.71},
+      "minus_sentiment": {"return_pct": -4.54, "sharpe": 0.07, "max_dd_pct": -33.04},
+      "full_committee": {"return_pct": 2.89, "sharpe": 0.19, "max_dd_pct": -27.39},
+      "sentiment_delta_sharpe": 0.12
+    }
+  }
+}

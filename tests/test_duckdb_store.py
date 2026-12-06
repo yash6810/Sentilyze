@@ -1,4 +1,8 @@
 import pytest
+
+pytest.importorskip("duckdb")
+
+import pytest
 import os
 import numpy as np
 import pandas as pd
