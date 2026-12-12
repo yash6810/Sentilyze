@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-11T01:34:25.693757-05:00",
+  "timestamp": "2026-12-12T01:32:10.184335-05:00",
   "buys": [],
   "take_profits_tp1": [],
   "take_profits_tp2": [],
@@ -21,10 +21,10 @@
     "kelly_multiplier": 1.08,
     "new_autopsies_count": 0
   },
-  "elapsed_seconds": 0.84,
+  "elapsed_seconds": 0.72,
   "execution_telemetry": {
-    "cycle_latency_ns": 842033626,
-    "cycle_latency_us": 842033.63,
-    "cycle_latency_ms": 842.034
+    "cycle_latency_ns": 722219158,
+    "cycle_latency_us": 722219.16,
+    "cycle_latency_ms": 722.219
   }
 }
