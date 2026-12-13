@@ -70,6 +70,24 @@ def test_cro_agent_approval_and_veto(mocker):
     )
     mocker.patch("src.agent_committee.get_price_history", return_value=bull_df)
     mocker.patch("src.data_ingestion.get_price_history", return_value=bull_df)
+    mocker.patch(
+        "src.options_gex.calculate_options_gex",
+        return_value={"total_gex": 1_000_000.0, "gamma_regime": "POSITIVE"},
+    )
+    mock_uq = mocker.MagicMock()
+    mock_uq.evaluate_macro_blackout.return_value = {"is_blackout_active": False}
+    mock_uq.evaluate_asset_full_quantum.return_value = {
+        "cusum_alarm": False,
+        "cusum_direction": "UP",
+        "hmm_regime": "Bull",
+        "macro_blackout": {"is_blackout_active": False},
+        "conformal_lower_bound": 0.0,
+    }
+    mock_uq.evaluate_grossman_zhou_allocation.return_value = {
+        "at_floor": False,
+        "allocation_pct": 1.0,
+    }
+    mocker.patch("src.ultra_quant_engine.get_ultra_quant_engine", return_value=mock_uq)
     try:
         import src.finjepa_engine  # noqa: F401
 
@@ -77,7 +95,10 @@ def test_cro_agent_approval_and_veto(mocker):
             "src.finjepa_engine.evaluate_finjepa_physics_gate",
             return_value={
                 "status": "CLEAR",
+                "cro_veto": False,
                 "veto_triggered": False,
+                "physics_confidence": 0.90,
+                "latent_displacement": 0.1,
                 "kelly_multiplier": 1.0,
                 "regime": "NORMAL",
             },
