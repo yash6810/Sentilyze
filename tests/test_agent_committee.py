@@ -88,6 +88,25 @@ def test_cro_agent_approval_and_veto(mocker):
         "allocation_pct": 1.0,
     }
     mocker.patch("src.ultra_quant_engine.get_ultra_quant_engine", return_value=mock_uq)
+    mocker.patch(
+        "src.risk_guardian.evaluate_mahalanobis_sentinel",
+        return_value={
+            "is_anomaly": False,
+            "mahalanobis_distance": 1.0,
+            "p_value": 0.90,
+        },
+    )
+    mocker.patch(
+        "src.meta_labeling_filter.evaluate_meta_labeling_barrier_probability",
+        return_value={"approved": True, "probability": 0.75},
+    )
+    mocker.patch(
+        "src.reddit_comment_miner.RedditCommentMiner.analyze_market_cashflow_and_shifts",
+        return_value={
+            "market_shift_verdict": "NORMAL",
+            "metrics": {"double_crash_probability_pct": 0.0},
+        },
+    )
     try:
         import src.finjepa_engine  # noqa: F401
 
