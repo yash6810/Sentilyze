@@ -125,13 +125,13 @@ def test_feature_schema_parity_with_engineering():
 
 
 def test_production_universe_negative_control_evicted():
-    """Verify 'PG' is evicted from UNIFIED_PORTFOLIO_TICKERS and 12 assets across 5 sectors remain."""
+    """Verify 'PG' is evicted from UNIFIED_PORTFOLIO_TICKERS and expanded assets across 6 sectors remain."""
     assert (
         "PG" not in UNIFIED_PORTFOLIO_TICKERS
     ), "'PG' must be evicted from production universe!"
     assert (
-        len(UNIFIED_PORTFOLIO_TICKERS) == 12
-    ), "Production universe must contain exactly 12 assets"
+        len(UNIFIED_PORTFOLIO_TICKERS) == 19
+    ), "Production universe must contain exactly 19 assets"
 
     expected_tickers = [
         "NVDA",
@@ -140,12 +140,19 @@ def test_production_universe_negative_control_evicted():
         "GOOGL",
         "META",
         "AMD",
+        "ASX",
+        "AVGO",
+        "CRM",
+        "SHOP",
         "AMZN",
         "CAT",
         "LLY",
         "UNH",
+        "BBIO",
         "XOM",
+        "LEU",
         "JPM",
+        "GS",
     ]
     assert sorted(UNIFIED_PORTFOLIO_TICKERS) == sorted(expected_tickers)
 

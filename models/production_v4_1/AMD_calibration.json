@@ -4,8 +4,8 @@
   "model_file": "AMD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.348513917637279,
-    "intercept_B": 0.017209854001774348,
+    "slope_A": 5.064289386741616,
+    "intercept_B": 0.013258368702470493,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,12 +41,12 @@
     "2026-09-08"
   ],
   "oof_metrics": {
-    "brier_score": 0.25309,
-    "expected_calibration_error": 0.04131,
-    "accuracy": 0.5136,
-    "roc_auc": 0.4905,
-    "precision": 0.5102,
-    "recall": 0.8868,
-    "f1": 0.6477
+    "brier_score": 0.25388,
+    "expected_calibration_error": 0.049,
+    "accuracy": 0.506,
+    "roc_auc": 0.5159,
+    "precision": 0.5054,
+    "recall": 0.9527,
+    "f1": 0.6604
   }
 }

@@ -5,7 +5,7 @@ regular trading hours (09:30 - 16:00 EDT), and market holidays.
 """
 
 from datetime import datetime, timezone, timedelta, date
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 import os
 
 try:
@@ -68,11 +68,12 @@ def get_us_market_session() -> Dict[str, Any]:
     """
     Computes the exact real-time US equity market session (NYSE / NASDAQ).
 
-    Session Windows (Eastern Time):
-    - Regular Trading Hours: 09:30 - 16:00 EDT (13:30 - 20:00 UTC)
-    - Pre-Market Session: 04:00 - 09:30 EDT
-    - After-Hours Session: 16:00 - 20:00 EDT
-    - Weekend / Holiday: Closed
+    Session Windows (Eastern Time — 23/24h US Equity Format):
+    - Regular Trading Hours: 09:30 - 16:00 EDT (13:30 - 20:00 UTC) -> Bracket / Market
+    - Pre-Market Session: 04:00 - 09:30 EDT -> Extended-Hours Limit Orders
+    - After-Hours Session: 16:00 - 20:00 EDT -> Extended-Hours Limit Orders
+    - Overnight 24h ATS Session: 20:00 - 04:00 EDT (Sun 20:00 ET - Fri 04:00 ET) -> Extended-Hours Limit Orders
+    - Weekend / Holiday: Closed (Fri 20:00 ET - Sun 20:00 ET)
     """
     now_ny = get_current_ny_time()
     today_date = now_ny.date()
@@ -85,12 +86,20 @@ def get_us_market_session() -> Dict[str, Any]:
     date_edt_str = now_ny.strftime("%A, %B %d, %Y")
     utc_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    # Check Weekend
-    if weekday >= 5:
+    # Check Weekend: Saturday all day, Sunday before 20:00 ET, or Friday >= 20:00 ET
+    is_weekend_closed = (
+        weekday == 5
+        or (weekday == 6 and time_float < 20.0)
+        or (weekday == 4 and time_float >= 20.0)
+    )
+    if is_weekend_closed:
         return {
             "status": "MARKET_CLOSED_WEEKEND",
             "is_open": False,
+            "is_extended_open": False,
             "can_execute": False,
+            "can_execute_extended": False,
+            "order_mode": "closed",
             "session_name": "Weekend Market Break",
             "time_edt": time_edt_str,
             "date_edt": date_edt_str,
@@ -105,7 +114,10 @@ def get_us_market_session() -> Dict[str, Any]:
         return {
             "status": "MARKET_CLOSED_HOLIDAY",
             "is_open": False,
+            "is_extended_open": False,
             "can_execute": False,
+            "can_execute_extended": False,
+            "order_mode": "closed",
             "session_name": "US Exchange Holiday",
             "time_edt": time_edt_str,
             "date_edt": date_edt_str,
@@ -120,7 +132,10 @@ def get_us_market_session() -> Dict[str, Any]:
         return {
             "status": "REGULAR_MARKET_OPEN",
             "is_open": True,
+            "is_extended_open": True,
             "can_execute": True,
+            "can_execute_extended": True,
+            "order_mode": "bracket_or_market",
             "session_name": "Regular Trading Session (NYSE / NASDAQ)",
             "time_edt": time_edt_str,
             "date_edt": date_edt_str,
@@ -135,14 +150,20 @@ def get_us_market_session() -> Dict[str, Any]:
         return {
             "status": "PRE_MARKET",
             "is_open": False,
+            "is_extended_open": True,
             "can_execute": False,
-            "session_name": "Early Pre-Market Session",
+            "can_execute_extended": True,
+            "order_mode": "limit_extended_hours",
+            "session_name": "Early Pre-Market Session (Extended Limit)",
             "time_edt": time_edt_str,
             "date_edt": date_edt_str,
             "utc_time": utc_str,
             "badge_color": "#F59E0B",
             "icon": "🟡",
-            "message": f"🟡 Early Pre-Market session active (04:00 - 09:30 EDT). Regular market opens at 09:30 EDT (in {round(9.5 - time_float, 1)}h).",
+            "message": (
+                f"🟡 Pre-Market active (04:00 - 09:30 EDT). "
+                f"Extended-hours limit orders enabled; regular open in {round(9.5 - time_float, 1)}h."
+            ),
         }
 
     # Check After-Hours (16:00 - 20:00 EDT)
@@ -150,34 +171,41 @@ def get_us_market_session() -> Dict[str, Any]:
         return {
             "status": "AFTER_HOURS",
             "is_open": False,
+            "is_extended_open": True,
             "can_execute": False,
-            "session_name": "Post-Market / After-Hours",
+            "can_execute_extended": True,
+            "order_mode": "limit_extended_hours",
+            "session_name": "Post-Market / After-Hours (Extended Limit)",
             "time_edt": time_edt_str,
             "date_edt": date_edt_str,
             "utc_time": utc_str,
             "badge_color": "#8B5CF6",
             "icon": "🟣",
-            "message": f"🟣 After-Hours trading active (16:00 - 20:00 EDT). Continuous auction closed at 16:00 EDT.",
+            "message": "🟣 After-Hours active (16:00 - 20:00 EDT). Extended-hours limit orders enabled.",
         }
 
-    # Overnight Closed
+    # Overnight 24h Session (20:00 - 04:00 EDT, Sun 20:00 ET through Fri 04:00 ET)
     else:
         return {
-            "status": "OVERNIGHT_CLOSED",
+            "status": "OVERNIGHT_24H",
             "is_open": False,
+            "is_extended_open": True,
             "can_execute": False,
-            "session_name": "Overnight Closed",
+            "can_execute_extended": True,
+            "order_mode": "limit_extended_hours",
+            "session_name": "Overnight 24h Equity Session (Extended Limit)",
             "time_edt": time_edt_str,
             "date_edt": date_edt_str,
             "utc_time": utc_str,
-            "badge_color": "#64748B",
-            "icon": "⚪",
-            "message": f"⚪ US Markets closed overnight. Pre-market opens at 04:00 EDT.",
+            "badge_color": "#3B82F6",
+            "icon": "🌙",
+            "message": "🌙 US Overnight 24h session active (20:00 - 04:00 EDT). Extended-hours limit orders enabled.",
         }
 
 
 def check_market_hours_preflight(
     allow_force_execution: bool = False,
+    allow_extended: bool = False,
 ) -> bool:
     """
     Pre-flight sanity check for automated workflows.
@@ -185,10 +213,14 @@ def check_market_hours_preflight(
     """
     session = get_us_market_session()
     logger.info(
-        f"🏛️ [US Market Pre-Flight] Session: {session['status']} | EDT: {session['time_edt']} | Live: {session['is_open']}"
+        f"🏛️ [US Market Pre-Flight] Session: {session['status']} | "
+        f"EDT: {session['time_edt']} | Live: {session['is_open']} | "
+        f"Ext: {session.get('is_extended_open', False)}"
     )
 
-    if session["is_open"]:
+    if session["is_open"] or (
+        allow_extended and session.get("can_execute_extended", False)
+    ):
         return True
 
     # If force flag is enabled (e.g. simulation or test override)
@@ -237,17 +269,22 @@ def is_crypto_asset(ticker: str) -> bool:
     )
 
 
-def is_asset_market_open(ticker: str, allow_force: bool = False) -> bool:
+def is_asset_market_open(
+    ticker: str, allow_force: bool = False, allow_extended: bool = False
+) -> bool:
     """
     Returns True if trading is active for the specified asset:
     - 24/7/365 continuous execution for Crypto.
-    - Regular NYSE/NASDAQ hours (09:30-16:00 EDT) for US equities.
+    - Regular NYSE/NASDAQ hours (09:30-16:00 EDT) for US equities, or
+      extended/overnight 23h session when allow_extended=True.
     """
     if is_crypto_asset(ticker):
         return True
 
     session = get_us_market_session()
-    if session["is_open"]:
+    if session["is_open"] or (
+        allow_extended and session.get("can_execute_extended", False)
+    ):
         return True
 
     force_env = os.getenv("FORCE_OFF_HOURS_EXECUTION", "false").lower() == "true"
