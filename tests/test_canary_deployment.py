@@ -225,3 +225,71 @@ def test_canary_telemetry_and_graduation_gates(tmp_path):
         "profit_factor",
         "forward_psr",
     }
+
+
+def test_alpaca_paper_sync_guard_ratchet_and_bear_sgov(mocker):
+    """Verify duplicate-order guard, breakeven stop ratchet sync, and bear-regime SGOV parking."""
+    from scripts.run_canary_paper_session import (
+        _find_open_stop_order_id,
+        _sync_alpaca_paper_orders,
+    )
+
+    sample_orders = [
+        {
+            "id": "parent-1",
+            "symbol": "NVDA",
+            "side": "buy",
+            "legs": [
+                {"id": "sl-nvda-1", "type": "stop", "status": "held"},
+                {"id": "tp-nvda-1", "type": "limit", "status": "held"},
+            ],
+        }
+    ]
+    assert _find_open_stop_order_id(sample_orders, "NVDA") == "sl-nvda-1"
+
+    mock_bridge = mocker.MagicMock()
+    mock_bridge.is_connected.return_value = True
+    mock_bridge.get_open_positions.return_value = [{"symbol": "NVDA", "qty": "10"}]
+    mock_bridge.get_open_orders.return_value = sample_orders
+    mock_bridge.get_account_summary.return_value = {"cash": 100000.0}
+    mock_bridge.replace_order_stop_price.return_value = {"status": "REPLACED"}
+    mock_bridge.submit_market_order.return_value = {"status": "SUBMITTED"}
+    mock_bridge.submit_bracket_order.return_value = {"status": "SUBMITTED"}
+
+    mocker.patch(
+        "scripts.run_canary_paper_session.AlpacaBrokerBridge",
+        return_value=mock_bridge,
+    )
+
+    summary = {
+        "macro_regime": {"is_bull": False, "spy_close": 728.0, "spy_sma200": 732.0},
+        "portfolio_summary": {"open_positions_count": 0},
+        "closed_trades": [],
+        "ratcheted_stops": [{"ticker": "NVDA", "new_stop_price": 140.0}],
+        "executed_orders": [
+            {
+                "ticker": "NVDA",
+                "shares": 10,
+                "initial_sl": 130.0,
+                "initial_tp": 160.0,
+            },
+            {
+                "ticker": "META",
+                "shares": 5,
+                "initial_sl": 600.0,
+                "initial_tp": 700.0,
+            },
+        ],
+    }
+
+    actions = _sync_alpaca_paper_orders(summary)
+
+    # 1. Breakeven ratchet called on NVDA stop leg
+    mock_bridge.replace_order_stop_price.assert_called_once_with("sl-nvda-1", 140.0)
+    # 2. Bear-regime SGOV cash parking submitted
+    mock_bridge.submit_market_order.assert_called_once()
+    assert mock_bridge.submit_market_order.call_args[0][0] == "SGOV"
+    # 3. NVDA skipped as duplicate, META submitted as bracket order
+    mock_bridge.submit_bracket_order.assert_called_once()
+    assert mock_bridge.submit_bracket_order.call_args[1]["ticker"] == "META"
+    assert any("Skipped duplicate BUY NVDA" in a for a in actions)
