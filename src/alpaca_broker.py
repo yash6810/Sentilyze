@@ -1,6 +1,5 @@
 import os
 import requests
-import json
 from typing import Dict, List, Any, Optional
 from dotenv import load_dotenv
 from src.utils import get_logger
@@ -238,6 +237,63 @@ class AlpacaBrokerBridge:
                 return {"status": "REJECTED", "details": res.text}
         except Exception as e:
             logger.error(f"Alpaca market order error: {e}")
+            return {"status": "ERROR", "error": str(e)}
+
+    def submit_extended_hours_limit_order(
+        self,
+        ticker: str,
+        qty: int,
+        side: str = "buy",
+        limit_price: float = 0.0,
+    ) -> Dict[str, Any]:
+        """Submits an extended-hours / overnight limit order (required by Alpaca outside 09:30-16:00 ET)."""
+        if limit_price <= 0:
+            return {
+                "status": "ERROR",
+                "error": "limit_price must be > 0 for extended-hours orders",
+            }
+
+        rounded_limit = round(float(limit_price), 2)
+        if not self.is_connected():
+            logger.info(
+                f"[ALPACA SIMULATED] Extended-Hours Limit {side.upper()} {qty} {ticker} @ ${rounded_limit:.2f}"
+            )
+            return {
+                "status": "SIMULATED_SUCCESS",
+                "ticker": ticker,
+                "qty": int(qty),
+                "side": side,
+                "limit_price": rounded_limit,
+                "extended_hours": True,
+            }
+
+        payload = {
+            "symbol": ticker.upper(),
+            "qty": int(qty),
+            "side": side,
+            "type": "limit",
+            "time_in_force": "day",
+            "limit_price": rounded_limit,
+            "extended_hours": True,
+        }
+        try:
+            res = requests.post(
+                f"{self.base_url}/v2/orders",
+                headers=self.headers,
+                json=payload,
+                timeout=8,
+            )
+            if res.status_code in [200, 201]:
+                order_data = res.json()
+                logger.info(
+                    f"✅ [ALPACA LIVE] Extended-Hours Limit {side.upper()} submitted: "
+                    f"{qty} {ticker} @ ${rounded_limit:.2f} (Order ID: {order_data.get('id')})"
+                )
+                return {"status": "SUBMITTED", "order": order_data}
+            logger.warning(f"Alpaca extended-hours limit order rejected: {res.text}")
+            return {"status": "REJECTED", "details": res.text}
+        except Exception as e:
+            logger.error(f"Alpaca extended-hours order error: {e}")
             return {"status": "ERROR", "error": str(e)}
 
     def get_open_positions(self) -> List[Dict[str, Any]]:

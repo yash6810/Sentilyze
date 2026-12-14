@@ -70,7 +70,7 @@ def test_production_model_artifacts_and_manifest_integrity():
     with open(manifest_path, "r", encoding="utf-8") as f:
         manifest = json.load(f)
 
-    assert len(manifest["tickers"]) == 12
+    assert len(manifest["tickers"]) == len(UNIFIED_PORTFOLIO_TICKERS)
     assert set(manifest["tickers"]) == set(UNIFIED_PORTFOLIO_TICKERS)
 
     for ticker in UNIFIED_PORTFOLIO_TICKERS:
@@ -129,7 +129,7 @@ def test_canary_trader_dry_run_cycle():
     assert summary["dry_run"] is True
     assert "macro_regime" in summary
     assert "portfolio_summary" in summary
-    assert len(summary["diagnostic_table"]) == 12
+    assert len(summary["diagnostic_table"]) == len(UNIFIED_PORTFOLIO_TICKERS)
 
     # Check that diagnostic reasons exist for each ticker
     tickers_evaluated = [row["ticker"] for row in summary["diagnostic_table"]]

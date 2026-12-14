@@ -49,6 +49,10 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "GOOGL": "TECH",
     "META": "TECH",
     "AMD": "TECH",
+    "ASX": "TECH",
+    "AVGO": "TECH",
+    "CRM": "TECH",
+    "SHOP": "TECH",
     # Consumer Discretionary
     "AMZN": "CONSUMER_DISC",
     "TSLA": "CONSUMER_DISC",
@@ -57,15 +61,18 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     # Healthcare
     "LLY": "HEALTHCARE",
     "UNH": "HEALTHCARE",
+    "BBIO": "HEALTHCARE",
     # Energy
     "XOM": "ENERGY",
+    "LEU": "ENERGY",
     # Financials
     "JPM": "FINANCIALS",
+    "GS": "FINANCIALS",
     # Consumer Staples (Control / Low Beta)
     "PG": "STAPLES",
 }
 
-# Unified 12-Asset Production Multi-Sector Universe (Negative Control 'PG' Evicted)
+# Unified 19-Asset High-Value Production Multi-Sector Universe
 UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "NVDA",
     "AAPL",
@@ -73,12 +80,19 @@ UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "GOOGL",
     "META",
     "AMD",
+    "ASX",
+    "AVGO",
+    "CRM",
+    "SHOP",
     "AMZN",
     "CAT",
     "LLY",
     "UNH",
+    "BBIO",
     "XOM",
+    "LEU",
     "JPM",
+    "GS",
 ]
 
 # Certified Production Champion Strategy Parameters (Freeze for Run 4.0)

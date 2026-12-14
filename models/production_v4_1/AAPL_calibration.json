@@ -4,8 +4,8 @@
   "model_file": "AAPL_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.711239712897579,
-    "intercept_B": -0.4073039588416651,
+    "slope_A": 5.948802402076923,
+    "intercept_B": -0.43048879001875945,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,12 +41,12 @@
     "2026-09-08"
   ],
   "oof_metrics": {
-    "brier_score": 0.24957,
-    "expected_calibration_error": 0.01925,
-    "accuracy": 0.5043,
-    "roc_auc": 0.5118,
-    "precision": 0.5209,
-    "recall": 0.7464,
-    "f1": 0.6135
+    "brier_score": 0.24952,
+    "expected_calibration_error": 0.0184,
+    "accuracy": 0.5068,
+    "roc_auc": 0.5119,
+    "precision": 0.521,
+    "recall": 0.8013,
+    "f1": 0.6314
   }
 }
