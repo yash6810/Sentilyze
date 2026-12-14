@@ -230,10 +230,19 @@ def execute_autonomous_cycle(
 
         engine = AutonomousTradingEngine()
         res = engine.run_autonomous_cycle()
+        safe_summary = {
+            "trades_executed": (
+                int(res.get("trades_executed", 0)) if isinstance(res, dict) else 0
+            ),
+            "signals_evaluated": (
+                int(res.get("signals_evaluated", 0)) if isinstance(res, dict) else 0
+            ),
+            "has_errors": bool(res.get("error")) if isinstance(res, dict) else False,
+        }
         return {
             "status": "SUCCESS",
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "cycle_summary": res,
+            "cycle_summary": safe_summary,
         }
     except Exception as e:
         logger.error(f"Error during cycle execution: {e}")
