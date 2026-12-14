@@ -180,6 +180,66 @@ class AlpacaBrokerBridge:
             logger.error(f"Error replacing Alpaca order {order_id}: {e}")
             return {"status": "ERROR", "error": str(e)}
 
+    def get_open_orders(self, nested: bool = True) -> List[Dict[str, Any]]:
+        """Fetches active open orders (including bracket child legs) from Alpaca."""
+        if not self.is_connected():
+            return []
+        try:
+            nested_str = "true" if nested else "false"
+            res = requests.get(
+                f"{self.base_url}/v2/orders?status=open&nested={nested_str}",
+                headers=self.headers,
+                timeout=6,
+            )
+            if res.status_code == 200:
+                return res.json()
+        except Exception as e:
+            logger.error(f"Alpaca open orders fetch error: {e}")
+        return []
+
+    def submit_market_order(
+        self,
+        ticker: str,
+        qty: int,
+        side: str = "buy",
+    ) -> Dict[str, Any]:
+        """Submits a simple whole-share market order (e.g. for defensive T-bill ETF SGOV)."""
+        if not self.is_connected():
+            logger.info(f"[ALPACA SIMULATED] Market {side.upper()} {qty} {ticker}")
+            return {
+                "status": "SIMULATED_SUCCESS",
+                "ticker": ticker,
+                "qty": qty,
+                "side": side,
+            }
+
+        payload = {
+            "symbol": ticker.upper(),
+            "qty": int(qty),
+            "side": side,
+            "type": "market",
+            "time_in_force": "day",
+        }
+        try:
+            res = requests.post(
+                f"{self.base_url}/v2/orders",
+                headers=self.headers,
+                json=payload,
+                timeout=8,
+            )
+            if res.status_code in [200, 201]:
+                order_data = res.json()
+                logger.info(
+                    f"✅ [ALPACA LIVE] Market {side.upper()} submitted: {qty} {ticker} (Order ID: {order_data.get('id')})"
+                )
+                return {"status": "SUBMITTED", "order": order_data}
+            else:
+                logger.warning(f"Alpaca market order rejected: {res.text}")
+                return {"status": "REJECTED", "details": res.text}
+        except Exception as e:
+            logger.error(f"Alpaca market order error: {e}")
+            return {"status": "ERROR", "error": str(e)}
+
     def get_open_positions(self) -> List[Dict[str, Any]]:
         """Fetches active positions from Alpaca brokerage."""
         if not self.is_connected():

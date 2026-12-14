@@ -262,6 +262,7 @@ class CanaryAutonomousTrader:
 
         closed_trades_this_session = []
         executed_orders_this_session = []
+        ratcheted_stops_this_session = []
         diagnostic_table = []
 
         # 2. Process Exits on Open Positions (Take-Profit, Trailing Stop, Breakeven Ratchet)
@@ -289,6 +290,12 @@ class CanaryAutonomousTrader:
                         pos.trailing_stop_price, pos.entry_price
                     )
                     pos.breakeven_locked = True
+                    ratcheted_stops_this_session.append(
+                        {
+                            "ticker": ticker,
+                            "new_stop_price": round(pos.trailing_stop_price, 2),
+                        }
+                    )
                     logger.info(
                         f"[{ticker}] Breakeven stop ratchet locked at ${pos.entry_price:.2f}"
                     )
@@ -700,6 +707,7 @@ class CanaryAutonomousTrader:
             },
             "closed_trades": closed_trades_this_session,
             "executed_orders": executed_orders_this_session,
+            "ratcheted_stops": ratcheted_stops_this_session,
             "diagnostic_table": diagnostic_table,
         }
 

@@ -2,8 +2,8 @@ name: 🛡️ Canary Production Desk (v4.1) Daily Session
 
 on:
   schedule:
-    # Runs Monday-Friday at 21:15 UTC (after US market close)
-    - cron: '15 21 * * 1-5'
+    # Runs Monday-Friday at 20:45 UTC (15 min before NYSE/NASDAQ close for liquid fills)
+    - cron: '45 20 * * 1-5'
   workflow_dispatch:
 
 concurrency:

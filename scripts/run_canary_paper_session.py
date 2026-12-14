@@ -18,9 +18,10 @@ Usage:
 
 import argparse
 import logging
+import math
 import os
 import sys
-from typing import Any, Dict
+from typing import Any, Dict, List, Optional
 
 import requests
 from dotenv import load_dotenv
@@ -29,6 +30,7 @@ sys.path.insert(0, ".")
 
 from src.alpaca_broker import ALPACA_PAPER_BASE_URL, AlpacaBrokerBridge  # noqa: E402
 from src.canary_trader import CanaryAutonomousTrader  # noqa: E402
+from src.data_ingestion import get_price_history  # noqa: E402
 
 load_dotenv()
 
@@ -38,7 +40,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def _send_canary_discord_report(summary: Dict[str, Any]) -> None:
+def _send_canary_discord_report(
+    summary: Dict[str, Any], alpaca_actions: Optional[List[str]] = None
+) -> None:
     """Post a formatted Canary session summary embed to DISCORD_WEBHOOK_URL."""
     webhook_url = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
     if not webhook_url or not webhook_url.startswith("http"):
@@ -68,6 +72,11 @@ def _send_canary_discord_report(summary: Dict[str, Any]) -> None:
         if closed
         else "None"
     )
+    alpaca_str = (
+        "\n".join(f"• {a}" for a in alpaca_actions)
+        if alpaca_actions
+        else "Not synced / No broker changes"
+    )
 
     payload = {
         "embeds": [
@@ -83,7 +92,7 @@ def _send_canary_discord_report(summary: Dict[str, Any]) -> None:
                     {
                         "name": "SPY vs SMA200",
                         "value": f"${macro['spy_close']:.2f} vs ${macro['spy_sma200']:.2f} "
-                        f"({'BULL' if macro['is_bull'] else 'BEAR'})",
+                        f"({'BULL' if macro['is_bull'] else 'BEAR — T-Bill Mode'})",
                         "inline": True,
                     },
                     {
@@ -106,6 +115,11 @@ def _send_canary_discord_report(summary: Dict[str, Any]) -> None:
                         "value": closed_str[:1024],
                         "inline": False,
                     },
+                    {
+                        "name": "Alpaca Paper Sync (PA3NFG0UWP3R)",
+                        "value": alpaca_str[:1024],
+                        "inline": False,
+                    },
                 ],
                 "timestamp": summary["session_timestamp"],
             }
@@ -118,33 +132,108 @@ def _send_canary_discord_report(summary: Dict[str, Any]) -> None:
         logger.warning(f"Failed to dispatch Discord Canary report: {e}")
 
 
-def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> None:
-    """Mirror executed Canary orders/exits strictly to Alpaca Paper (paper-api.alpaca.markets)."""
+def _find_open_stop_order_id(
+    open_orders: List[Dict[str, Any]], ticker: str
+) -> Optional[str]:
+    """Locate the open stop/stop_limit child or standalone order ID for a ticker."""
+    tk = ticker.upper()
+    for order in open_orders:
+        if order.get("symbol") == tk and order.get("type") in ("stop", "stop_limit"):
+            return order.get("id")
+        for leg in order.get("legs") or []:
+            if leg.get("symbol", tk) == tk and leg.get("type") in (
+                "stop",
+                "stop_limit",
+            ):
+                if leg.get("status") not in ("filled", "canceled", "expired"):
+                    return leg.get("id")
+    return None
+
+
+def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
+    """Mirror Canary orders, breakeven ratchets, and bear-regime SGOV yield strictly to Alpaca Paper."""
+    actions: List[str] = []
     bridge = AlpacaBrokerBridge(base_url=ALPACA_PAPER_BASE_URL, is_paper=True)
     if not bridge.is_connected():
         logger.warning(
             "Alpaca Paper API not connected; skipping Alpaca Paper order mirroring."
         )
-        return
+        return ["Alpaca Paper API disconnected"]
 
+    existing_positions = {
+        p.get("symbol"): p for p in bridge.get_open_positions() if p.get("symbol")
+    }
+    open_orders = bridge.get_open_orders(nested=True)
+    open_buy_symbols = {
+        o.get("symbol")
+        for o in open_orders
+        if o.get("side") == "buy" and o.get("symbol")
+    }
+
+    # 1. Close exited positions
     for t in summary.get("closed_trades", []):
         res = bridge.close_position(t["ticker"])
-        logger.info(f"[Alpaca Paper Mirror] Close {t['ticker']}: {res.get('status')}")
+        msg = f"Close {t['ticker']}: {res.get('status')}"
+        actions.append(msg)
+        logger.info(f"[Alpaca Paper Mirror] {msg}")
 
+    # 2. Mirror +1.0x ATR breakeven stop ratchets onto live stop-loss legs
+    for r in summary.get("ratcheted_stops", []):
+        stop_id = _find_open_stop_order_id(open_orders, r["ticker"])
+        if stop_id:
+            res = bridge.replace_order_stop_price(stop_id, float(r["new_stop_price"]))
+            msg = f"Ratchet SL {r['ticker']} -> ${r['new_stop_price']:.2f}: {res.get('status')}"
+            actions.append(msg)
+            logger.info(f"[Alpaca Paper Mirror] {msg}")
+
+    # 3. Bear-Regime Defensive T-Bill Yield (SGOV) vs Bull-Regime Unwind
+    is_bull = bool(summary["macro_regime"]["is_bull"])
+    open_equity_count = int(summary["portfolio_summary"].get("open_positions_count", 0))
+    if is_bull and "SGOV" in existing_positions:
+        res = bridge.close_position("SGOV")
+        msg = f"Unwind Defensive SGOV (Bull Regime): {res.get('status')}"
+        actions.append(msg)
+        logger.info(f"[Alpaca Paper Mirror] {msg}")
+    elif not is_bull and open_equity_count == 0 and "SGOV" not in existing_positions:
+        acc = bridge.get_account_summary()
+        alpaca_cash = float(acc.get("cash", 0.0))
+        sgov_price = 100.0
+        try:
+            sgov_df = get_price_history("SGOV", period="5d", use_cache=False)
+            if sgov_df is not None and not sgov_df.empty:
+                sgov_price = float(sgov_df["Close"].iloc[-1])
+        except Exception:
+            pass
+        sgov_qty = int(math.floor((alpaca_cash * 0.80) / max(sgov_price, 1.0)))
+        if sgov_qty > 0 and "SGOV" not in open_buy_symbols:
+            res = bridge.submit_market_order("SGOV", qty=sgov_qty, side="buy")
+            msg = f"Park Bear Cash in {sgov_qty} SGOV (~${sgov_qty * sgov_price:,.2f}): {res.get('status')}"
+            actions.append(msg)
+            logger.info(f"[Alpaca Paper Mirror] {msg}")
+
+    # 4. Submit new Bracket BUY orders with duplicate-order guard
     for o in summary.get("executed_orders", []):
+        ticker = o["ticker"]
         qty = int(o["shares"])
         if qty <= 0:
             continue
+        if ticker in existing_positions or ticker in open_buy_symbols:
+            msg = f"Skipped duplicate BUY {ticker} (already held/pending on Alpaca)"
+            actions.append(msg)
+            logger.info(f"[Alpaca Paper Mirror] {msg}")
+            continue
         res = bridge.submit_bracket_order(
-            ticker=o["ticker"],
+            ticker=ticker,
             qty=qty,
             take_profit_price=float(o["initial_tp"]),
             stop_loss_price=float(o["initial_sl"]),
             side="buy",
         )
-        logger.info(
-            f"[Alpaca Paper Mirror] Bracket BUY {qty} {o['ticker']}: {res.get('status')}"
-        )
+        msg = f"Bracket BUY {qty} {ticker} (SL ${o['initial_sl']:.2f} / TP ${o['initial_tp']:.2f}): {res.get('status')}"
+        actions.append(msg)
+        logger.info(f"[Alpaca Paper Mirror] {msg}")
+
+    return actions
 
 
 def main():
@@ -264,10 +353,11 @@ def main():
     print("=" * 105)
 
     if not is_dry_run:
+        alpaca_actions: Optional[List[str]] = None
         if args.sync_alpaca_paper:
-            _sync_alpaca_paper_orders(summary)
+            alpaca_actions = _sync_alpaca_paper_orders(summary)
         if args.notify_discord:
-            _send_canary_discord_report(summary)
+            _send_canary_discord_report(summary, alpaca_actions=alpaca_actions)
 
 
 if __name__ == "__main__":
