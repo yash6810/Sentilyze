@@ -7,6 +7,7 @@ and network failure resilience.
 
 import os
 import base64
+from urllib.parse import urlparse
 from unittest.mock import patch, MagicMock
 
 from src.stock_image_provider import (
@@ -45,7 +46,7 @@ def test_is_crypto_symbol():
 def test_resolve_crypto_logo_url():
     url_btc = resolve_crypto_logo_url("BTC")
     assert url_btc == STATIC_COINGECKO_MAP["BTC"]
-    assert "coin-images.coingecko.com" in url_btc
+    assert urlparse(url_btc).hostname == "coin-images.coingecko.com"
 
     url_eth = resolve_crypto_logo_url("ETH-USD")
     assert url_eth == STATIC_COINGECKO_MAP["ETH"]
@@ -59,10 +60,12 @@ def test_resolve_equity_logo_url():
 
 def test_resolve_asset_image_url_routing():
     equity_url = resolve_asset_image_url("AAPL")
-    assert "parqet.com" in equity_url
+    equity_host = urlparse(equity_url).hostname or ""
+    assert equity_host == "parqet.com" or equity_host.endswith(".parqet.com")
 
     crypto_url = resolve_asset_image_url("BTC")
-    assert "coingecko.com" in crypto_url
+    crypto_host = urlparse(crypto_url).hostname or ""
+    assert crypto_host == "coingecko.com" or crypto_host.endswith(".coingecko.com")
 
 
 def test_generate_fallback_svg_badge():

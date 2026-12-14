@@ -21,7 +21,7 @@ import logging
 import os
 import threading
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
@@ -283,7 +283,6 @@ class MultimodalChartAnalyst:
         lows = data["low"].values
         closes = data["close"].values
         opens = data["open"].values
-        vols = data["volume"].values
 
         # 1. Identify Key Swing Points (Support / Resistance over last 20 bars)
         recent_window = min(n, 40)
@@ -296,8 +295,6 @@ class MultimodalChartAnalyst:
         curr_high = highs[-1]
         curr_low = lows[-1]
         curr_close = closes[-1]
-        prev_close = closes[-2]
-        curr_open = opens[-1]
 
         # Prior 10-bar swing high/low prior to current bar
         prior_swing_high = float(np.max(highs[-15:-1]))
@@ -346,14 +343,14 @@ class MultimodalChartAnalyst:
                 bias = "BULLISH"
                 confidence = 0.74
                 reasoning_parts.append(
-                    f"Markup Phase: Expansion above moving averages with constructive higher highs."
+                    "Markup Phase: Expansion above moving averages with constructive higher highs."
                 )
             elif curr_close < sma20 < sma50 and curr_close < key_support * 1.01:
                 wyckoff_phase = "MARKDOWN"
                 bias = "BEARISH"
                 confidence = 0.74
                 reasoning_parts.append(
-                    f"Markdown Phase: Severe weakness with prices tracking below key moving averages."
+                    "Markdown Phase: Severe weakness with prices tracking below key moving averages."
                 )
             else:
                 wyckoff_phase = "RANGE_CONSOLIDATION"
@@ -537,11 +534,11 @@ class MultimodalChartAnalyst:
                 )
             else:
                 logger.warning(
-                    f"Gemini API returned status {resp.status_code}: {resp.text}. Falling back to algorithmic analysis."
+                    f"Gemini API returned status {resp.status_code}. Falling back to algorithmic analysis."
                 )
         except Exception as exc:
             logger.warning(
-                f"Gemini multimodal analysis encountered exception: {exc}. Falling back to algorithmic analysis."
+                f"Gemini multimodal analysis encountered exception ({type(exc).__name__}). Falling back to algorithmic analysis."
             )
 
         if df is not None:

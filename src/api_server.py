@@ -237,7 +237,10 @@ def execute_autonomous_cycle(
         }
     except Exception as e:
         logger.error(f"Error during cycle execution: {e}")
-        raise HTTPException(status_code=500, detail=f"Execution error: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail="Internal execution error. Check server logs.",
+        )
 
 
 def start_server(host: str = "127.0.0.1", port: int = 8000):  # nosec B104

@@ -2,7 +2,7 @@ import pandas as pd
 import yfinance as yf
 import os
 import time
-from src.utils import get_logger
+from src.utils import get_logger, sanitize_filename, safe_path_join
 from src.data_ingestion import get_price_history, get_news, get_vix_data
 from src.sentiment_analysis import get_sentiment
 from src.feature_engineering import (
@@ -278,7 +278,10 @@ def preprocess_data(
     # 2. Analyze sentiment
     logger.info("Analyzing sentiment...")
     # Check if cached sentiment exists to skip expensive FinBERT load
-    sentiment_cache_file = os.path.join("data", "processed", f"{ticker}_sentiment.csv")
+    safe_ticker = sanitize_filename(ticker)
+    sentiment_cache_file = safe_path_join(
+        os.path.join("data", "processed"), f"{safe_ticker}_sentiment.csv"
+    )
     if os.path.exists(sentiment_cache_file) and (use_cache or cache_duration > 0):
         sentiment_analyzer = None
     else:
