@@ -4,8 +4,8 @@
   "model_file": "GOOGL_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.52209780580539,
-    "intercept_B": -0.29981203166745624,
+    "slope_A": 4.333959379543942,
+    "intercept_B": -0.2793930399337111,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,12 +41,12 @@
     "2026-09-08"
   ],
   "oof_metrics": {
-    "brier_score": 0.25451,
+    "brier_score": 0.25469,
     "expected_calibration_error": 0.06745,
     "accuracy": 0.4685,
-    "roc_auc": 0.4699,
-    "precision": 0.488,
-    "recall": 0.3322,
-    "f1": 0.3953
+    "roc_auc": 0.469,
+    "precision": 0.4879,
+    "recall": 0.3274,
+    "f1": 0.3918
   }
 }
