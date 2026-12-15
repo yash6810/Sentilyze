@@ -184,7 +184,8 @@ def get_ticker_session(ticker: str) -> Dict[str, Any]:
         "ticker": ticker.upper(),
         "is_crypto": is_crypto,
         "session": sess,
-        "can_trade_now": is_asset_market_open(ticker),
+        "can_trade_now": is_asset_market_open(ticker, allow_extended=True),
+        "can_trade_regular_hours": is_asset_market_open(ticker),
     }
 
 
