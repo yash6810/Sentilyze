@@ -14,7 +14,6 @@ import os
 import time
 import signal
 import argparse
-from datetime import datetime, timezone
 from typing import Optional
 
 # Ensure project root is on sys.path
@@ -62,7 +61,8 @@ def run_daemon(
 
         logger.info(
             f"🔄 [CYCLE {iteration}] NY Time: {now_ny.strftime('%Y-%m-%d %H:%M:%S %Z')} | "
-            f"Market Status: {session['status']} (Live Open: {session['is_open']})"
+            f"Market Status: {session['status']} (Regular: {session['is_open']}, "
+            f"23h Ext: {session.get('is_extended_open', False)}, Mode: {session.get('order_mode', 'closed')})"
         )
 
         try:

@@ -260,6 +260,10 @@ def test_alpaca_paper_sync_guard_ratchet_and_bear_sgov(mocker):
         "scripts.run_canary_paper_session.AlpacaBrokerBridge",
         return_value=mock_bridge,
     )
+    mocker.patch(
+        "scripts.run_canary_paper_session.get_us_market_session",
+        return_value={"is_open": True, "can_execute_extended": True},
+    )
 
     summary = {
         "macro_regime": {"is_bull": False, "spy_close": 728.0, "spy_sma200": 732.0},
@@ -293,3 +297,48 @@ def test_alpaca_paper_sync_guard_ratchet_and_bear_sgov(mocker):
     mock_bridge.submit_bracket_order.assert_called_once()
     assert mock_bridge.submit_bracket_order.call_args[1]["ticker"] == "META"
     assert any("Skipped duplicate BUY NVDA" in a for a in actions)
+
+
+def test_alpaca_paper_sync_23h_extended_hours(mocker):
+    """Verify 23h overnight/extended session routes through extended-hours limit orders."""
+    from scripts.run_canary_paper_session import _sync_alpaca_paper_orders
+
+    mock_bridge = mocker.MagicMock()
+    mock_bridge.is_connected.return_value = True
+    mock_bridge.get_open_positions.return_value = []
+    mock_bridge.get_open_orders.return_value = []
+    mock_bridge.get_account_summary.return_value = {"cash": 70000.0}
+    mock_bridge.submit_extended_hours_limit_order.return_value = {"status": "SUBMITTED"}
+
+    mocker.patch(
+        "scripts.run_canary_paper_session.AlpacaBrokerBridge",
+        return_value=mock_bridge,
+    )
+    mocker.patch(
+        "scripts.run_canary_paper_session.get_us_market_session",
+        return_value={"is_open": False, "can_execute_extended": True},
+    )
+
+    summary = {
+        "macro_regime": {"is_bull": True, "spy_close": 740.0, "spy_sma200": 732.0},
+        "portfolio_summary": {"open_positions_count": 0},
+        "closed_trades": [],
+        "ratcheted_stops": [],
+        "executed_orders": [
+            {
+                "ticker": "ASX",
+                "shares": 100,
+                "price": 30.68,
+                "initial_sl": 25.0,
+                "initial_tp": 36.0,
+            }
+        ],
+    }
+
+    actions = _sync_alpaca_paper_orders(summary)
+    mock_bridge.submit_extended_hours_limit_order.assert_called_once()
+    kwargs = mock_bridge.submit_extended_hours_limit_order.call_args[1]
+    assert kwargs["ticker"] == "ASX"
+    assert kwargs["qty"] == 100
+    assert kwargs["limit_price"] == 30.71
+    assert any("Extended Limit BUY 100 ASX" in a for a in actions)
