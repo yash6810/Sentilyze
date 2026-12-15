@@ -68,11 +68,15 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     # Financials
     "JPM": "FINANCIALS",
     "GS": "FINANCIALS",
+    # Global Macro & Commodities ETFs (Phase 1 Expansion)
+    "GLD": "COMMODITIES",
+    "SLV": "COMMODITIES",
+    "EEM": "INTL_EM",
     # Consumer Staples (Control / Low Beta)
     "PG": "STAPLES",
 }
 
-# Unified 19-Asset High-Value Production Multi-Sector Universe
+# Unified 22-Asset High-Value Equities + Global Macro ETFs Production Universe
 UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "NVDA",
     "AAPL",
@@ -93,6 +97,9 @@ UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "LEU",
     "JPM",
     "GS",
+    "GLD",
+    "SLV",
+    "EEM",
 ]
 
 # Certified Production Champion Strategy Parameters (Freeze for Run 4.0)

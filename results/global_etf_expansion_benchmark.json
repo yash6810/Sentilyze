@@ -1,0 +1,423 @@
+{
+  "equities_19": {
+    "name": "Equities_19",
+    "final_equity": 80998.61,
+    "net_pnl": 10998.61,
+    "total_return_pct": 15.71,
+    "max_drawdown_pct": -20.5,
+    "sharpe_ratio": 0.3321,
+    "sortino_ratio": 0.4379,
+    "win_rate_pct": 37.55,
+    "total_trades": 458,
+    "total_friction": 9945.03,
+    "per_ticker": {
+      "ASX": {
+        "net_pnl": 10189.3,
+        "trades": 62,
+        "win_rate_pct": 50.0
+      },
+      "JPM": {
+        "net_pnl": 4628.9,
+        "trades": 45,
+        "win_rate_pct": 37.78
+      },
+      "AMZN": {
+        "net_pnl": 4500.16,
+        "trades": 37,
+        "win_rate_pct": 40.54
+      },
+      "GS": {
+        "net_pnl": 3120.5,
+        "trades": 44,
+        "win_rate_pct": 31.82
+      },
+      "LLY": {
+        "net_pnl": 2916.57,
+        "trades": 15,
+        "win_rate_pct": 53.33
+      },
+      "AVGO": {
+        "net_pnl": 1544.03,
+        "trades": 27,
+        "win_rate_pct": 44.44
+      },
+      "SHOP": {
+        "net_pnl": 802.29,
+        "trades": 18,
+        "win_rate_pct": 33.33
+      },
+      "CAT": {
+        "net_pnl": 411.36,
+        "trades": 34,
+        "win_rate_pct": 47.06
+      },
+      "CRM": {
+        "net_pnl": 326.11,
+        "trades": 5,
+        "win_rate_pct": 60.0
+      },
+      "LEU": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "GOOGL": {
+        "net_pnl": -167.8,
+        "trades": 13,
+        "win_rate_pct": 38.46
+      },
+      "AMD": {
+        "net_pnl": -927.24,
+        "trades": 19,
+        "win_rate_pct": 31.58
+      },
+      "BBIO": {
+        "net_pnl": -965.09,
+        "trades": 13,
+        "win_rate_pct": 30.77
+      },
+      "AAPL": {
+        "net_pnl": -986.71,
+        "trades": 27,
+        "win_rate_pct": 33.33
+      },
+      "META": {
+        "net_pnl": -1269.11,
+        "trades": 20,
+        "win_rate_pct": 35.0
+      },
+      "XOM": {
+        "net_pnl": -3078.6,
+        "trades": 33,
+        "win_rate_pct": 27.27
+      },
+      "UNH": {
+        "net_pnl": -3191.35,
+        "trades": 3,
+        "win_rate_pct": 0.0
+      },
+      "MSFT": {
+        "net_pnl": -3447.5,
+        "trades": 16,
+        "win_rate_pct": 18.75
+      },
+      "NVDA": {
+        "net_pnl": -3717.65,
+        "trades": 27,
+        "win_rate_pct": 25.93
+      }
+    }
+  },
+  "equities_plus_all_etfs": {
+    "name": "Equities19_Plus_12ETFs",
+    "final_equity": 80165.71,
+    "net_pnl": 10165.71,
+    "total_return_pct": 14.52,
+    "max_drawdown_pct": -17.39,
+    "sharpe_ratio": 0.3168,
+    "sortino_ratio": 0.4445,
+    "win_rate_pct": 37.56,
+    "total_trades": 591,
+    "total_friction": 12219.54,
+    "per_ticker": {
+      "SLV": {
+        "net_pnl": 4666.43,
+        "trades": 51,
+        "win_rate_pct": 50.98
+      },
+      "ASX": {
+        "net_pnl": 4584.31,
+        "trades": 59,
+        "win_rate_pct": 50.85
+      },
+      "AMZN": {
+        "net_pnl": 3007.93,
+        "trades": 33,
+        "win_rate_pct": 36.36
+      },
+      "CAT": {
+        "net_pnl": 2529.77,
+        "trades": 25,
+        "win_rate_pct": 44.0
+      },
+      "JPM": {
+        "net_pnl": 2109.15,
+        "trades": 40,
+        "win_rate_pct": 40.0
+      },
+      "CRM": {
+        "net_pnl": 1742.08,
+        "trades": 2,
+        "win_rate_pct": 100.0
+      },
+      "AVGO": {
+        "net_pnl": 1643.13,
+        "trades": 17,
+        "win_rate_pct": 47.06
+      },
+      "GLD": {
+        "net_pnl": 1498.09,
+        "trades": 19,
+        "win_rate_pct": 52.63
+      },
+      "BBIO": {
+        "net_pnl": 1302.51,
+        "trades": 12,
+        "win_rate_pct": 33.33
+      },
+      "LEU": {
+        "net_pnl": 1027.96,
+        "trades": 1,
+        "win_rate_pct": 100.0
+      },
+      "LLY": {
+        "net_pnl": 1020.56,
+        "trades": 13,
+        "win_rate_pct": 53.85
+      },
+      "META": {
+        "net_pnl": 779.48,
+        "trades": 16,
+        "win_rate_pct": 37.5
+      },
+      "NVDA": {
+        "net_pnl": 776.54,
+        "trades": 21,
+        "win_rate_pct": 23.81
+      },
+      "GS": {
+        "net_pnl": 589.25,
+        "trades": 34,
+        "win_rate_pct": 29.41
+      },
+      "GOOGL": {
+        "net_pnl": 580.7,
+        "trades": 10,
+        "win_rate_pct": 40.0
+      },
+      "SHOP": {
+        "net_pnl": 483.77,
+        "trades": 15,
+        "win_rate_pct": 33.33
+      },
+      "EEM": {
+        "net_pnl": 190.59,
+        "trades": 16,
+        "win_rate_pct": 37.5
+      },
+      "INDA": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "TLT": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "UUP": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "AMD": {
+        "net_pnl": -27.11,
+        "trades": 20,
+        "win_rate_pct": 40.0
+      },
+      "EWJ": {
+        "net_pnl": -330.42,
+        "trades": 14,
+        "win_rate_pct": 28.57
+      },
+      "AAPL": {
+        "net_pnl": -475.86,
+        "trades": 23,
+        "win_rate_pct": 39.13
+      },
+      "UNH": {
+        "net_pnl": -780.1,
+        "trades": 4,
+        "win_rate_pct": 0.0
+      },
+      "FXI": {
+        "net_pnl": -900.34,
+        "trades": 11,
+        "win_rate_pct": 45.45
+      },
+      "EWC": {
+        "net_pnl": -920.62,
+        "trades": 39,
+        "win_rate_pct": 33.33
+      },
+      "EWG": {
+        "net_pnl": -1664.29,
+        "trades": 8,
+        "win_rate_pct": 25.0
+      },
+      "EWU": {
+        "net_pnl": -1805.9,
+        "trades": 4,
+        "win_rate_pct": 0.0
+      },
+      "MSFT": {
+        "net_pnl": -2493.99,
+        "trades": 16,
+        "win_rate_pct": 18.75
+      },
+      "XOM": {
+        "net_pnl": -4509.64,
+        "trades": 33,
+        "win_rate_pct": 21.21
+      },
+      "USO": {
+        "net_pnl": -4850.81,
+        "trades": 35,
+        "win_rate_pct": 22.86
+      }
+    }
+  },
+  "equities_plus_profitable_etfs": {
+    "name": "Equities19_Plus_3WinETFs",
+    "final_equity": 99797.79,
+    "net_pnl": 29797.79,
+    "total_return_pct": 42.57,
+    "max_drawdown_pct": -15.17,
+    "sharpe_ratio": 0.7078,
+    "sortino_ratio": 0.9392,
+    "win_rate_pct": 40.08,
+    "total_trades": 509,
+    "total_friction": 11751.76,
+    "per_ticker": {
+      "ASX": {
+        "net_pnl": 9966.93,
+        "trades": 60,
+        "win_rate_pct": 51.67
+      },
+      "JPM": {
+        "net_pnl": 4800.45,
+        "trades": 45,
+        "win_rate_pct": 37.78
+      },
+      "AVGO": {
+        "net_pnl": 4118.14,
+        "trades": 20,
+        "win_rate_pct": 45.0
+      },
+      "AMZN": {
+        "net_pnl": 3750.67,
+        "trades": 33,
+        "win_rate_pct": 39.39
+      },
+      "CAT": {
+        "net_pnl": 3445.8,
+        "trades": 31,
+        "win_rate_pct": 51.61
+      },
+      "SLV": {
+        "net_pnl": 3210.04,
+        "trades": 50,
+        "win_rate_pct": 48.0
+      },
+      "GLD": {
+        "net_pnl": 2435.56,
+        "trades": 21,
+        "win_rate_pct": 52.38
+      },
+      "LLY": {
+        "net_pnl": 1889.88,
+        "trades": 13,
+        "win_rate_pct": 61.54
+      },
+      "BBIO": {
+        "net_pnl": 1675.97,
+        "trades": 12,
+        "win_rate_pct": 33.33
+      },
+      "GS": {
+        "net_pnl": 1618.41,
+        "trades": 37,
+        "win_rate_pct": 29.73
+      },
+      "CRM": {
+        "net_pnl": 1616.55,
+        "trades": 5,
+        "win_rate_pct": 60.0
+      },
+      "META": {
+        "net_pnl": 1252.4,
+        "trades": 19,
+        "win_rate_pct": 42.11
+      },
+      "LEU": {
+        "net_pnl": 1242.12,
+        "trades": 1,
+        "win_rate_pct": 100.0
+      },
+      "NVDA": {
+        "net_pnl": 65.86,
+        "trades": 22,
+        "win_rate_pct": 22.73
+      },
+      "EEM": {
+        "net_pnl": -429.31,
+        "trades": 15,
+        "win_rate_pct": 33.33
+      },
+      "GOOGL": {
+        "net_pnl": -698.24,
+        "trades": 12,
+        "win_rate_pct": 41.67
+      },
+      "UNH": {
+        "net_pnl": -771.82,
+        "trades": 3,
+        "win_rate_pct": 0.0
+      },
+      "AAPL": {
+        "net_pnl": -813.26,
+        "trades": 25,
+        "win_rate_pct": 36.0
+      },
+      "SHOP": {
+        "net_pnl": -935.74,
+        "trades": 15,
+        "win_rate_pct": 26.67
+      },
+      "AMD": {
+        "net_pnl": -2445.99,
+        "trades": 21,
+        "win_rate_pct": 38.1
+      },
+      "XOM": {
+        "net_pnl": -2556.87,
+        "trades": 33,
+        "win_rate_pct": 27.27
+      },
+      "MSFT": {
+        "net_pnl": -2923.68,
+        "trades": 16,
+        "win_rate_pct": 18.75
+      }
+    }
+  },
+  "profitable_etfs": [
+    "EEM",
+    "GLD",
+    "SLV"
+  ],
+  "valid_etfs": [
+    "INDA",
+    "EWJ",
+    "EWG",
+    "EWU",
+    "EWC",
+    "FXI",
+    "EEM",
+    "GLD",
+    "SLV",
+    "USO",
+    "TLT",
+    "UUP"
+  ]
+}

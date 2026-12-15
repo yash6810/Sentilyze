@@ -1,6 +1,6 @@
 {
   "version": "v4_1_production",
-  "created_at": "2026-12-15T19:48:39.108238",
+  "created_at": "2026-12-15T23:36:07.926555",
   "evaluation_window": "2022-01-03 to 2026-09-09",
   "features": [
     "ma7",
@@ -75,7 +75,10 @@
     "XOM",
     "LEU",
     "JPM",
-    "GS"
+    "GS",
+    "GLD",
+    "SLV",
+    "EEM"
   ],
   "artifacts": {
     "NVDA": {
@@ -343,6 +346,48 @@
       "oof_ece": 0.03279,
       "slope_A": 4.6919,
       "intercept_B": -0.4287
+    },
+    "GLD": {
+      "xgb_model": {
+        "file": "GLD_xgb.json",
+        "sha256": "d94c79f59d4f99d48a20d77df0ab550cd3dec833515eaaa3d8bff24d226cc7f5"
+      },
+      "calibration": {
+        "file": "GLD_calibration.json",
+        "sha256": "d0bbe007639f1aee68ea716733e3076fe4a04f275dbac4e95aeec6944e522114"
+      },
+      "oof_brier": 0.24903,
+      "oof_ece": 0.03755,
+      "slope_A": 5.8355,
+      "intercept_B": -0.7898
+    },
+    "SLV": {
+      "xgb_model": {
+        "file": "SLV_xgb.json",
+        "sha256": "219ef854b9dd5121631627c9bc30aed606b7b31dfbf24a2fd805ad26d6ab180c"
+      },
+      "calibration": {
+        "file": "SLV_calibration.json",
+        "sha256": "d0423e1b05226e73924033e6f47c86e24f5287e69f4d78224b1a7f041bae5587"
+      },
+      "oof_brier": 0.2519,
+      "oof_ece": 0.0508,
+      "slope_A": 5.0029,
+      "intercept_B": -0.2629
+    },
+    "EEM": {
+      "xgb_model": {
+        "file": "EEM_xgb.json",
+        "sha256": "9a70d2ef5a5aabf46e488863f9c4cbb19ddfa0fea9713a674ca3cc94cf700591"
+      },
+      "calibration": {
+        "file": "EEM_calibration.json",
+        "sha256": "f006a6dfc6884ae996d72153a809d8e36150e15602b0f1461f652cc692073f7b"
+      },
+      "oof_brier": 0.25212,
+      "oof_ece": 0.03897,
+      "slope_A": 6.4031,
+      "intercept_B": -0.3084
     }
   }
 }
