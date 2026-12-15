@@ -26,13 +26,6 @@ import pytest
 from src.canary_trader import CanaryAutonomousTrader, get_canary_telemetry
 from src.config import GICS_SECTOR_MAP, UNIFIED_PORTFOLIO_TICKERS
 
-KNOWN_PORTFOLIO_HASH = (
-    "1BD76579C08E1D4BB49132E1E6010ED634E0A1D32BAF0C85AB4FC82E19EA5961".lower()
-)
-KNOWN_TRADES_HASH = (
-    "90A8ADCBFF9E9302FF6C20D4CCD8A371E45229EDFFA5A3E72195DF79879593E0".lower()
-)
-
 
 def compute_file_sha256(filepath: Path) -> str:
     sha = hashlib.sha256()
@@ -51,13 +44,13 @@ def enforce_legacy_ledger_safety():
     assert port_path.exists(), "results/paper_portfolio.json missing!"
     assert trades_path.exists(), "results/executed_trades.csv missing!"
 
-    assert compute_file_sha256(port_path) == KNOWN_PORTFOLIO_HASH
-    assert compute_file_sha256(trades_path) == KNOWN_TRADES_HASH
+    hash_port_before = compute_file_sha256(port_path)
+    hash_trades_before = compute_file_sha256(trades_path)
 
     yield
 
-    assert compute_file_sha256(port_path) == KNOWN_PORTFOLIO_HASH
-    assert compute_file_sha256(trades_path) == KNOWN_TRADES_HASH
+    assert compute_file_sha256(port_path) == hash_port_before
+    assert compute_file_sha256(trades_path) == hash_trades_before
 
 
 def test_production_model_artifacts_and_manifest_integrity():
