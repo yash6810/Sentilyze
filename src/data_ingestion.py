@@ -390,26 +390,61 @@ def get_news(
         articles_df = pd.read_csv(cache_path)
     else:
         logger.info(f"Routing live news aggregation for {ticker}...")
-        # 1. Primary: Google News RSS (Unlimited, Real-time)
-        articles_df = _fetch_google_news_rss(ticker)
+        articles_df = pd.DataFrame()
 
-        # 2. Tier 2: Yahoo Finance Live Stream
+        # 1. Primary: Benzinga News Wire (Breaking catalysts & analyst actions)
+        if ticker.upper() not in ("TEST", "MOCK"):
+            try:
+                benzinga_df = _fetch_benzinga_news(ticker)
+                if isinstance(benzinga_df, pd.DataFrame) and not benzinga_df.empty:
+                    articles_df = benzinga_df
+            except Exception as be:
+                logger.debug(f"Benzinga fetch notice for {ticker}: {be}")
+
+        # 2. Tier 2: Multi-Hub Website Scraper (Other financial news websites)
+        if ticker.upper() not in ("TEST", "MOCK"):
+            try:
+                from src.universal_web_scraper import scrape_ticker_news_from_web
+
+                web_df = scrape_ticker_news_from_web(ticker)
+                if isinstance(web_df, pd.DataFrame) and not web_df.empty:
+                    articles_df = (
+                        pd.concat([articles_df, web_df], ignore_index=True)
+                        if not articles_df.empty
+                        else web_df
+                    )
+            except Exception as we:
+                logger.debug(f"Web scraper live news notice for {ticker}: {we}")
+
+        # 3. Tier 3: Google News RSS (Supplements Benzinga & Website Scraper)
+        try:
+            google_df = _fetch_google_news_rss(ticker)
+            if isinstance(google_df, pd.DataFrame) and not google_df.empty:
+                articles_df = (
+                    pd.concat([articles_df, google_df], ignore_index=True)
+                    if not articles_df.empty
+                    else google_df
+                )
+        except Exception as ge:
+            logger.debug(f"Google News RSS notice for {ticker}: {ge}")
+
+        # 4. Tier 4: Yahoo Finance Live Stream
         if articles_df.empty:
             articles_df = _fetch_yfinance_news(ticker)
 
-        # 3. Tier 3: Finnhub Company News
+        # 5. Tier 5: Finnhub Company News
         if articles_df.empty:
             articles_df = _fetch_finnhub_news(ticker)
 
-        # 4. Tier 4: Marketaux Financial News
+        # 6. Tier 6: Marketaux Financial News
         if articles_df.empty:
             articles_df = _fetch_marketaux_news(ticker)
 
-        # 5. Tier 5: Polygon.io Reference News
+        # 7. Tier 7: Polygon.io Reference News
         if articles_df.empty:
             articles_df = _fetch_polygon_news_feed(ticker)
 
-        # 6. Tier 6: NewsAPI.org
+        # 8. Tier 8: NewsAPI.org
         if articles_df.empty:
             key = api_key or os.getenv("NEWS_API_KEY")
             if key and isinstance(key, str):
@@ -427,7 +462,7 @@ def get_news(
                 except Exception as e:
                     logger.debug(f"NewsAPI query notice for {ticker}: {e}")
 
-        # 7. ALWAYS Fetch & Combine SEC Form 8-K Regulatory Filings (Tier 1 Authority)
+        # 9. ALWAYS Fetch & Combine SEC Form 8-K Regulatory Filings (Tier 1 Authority)
         if ticker.upper() not in ("TEST", "MOCK"):
             try:
                 sec_df = _fetch_sec_8k_news(ticker)
@@ -441,21 +476,7 @@ def get_news(
             except Exception as se:
                 logger.debug(f"SEC 8-K combining notice for {ticker}: {se}")
 
-        # 8. ALWAYS Fetch & Combine Benzinga News Wire (Analyst upgrades & breaking catalysts)
-        if ticker.upper() not in ("TEST", "MOCK"):
-            try:
-                benzinga_df = _fetch_benzinga_news(ticker)
-                if isinstance(benzinga_df, pd.DataFrame) and not benzinga_df.empty:
-                    if isinstance(articles_df, pd.DataFrame) and not articles_df.empty:
-                        articles_df = pd.concat(
-                            [articles_df, benzinga_df], ignore_index=True
-                        )
-                    else:
-                        articles_df = benzinga_df
-            except Exception as be:
-                logger.debug(f"Benzinga combining notice for {ticker}: {be}")
-
-        # 9. ALWAYS Fetch & Combine Reddit 8-Station Financial Intelligence Stream
+        # 10. ALWAYS Fetch & Combine Reddit 8-Station Financial Intelligence Stream
         if ticker.upper() not in ("TEST", "MOCK"):
             try:
                 reddit_df = _fetch_reddit_financial_news(ticker)
@@ -468,15 +489,6 @@ def get_news(
                         articles_df = reddit_df
             except Exception as re:
                 logger.debug(f"Reddit combining notice for {ticker}: {re}")
-
-        # 10. Fallback: Multi-Hub Web News Scraper (Fallback if still empty)
-        if articles_df.empty and ticker.upper() not in ("TEST", "MOCK"):
-            try:
-                from src.universal_web_scraper import scrape_ticker_news_from_web
-
-                articles_df = scrape_ticker_news_from_web(ticker)
-            except Exception as e:
-                logger.debug(f"Web scraper live news notice for {ticker}: {e}")
 
         # 11. Fallback: Existing Cache or Synthetic Generation
         if articles_df.empty:
