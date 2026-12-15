@@ -1,0 +1,29 @@
+"""Unit tests for the pure-Python NiceGUI web terminal (web_app.py)."""
+
+import sys
+
+sys.path.insert(0, ".")
+
+import web_app
+
+
+def test_web_app_manifest_and_benchmark_loaders():
+    """Verify web_app loads real serialized 36+3 manifest and benchmark JSON."""
+    manifest = web_app.load_manifest_summary()
+    assert len(manifest.get("tickers", [])) == 36
+    assert set(manifest.get("crypto_tickers", [])) == {"BTC-USD", "ETH-USD", "SOL-USD"}
+
+    bench = web_app.load_benchmark_summary()
+    assert "canary_plus_winners" in bench
+
+
+def test_web_app_figures_and_regime():
+    """Verify Plotly dark figures and SPY regime loader execute without errors."""
+    regime = web_app.load_spy_regime_status()
+    assert "bull" in regime and "close" in regime
+
+    price_fig = web_app.load_price_chart_figure("NVDA")
+    assert len(price_fig.data) >= 1
+
+    bench_fig = web_app.load_benchmark_figure(web_app.load_benchmark_summary())
+    assert len(bench_fig.data) >= 1
