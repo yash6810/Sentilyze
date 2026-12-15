@@ -4,8 +4,8 @@
   "model_file": "AVGO_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.05719355611921,
-    "intercept_B": -0.30465757790276476,
+    "slope_A": 5.219604751727939,
+    "intercept_B": -0.3123120303566036,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,12 +41,12 @@
     "2026-09-08"
   ],
   "oof_metrics": {
-    "brier_score": 0.25069,
-    "expected_calibration_error": 0.01805,
-    "accuracy": 0.5136,
-    "roc_auc": 0.5045,
-    "precision": 0.5232,
-    "recall": 0.6859,
-    "f1": 0.5936
+    "brier_score": 0.25096,
+    "expected_calibration_error": 0.01549,
+    "accuracy": 0.5179,
+    "roc_auc": 0.5033,
+    "precision": 0.5244,
+    "recall": 0.7434,
+    "f1": 0.615
   }
 }

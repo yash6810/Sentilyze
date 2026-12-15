@@ -171,7 +171,7 @@ def train_and_serialize_all():
             },
         }
 
-        with open(cal_path, "w", encoding="utf-8") as f:
+        with open(cal_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(cal_data, f, indent=2)
 
         # Hashes
@@ -202,7 +202,7 @@ def train_and_serialize_all():
 
     # Save manifest.json
     manifest_path = ARTIFACTS_DIR / "manifest.json"
-    with open(manifest_path, "w", encoding="utf-8") as f:
+    with open(manifest_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=2)
 
     logger.info(f"Saved manifest to {manifest_path}")

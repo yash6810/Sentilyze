@@ -1,6 +1,6 @@
 {
   "version": "v4_1_production",
-  "created_at": "2026-12-15T00:13:15.825037",
+  "created_at": "2026-12-15T19:48:39.108238",
   "evaluation_window": "2022-01-03 to 2026-09-09",
   "features": [
     "ma7",
@@ -85,7 +85,7 @@
       },
       "calibration": {
         "file": "NVDA_calibration.json",
-        "sha256": "f54e588ef737a13eea508e94c4098f984cbf56e6e89513a012707aed740ac6f6"
+        "sha256": "95420e56bf732eae4cdb92821bb45ca829cd3e92de689ba2b0f6c1dcf6c46a21"
       },
       "oof_brier": 0.25121,
       "oof_ece": 0.03461,
@@ -99,7 +99,7 @@
       },
       "calibration": {
         "file": "AAPL_calibration.json",
-        "sha256": "e557c0a45b9490973687929d7a3acd721b8a11ac58cedc53c8bea6b6fa0c990f"
+        "sha256": "27b7bf664df4852c71a9a0bb3b879bac5e264d21ab1ba8b4dab956630a3eb5c6"
       },
       "oof_brier": 0.24952,
       "oof_ece": 0.0184,
@@ -113,7 +113,7 @@
       },
       "calibration": {
         "file": "MSFT_calibration.json",
-        "sha256": "d22834e0d197634731232efec94e5de5bffbe0f2a3a85782bed9430049a7f4cf"
+        "sha256": "fa6f4fbad6472f0453e470e93941d88bdbb30a9cac604ac2933d19c538b8c783"
       },
       "oof_brier": 0.25239,
       "oof_ece": 0.03551,
@@ -127,7 +127,7 @@
       },
       "calibration": {
         "file": "GOOGL_calibration.json",
-        "sha256": "51fc1f80a75c5dc7a612a697a1169c179e46436992843deb37be0353a99bc38a"
+        "sha256": "60461c791817726f2e493fc2583d98991f70bb900d5919eca8fa070328807fba"
       },
       "oof_brier": 0.25469,
       "oof_ece": 0.06745,
@@ -141,7 +141,7 @@
       },
       "calibration": {
         "file": "META_calibration.json",
-        "sha256": "cb020d8cc14217bcc6901c6787e01071f16299433f6bca32de1fb9517076e19c"
+        "sha256": "a7919c9ac410ffb338108bbd383f31044984a472a35ea412a0bc2fcd358a6146"
       },
       "oof_brier": 0.25145,
       "oof_ece": 0.02158,
@@ -155,7 +155,7 @@
       },
       "calibration": {
         "file": "AMD_calibration.json",
-        "sha256": "22add0bcd28a1a9db03e4f766591c7962746671dbd0a16946c04b3f533b15418"
+        "sha256": "be5cac33673fd0677de90f72f669243462477118cab8af66fbc65a6cb6002d66"
       },
       "oof_brier": 0.25388,
       "oof_ece": 0.049,
@@ -165,58 +165,58 @@
     "ASX": {
       "xgb_model": {
         "file": "ASX_xgb.json",
-        "sha256": "14156936fb217c70a7f00210c4ac7f13f3e776f7efeb9874f6b8fbaf5b67975d"
+        "sha256": "05c31453fb7e25ae89bdb53204914138da5c7e8b26b7dd121c915ce9102094b6"
       },
       "calibration": {
         "file": "ASX_calibration.json",
-        "sha256": "08c56d7487040b1a4dba1b7f97bd1b449df3b1ab7c090015eb036648274c6191"
+        "sha256": "36f6928c95866836abed17ee3f3c45aba66e41103ee9fc239f1eb8a940bea55c"
       },
-      "oof_brier": 0.26269,
-      "oof_ece": 0.09995,
-      "slope_A": 4.8131,
-      "intercept_B": -0.2958
+      "oof_brier": 0.26585,
+      "oof_ece": 0.12428,
+      "slope_A": 4.7441,
+      "intercept_B": -0.2954
     },
     "AVGO": {
       "xgb_model": {
         "file": "AVGO_xgb.json",
-        "sha256": "8ae50eb6600bdd3a9659ee8b3981086e761646166c80d85e374e9624d335a766"
+        "sha256": "c514a6a2837224800e49f5a829dddb85888f60723e6d0f07bd8fa1922252d43f"
       },
       "calibration": {
         "file": "AVGO_calibration.json",
-        "sha256": "24989795b2946de98415f26661f93c14b84ad7909c4720be86bcb9b14c7b1c08"
+        "sha256": "f9b171d612198b43baeafb3e3a026c29946af98bd7a267cc317be155151b483b"
       },
-      "oof_brier": 0.25069,
-      "oof_ece": 0.01805,
-      "slope_A": 5.0572,
-      "intercept_B": -0.3047
+      "oof_brier": 0.25096,
+      "oof_ece": 0.01549,
+      "slope_A": 5.2196,
+      "intercept_B": -0.3123
     },
     "CRM": {
       "xgb_model": {
         "file": "CRM_xgb.json",
-        "sha256": "3d611086f0020eaada0a17fd71c5ad6ea6611e971eeaaebccd7d3ebaee7c746a"
+        "sha256": "176ffe8ad692cb3c5b105b95a61f600589801ebd4619c3aa560dfc9e1eec0703"
       },
       "calibration": {
         "file": "CRM_calibration.json",
-        "sha256": "cba51059885f6d146e9bc51c2a18d6ffd340f4b7a9cab2dfabf0ef0cdd28a064"
+        "sha256": "d1187c9f290042d56a30151a9e4d9063f1727f1be285cdd56549bb3bef046731"
       },
-      "oof_brier": 0.2523,
-      "oof_ece": 0.0359,
-      "slope_A": 5.5635,
-      "intercept_B": -0.1344
+      "oof_brier": 0.25202,
+      "oof_ece": 0.03837,
+      "slope_A": 5.589,
+      "intercept_B": -0.1454
     },
     "SHOP": {
       "xgb_model": {
         "file": "SHOP_xgb.json",
-        "sha256": "03960a39c9f9753dbb30638a9cdb74e31b60c6bc3c7d7dab5d68db699052ab66"
+        "sha256": "6ffbee496611addde2efd47d55fabe55c4fb1682afaab6e1c44396a5559b00c3"
       },
       "calibration": {
         "file": "SHOP_calibration.json",
-        "sha256": "73a5755106ceb06f88948d674e87c10f09ef20d1bb4ecdf1e17e614a2d767bfc"
+        "sha256": "4ec174ab0961de50ac7c5fc0e0a41014e5d7f4d9d490753d2b17f6dc22ae3f40"
       },
-      "oof_brier": 0.25134,
-      "oof_ece": 0.021,
-      "slope_A": 5.385,
-      "intercept_B": -0.014
+      "oof_brier": 0.25077,
+      "oof_ece": 0.02792,
+      "slope_A": 5.304,
+      "intercept_B": -0.0134
     },
     "AMZN": {
       "xgb_model": {
@@ -225,7 +225,7 @@
       },
       "calibration": {
         "file": "AMZN_calibration.json",
-        "sha256": "9bb93d774cc218379255dbaa51f2c708bc49dd348f73ab69284d48e15a6e6a3b"
+        "sha256": "1cb4c01e48d625ee91859962d03375b5ec7891870730d88d573df69ed32ebb83"
       },
       "oof_brier": 0.26071,
       "oof_ece": 0.07629,
@@ -239,7 +239,7 @@
       },
       "calibration": {
         "file": "CAT_calibration.json",
-        "sha256": "04197038695dde5948f038f02dd08098f7e21e001027170aba6d35cf159cfab5"
+        "sha256": "e2295918d699800aebffc97b9e8d2ed5bcd5a98c71d9f15e9a3e5d92fabadcf8"
       },
       "oof_brier": 0.25015,
       "oof_ece": 0.01553,
@@ -253,7 +253,7 @@
       },
       "calibration": {
         "file": "LLY_calibration.json",
-        "sha256": "c6a0e7bee2f3b843ea8c3228f603c4a2ae99fcc284e6800b6b547411153f37fb"
+        "sha256": "791138a0f0b3b396d1899a2a9a9fd1ca1ce1876385bdb78192ef82c7bee35a18"
       },
       "oof_brier": 0.25259,
       "oof_ece": 0.06491,
@@ -267,7 +267,7 @@
       },
       "calibration": {
         "file": "UNH_calibration.json",
-        "sha256": "d416feac5c880c35f62e2bd1a78d0f702ce220caf507092b5a9bf55e770457f9"
+        "sha256": "30ea1d869e82cf30ece07cb97fc47479957c89a1356ae198392c21bf10761f4e"
       },
       "oof_brier": 0.25288,
       "oof_ece": 0.05121,
@@ -281,7 +281,7 @@
       },
       "calibration": {
         "file": "BBIO_calibration.json",
-        "sha256": "69a7e226a91b6f07bd099ff531a2570639033807a107e3ccef0ca9c264f4832a"
+        "sha256": "7c3dd1b9741f67da8cf7d3e971795c13f856fcdce094f7bde766373c5f0625fb"
       },
       "oof_brier": 0.25104,
       "oof_ece": 0.01855,
@@ -295,7 +295,7 @@
       },
       "calibration": {
         "file": "XOM_calibration.json",
-        "sha256": "c71ab9aa47ce30e1062332a87a87148de2acfc53af826562dad5d4af6f8f3fb0"
+        "sha256": "dc609361d13ad38a1386712f1ba0a59f58d90ffe49f934b9e082ac3b5fe161db"
       },
       "oof_brier": 0.24916,
       "oof_ece": 0.01997,
@@ -309,7 +309,7 @@
       },
       "calibration": {
         "file": "LEU_calibration.json",
-        "sha256": "aa4277eb8689a81fe9c90929e00ffbec15d08a98447a1879655b5c70fa21da33"
+        "sha256": "1dcc4cdf73436a52dac5e30823200764c88b950120fea1bc1712cd3067fc760b"
       },
       "oof_brier": 0.25193,
       "oof_ece": 0.0265,
@@ -323,7 +323,7 @@
       },
       "calibration": {
         "file": "JPM_calibration.json",
-        "sha256": "374ac873a57a3b388e659ee09af2124f8121bb43fc7270b0fe094729139da579"
+        "sha256": "131a888cc8e8135e5fa246aececc767c3b0ea016fec4a0b6ebbe659f6ee547f3"
       },
       "oof_brier": 0.24805,
       "oof_ece": 0.02374,
@@ -333,16 +333,16 @@
     "GS": {
       "xgb_model": {
         "file": "GS_xgb.json",
-        "sha256": "3d6616c093ee38a45d7f83aea45d206c99475f70135583f3d7a6d1e5be50bdc6"
+        "sha256": "dc1f734a0a3961f06beb2aeb51f511c9bcfdce4251f3542d3c55a8e40e7396aa"
       },
       "calibration": {
         "file": "GS_calibration.json",
-        "sha256": "12381968bbf900c647a963342fdb643d818cf0d7079122bbe20b2046b1ca545f"
+        "sha256": "0ecca1549e30c52946551d6b1acec0d90e962d13fa25570b7d15a8d4d8d10e5b"
       },
-      "oof_brier": 0.24962,
-      "oof_ece": 0.02342,
-      "slope_A": 4.8106,
-      "intercept_B": -0.399
+      "oof_brier": 0.25141,
+      "oof_ece": 0.03279,
+      "slope_A": 4.6919,
+      "intercept_B": -0.4287
     }
   }
 }

@@ -4,8 +4,8 @@
   "model_file": "ASX_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.813109916767173,
-    "intercept_B": -0.29579079645373885,
+    "slope_A": 4.744078189123323,
+    "intercept_B": -0.295427337109351,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,18 +35,18 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1173,
+  "training_samples": 1174,
   "training_date_range": [
     "2022-01-03",
     "2026-09-08"
   ],
   "oof_metrics": {
-    "brier_score": 0.26269,
-    "expected_calibration_error": 0.09995,
-    "accuracy": 0.5277,
-    "roc_auc": 0.4549,
-    "precision": 0.5277,
+    "brier_score": 0.26585,
+    "expected_calibration_error": 0.12428,
+    "accuracy": 0.5273,
+    "roc_auc": 0.4488,
+    "precision": 0.5273,
     "recall": 1.0,
-    "f1": 0.6908
+    "f1": 0.6905
   }
 }
