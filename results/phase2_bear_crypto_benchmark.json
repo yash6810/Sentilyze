@@ -1,0 +1,213 @@
+{
+  "champion_36": {
+    "name": "Champion36_StrictSPY",
+    "final_equity": 120267.21,
+    "net_pnl": 50267.21,
+    "total_return_pct": 71.81,
+    "max_drawdown_pct": -15.42,
+    "sharpe_ratio": 1.0015,
+    "sortino_ratio": 1.29,
+    "win_rate_pct": 38.59,
+    "total_trades": 868,
+    "total_friction": 22930.63,
+    "per_ticker": {
+      "KLAC": {
+        "net_pnl": 11882.66,
+        "trades": 53,
+        "win_rate_pct": 35.85
+      },
+      "SLV": {
+        "net_pnl": 10969.75,
+        "trades": 44,
+        "win_rate_pct": 54.55
+      },
+      "CVX": {
+        "net_pnl": 8306.67,
+        "trades": 49,
+        "win_rate_pct": 42.86
+      },
+      "ANET": {
+        "net_pnl": 5013.79,
+        "trades": 26,
+        "win_rate_pct": 38.46
+      },
+      "LRCX": {
+        "net_pnl": 4512.92,
+        "trades": 24,
+        "win_rate_pct": 41.67
+      },
+      "AAPL": {
+        "net_pnl": 4128.72,
+        "trades": 19,
+        "win_rate_pct": 42.11
+      },
+      "PANW": {
+        "net_pnl": 3978.04,
+        "trades": 14,
+        "win_rate_pct": 64.29
+      },
+      "BBIO": {
+        "net_pnl": 3510.81,
+        "trades": 13,
+        "win_rate_pct": 38.46
+      },
+      "BAC": {
+        "net_pnl": 3195.87,
+        "trades": 58,
+        "win_rate_pct": 39.66
+      },
+      "ETN": {
+        "net_pnl": 3086.55,
+        "trades": 45,
+        "win_rate_pct": 37.78
+      },
+      "GLD": {
+        "net_pnl": 3058.92,
+        "trades": 17,
+        "win_rate_pct": 58.82
+      },
+      "NEE": {
+        "net_pnl": 2398.33,
+        "trades": 16,
+        "win_rate_pct": 50.0
+      },
+      "MRK": {
+        "net_pnl": 2363.52,
+        "trades": 12,
+        "win_rate_pct": 25.0
+      },
+      "AMZN": {
+        "net_pnl": 1910.82,
+        "trades": 46,
+        "win_rate_pct": 39.13
+      },
+      "RTX": {
+        "net_pnl": 1697.26,
+        "trades": 19,
+        "win_rate_pct": 31.58
+      },
+      "AVGO": {
+        "net_pnl": 1338.22,
+        "trades": 15,
+        "win_rate_pct": 53.33
+      },
+      "BLK": {
+        "net_pnl": 1099.98,
+        "trades": 7,
+        "win_rate_pct": 42.86
+      },
+      "SHOP": {
+        "net_pnl": 955.15,
+        "trades": 14,
+        "win_rate_pct": 42.86
+      },
+      "LIN": {
+        "net_pnl": 681.51,
+        "trades": 29,
+        "win_rate_pct": 34.48
+      },
+      "META": {
+        "net_pnl": 447.9,
+        "trades": 15,
+        "win_rate_pct": 40.0
+      },
+      "TMO": {
+        "net_pnl": 191.07,
+        "trades": 1,
+        "win_rate_pct": 100.0
+      },
+      "EEM": {
+        "net_pnl": 107.47,
+        "trades": 12,
+        "win_rate_pct": 33.33
+      },
+      "LEU": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "CRM": {
+        "net_pnl": -3.22,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "XOM": {
+        "net_pnl": -103.51,
+        "trades": 32,
+        "win_rate_pct": 25.0
+      },
+      "ASX": {
+        "net_pnl": -279.36,
+        "trades": 81,
+        "win_rate_pct": 39.51
+      },
+      "CAT": {
+        "net_pnl": -349.59,
+        "trades": 25,
+        "win_rate_pct": 36.0
+      },
+      "MSFT": {
+        "net_pnl": -1065.49,
+        "trades": 16,
+        "win_rate_pct": 25.0
+      },
+      "AMD": {
+        "net_pnl": -1196.79,
+        "trades": 12,
+        "win_rate_pct": 25.0
+      },
+      "UNH": {
+        "net_pnl": -1467.51,
+        "trades": 2,
+        "win_rate_pct": 0.0
+      },
+      "JPM": {
+        "net_pnl": -1988.98,
+        "trades": 37,
+        "win_rate_pct": 37.84
+      },
+      "GOOGL": {
+        "net_pnl": -2776.74,
+        "trades": 7,
+        "win_rate_pct": 28.57
+      },
+      "MU": {
+        "net_pnl": -3390.55,
+        "trades": 27,
+        "win_rate_pct": 25.93
+      },
+      "LLY": {
+        "net_pnl": -3411.59,
+        "trades": 16,
+        "win_rate_pct": 25.0
+      },
+      "NVDA": {
+        "net_pnl": -4016.91,
+        "trades": 22,
+        "win_rate_pct": 40.91
+      },
+      "GS": {
+        "net_pnl": -5385.31,
+        "trades": 42,
+        "win_rate_pct": 33.33
+      }
+    }
+  },
+  "crypto_oos": {
+    "BTC-USD": {
+      "samples": 1826,
+      "accuracy": 0.4973,
+      "roc_auc": 0.4833
+    },
+    "ETH-USD": {
+      "samples": 3263,
+      "accuracy": 0.5121,
+      "roc_auc": 0.5064
+    },
+    "SOL-USD": {
+      "samples": 2380,
+      "accuracy": 0.4996,
+      "roc_auc": 0.4899
+    }
+  }
+}

@@ -22,6 +22,7 @@ sys.path.insert(0, ".")
 from src.config import (
     CHAMPION_FEATURES_24,
     CHAMPION_STRATEGY_PARAMS,
+    CRYPTO_PRODUCTION_TICKERS,
     UNIFIED_PORTFOLIO_TICKERS,
 )
 from src.conformal_calibration import (
@@ -29,6 +30,7 @@ from src.conformal_calibration import (
     calculate_brier_score,
     calculate_expected_calibration_error,
 )
+from src.data_ingestion import get_price_history
 from src.feature_engineering import create_technical_indicators
 from src.modeling import train_model
 
@@ -49,12 +51,165 @@ def compute_file_sha256(filepath: Path) -> str:
     return sha.hexdigest().lower()
 
 
+def serialize_single_ticker(
+    ticker: str, start_date: str | None, end_date: str | None
+) -> tuple[Dict[str, Any], Dict[str, Any]]:
+    """Train, calibrate, and serialize one ticker into models/production_v4_1/."""
+    logger.info(f"--- Training & Calibrating Production Booster for {ticker} ---")
+    raw_path = Path(f"data/raw/{ticker}_price_history.csv")
+    port_path = Path(f"results/{ticker}_portfolio.csv")
+    xtest_path = Path(f"results/{ticker}_X_test.csv")
+
+    if raw_path.exists():
+        raw_df = pd.read_csv(raw_path, index_col=0, parse_dates=True)
+        raw_df.index = pd.to_datetime(raw_df.index).tz_localize(None)
+    else:
+        raw_df = get_price_history(ticker, period="max", use_cache=True)
+        if raw_df is None or raw_df.empty:
+            raise ValueError(f"No price history available for {ticker}")
+        raw_df.index = pd.to_datetime(raw_df.index).tz_localize(None)
+
+    raw_df = raw_df.sort_index()
+    raw_df = raw_df[~raw_df.index.duplicated(keep="last")]
+
+    if start_date and end_date:
+        canonical_index = raw_df.loc[start_date:end_date].index
+        if len(canonical_index) < 100:
+            canonical_index = raw_df.index
+    else:
+        canonical_index = raw_df.index
+
+    ti = create_technical_indicators(raw_df)
+    ti.index = pd.to_datetime(ti.index).tz_localize(None)
+    ti = ti[~ti.index.duplicated(keep="last")]
+    ti_aligned = ti.reindex(canonical_index).ffill().bfill()
+
+    if port_path.exists() and xtest_path.exists():
+        port_df = pd.read_csv(port_path, index_col=0, parse_dates=True)
+        port_df.index = pd.to_datetime(port_df.index).tz_localize(None)
+        xtest_df = pd.read_csv(xtest_path, index_col=0, parse_dates=True)
+        xtest_df.index = pd.to_datetime(xtest_df.index).tz_localize(None)
+
+        xtest_aligned = xtest_df.reindex(canonical_index).ffill()
+        port_aligned = port_df.reindex(canonical_index).ffill()
+
+        tech_18 = CHAMPION_FEATURES_24[:18]
+        micro_6 = CHAMPION_FEATURES_24[18:]
+        micro_sub = ti_aligned[micro_6].fillna(0.0)
+        X = pd.concat([xtest_aligned[tech_18], micro_sub], axis=1)
+        X = X.loc[:, ~X.columns.duplicated()].fillna(0.0)
+        X = X[CHAMPION_FEATURES_24]
+        close = port_aligned["Close"]
+    else:
+        X = ti_aligned[
+            [c for c in CHAMPION_FEATURES_24 if c in ti_aligned.columns]
+        ].copy()
+        for col in CHAMPION_FEATURES_24:
+            if col not in X.columns:
+                X[col] = 0.0
+        X = X[CHAMPION_FEATURES_24].fillna(0.0)
+        close = raw_df.reindex(canonical_index).ffill().bfill()["Close"]
+
+    target = (close.shift(-1) > close).astype(int)
+
+    X_train = X.iloc[:-1]
+    y_train = target.iloc[:-1]
+
+    # Train with 5-fold Purged Cross-Validation using Platt Calibration
+    model, metrics, oos_preds = train_model(
+        X_train,
+        y_train,
+        use_purged_cv=True,
+        n_splits=5,
+        calibration_method="platt",
+    )
+
+    # Compute raw model predictions on holdout/full to fit overall Platt Sigmoid parameter
+    raw_in_sample_probs = model.predict_proba(X_train)[:, 1]
+    calibrator = PlattSigmoidCalibrator()
+    calibrator.fit(raw_in_sample_probs, y_train.values)
+
+    slope_a = float(calibrator.model.coef_[0][0])
+    intercept_b = float(calibrator.model.intercept_[0])
+
+    # Compute out-of-fold calibration diagnostics
+    y_true_oos = y_train.loc[oos_preds.index].values
+    brier = float(calculate_brier_score(oos_preds.values, y_true_oos))
+    ece = float(
+        calculate_expected_calibration_error(oos_preds.values, y_true_oos, n_bins=10)
+    )
+
+    # File paths
+    xgb_path = ARTIFACTS_DIR / f"{ticker}_xgb.json"
+    cal_path = ARTIFACTS_DIR / f"{ticker}_calibration.json"
+
+    # 1. Save Native XGBoost JSON Model
+    model.save_model(str(xgb_path))
+
+    # 2. Save Calibration JSON Metadata
+    cal_data = {
+        "ticker": ticker,
+        "model_format": "xgboost_native_json",
+        "model_file": xgb_path.name,
+        "calibration_method": "platt_sigmoid",
+        "platt_parameters": {
+            "slope_A": slope_a,
+            "intercept_B": intercept_b,
+            "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))",
+        },
+        "features": CHAMPION_FEATURES_24,
+        "features_count": len(CHAMPION_FEATURES_24),
+        "training_samples": len(X_train),
+        "training_date_range": [
+            str(X_train.index[0].date()),
+            str(X_train.index[-1].date()),
+        ],
+        "oof_metrics": {
+            "brier_score": round(brier, 5),
+            "expected_calibration_error": round(ece, 5),
+            "accuracy": round(metrics.get("accuracy", 0.0), 4),
+            "roc_auc": round(metrics.get("roc_auc", 0.0), 4),
+            "precision": round(metrics.get("precision", 0.0), 4),
+            "recall": round(metrics.get("recall", 0.0), 4),
+            "f1": round(metrics.get("f1", 0.0), 4),
+        },
+    }
+
+    with open(cal_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(cal_data, f, indent=2)
+
+    xgb_hash = compute_file_sha256(xgb_path)
+    cal_hash = compute_file_sha256(cal_path)
+
+    artifact_entry = {
+        "xgb_model": {"file": xgb_path.name, "sha256": xgb_hash},
+        "calibration": {"file": cal_path.name, "sha256": cal_hash},
+        "oof_brier": round(brier, 5),
+        "oof_ece": round(ece, 5),
+        "slope_A": round(slope_a, 4),
+        "intercept_B": round(intercept_b, 4),
+    }
+    summary_row = {
+        "ticker": ticker,
+        "samples": len(X_train),
+        "brier": round(brier, 4),
+        "ece": round(ece, 4),
+        "slope_A": round(slope_a, 4),
+        "intercept_B": round(intercept_b, 4),
+        "xgb_sha256_short": xgb_hash[:12] + "...",
+        "cal_sha256_short": cal_hash[:12] + "...",
+    }
+    return artifact_entry, summary_row
+
+
 def train_and_serialize_all():
-    """Train XGBoost + Platt Sigmoid models across the 12 production tickers."""
+    """Train XGBoost + Platt Sigmoid models across 36 equity + 3 crypto tickers."""
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-    tickers = UNIFIED_PORTFOLIO_TICKERS
+    tickers = list(UNIFIED_PORTFOLIO_TICKERS)
+    crypto_tickers = list(CRYPTO_PRODUCTION_TICKERS)
     logger.info(
-        f"Starting production serialization for {len(tickers)} tickers: {tickers}"
+        f"Starting production serialization for {len(tickers)} equity + "
+        f"{len(crypto_tickers)} crypto tickers"
     )
 
     start_date = "2022-01-03"
@@ -67,147 +222,25 @@ def train_and_serialize_all():
         "parameters": CHAMPION_STRATEGY_PARAMS,
         "tickers": tickers,
         "artifacts": {},
+        "crypto_tickers": crypto_tickers,
+        "crypto_artifacts": {},
     }
 
     summary_table = []
 
     for ticker in tickers:
-        logger.info(f"--- Training & Calibrating Production Booster for {ticker} ---")
-        raw_path = f"data/raw/{ticker}_price_history.csv"
-        port_path = f"results/{ticker}_portfolio.csv"
-        xtest_path = f"results/{ticker}_X_test.csv"
-
-        raw_df = pd.read_csv(raw_path, index_col=0, parse_dates=True)
-        raw_df.index = pd.to_datetime(raw_df.index).tz_localize(None)
-        raw_df = raw_df.sort_index()
-        raw_df = raw_df[~raw_df.index.duplicated(keep="last")]
-
-        canonical_index = raw_df.loc[start_date:end_date].index
-        ti = create_technical_indicators(raw_df)
-        ti.index = pd.to_datetime(ti.index).tz_localize(None)
-        ti = ti[~ti.index.duplicated(keep="last")]
-        ti_aligned = ti.reindex(canonical_index).ffill().bfill()
-
-        if Path(port_path).exists() and Path(xtest_path).exists():
-            port_df = pd.read_csv(port_path, index_col=0, parse_dates=True)
-            port_df.index = pd.to_datetime(port_df.index).tz_localize(None)
-            xtest_df = pd.read_csv(xtest_path, index_col=0, parse_dates=True)
-            xtest_df.index = pd.to_datetime(xtest_df.index).tz_localize(None)
-
-            xtest_aligned = xtest_df.reindex(canonical_index).ffill()
-            port_aligned = port_df.reindex(canonical_index).ffill()
-
-            tech_18 = CHAMPION_FEATURES_24[:18]
-            micro_6 = CHAMPION_FEATURES_24[18:]
-            micro_sub = ti_aligned[micro_6].fillna(0.0)
-            X = pd.concat([xtest_aligned[tech_18], micro_sub], axis=1)
-            X = X.loc[:, ~X.columns.duplicated()].fillna(0.0)
-            X = X[CHAMPION_FEATURES_24]
-            close = port_aligned["Close"]
-        else:
-            X = ti_aligned[
-                [c for c in CHAMPION_FEATURES_24 if c in ti_aligned.columns]
-            ].copy()
-            for col in CHAMPION_FEATURES_24:
-                if col not in X.columns:
-                    X[col] = 0.0
-            X = X[CHAMPION_FEATURES_24].fillna(0.0)
-            close = raw_df.reindex(canonical_index).ffill().bfill()["Close"]
-        target = (close.shift(-1) > close).astype(int)
-
-        X_train = X.iloc[:-1]
-        y_train = target.iloc[:-1]
-
-        # Train with 5-fold Purged Cross-Validation using Platt Calibration
-        model, metrics, oos_preds = train_model(
-            X_train,
-            y_train,
-            use_purged_cv=True,
-            n_splits=5,
-            calibration_method="platt",
+        artifact_entry, summary_row = serialize_single_ticker(
+            ticker, start_date=start_date, end_date=end_date
         )
+        manifest["artifacts"][ticker] = artifact_entry
+        summary_table.append(summary_row)
 
-        # Compute raw model predictions on holdout/full to fit overall Platt Sigmoid parameter
-        raw_in_sample_probs = model.predict_proba(X_train)[:, 1]
-        calibrator = PlattSigmoidCalibrator()
-        calibrator.fit(raw_in_sample_probs, y_train.values)
-
-        slope_a = float(calibrator.model.coef_[0][0])
-        intercept_b = float(calibrator.model.intercept_[0])
-
-        # Compute out-of-fold calibration diagnostics
-        y_true_oos = y_train.loc[oos_preds.index].values
-        brier = float(calculate_brier_score(oos_preds.values, y_true_oos))
-        ece = float(
-            calculate_expected_calibration_error(
-                oos_preds.values, y_true_oos, n_bins=10
-            )
+    for ticker in crypto_tickers:
+        artifact_entry, summary_row = serialize_single_ticker(
+            ticker, start_date=None, end_date=None
         )
-
-        # File paths
-        xgb_path = ARTIFACTS_DIR / f"{ticker}_xgb.json"
-        cal_path = ARTIFACTS_DIR / f"{ticker}_calibration.json"
-
-        # 1. Save Native XGBoost JSON Model
-        model.save_model(str(xgb_path))
-
-        # 2. Save Calibration JSON Metadata
-        cal_data = {
-            "ticker": ticker,
-            "model_format": "xgboost_native_json",
-            "model_file": xgb_path.name,
-            "calibration_method": "platt_sigmoid",
-            "platt_parameters": {
-                "slope_A": slope_a,
-                "intercept_B": intercept_b,
-                "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))",
-            },
-            "features": CHAMPION_FEATURES_24,
-            "features_count": len(CHAMPION_FEATURES_24),
-            "training_samples": len(X_train),
-            "training_date_range": [
-                str(X_train.index[0].date()),
-                str(X_train.index[-1].date()),
-            ],
-            "oof_metrics": {
-                "brier_score": round(brier, 5),
-                "expected_calibration_error": round(ece, 5),
-                "accuracy": round(metrics.get("accuracy", 0.0), 4),
-                "roc_auc": round(metrics.get("roc_auc", 0.0), 4),
-                "precision": round(metrics.get("precision", 0.0), 4),
-                "recall": round(metrics.get("recall", 0.0), 4),
-                "f1": round(metrics.get("f1", 0.0), 4),
-            },
-        }
-
-        with open(cal_path, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(cal_data, f, indent=2)
-
-        # Hashes
-        xgb_hash = compute_file_sha256(xgb_path)
-        cal_hash = compute_file_sha256(cal_path)
-
-        manifest["artifacts"][ticker] = {
-            "xgb_model": {"file": xgb_path.name, "sha256": xgb_hash},
-            "calibration": {"file": cal_path.name, "sha256": cal_hash},
-            "oof_brier": round(brier, 5),
-            "oof_ece": round(ece, 5),
-            "slope_A": round(slope_a, 4),
-            "intercept_B": round(intercept_b, 4),
-        }
-
-        summary_table.append(
-            {
-                "ticker": ticker,
-                "samples": len(X_train),
-                "brier": round(brier, 4),
-                "ece": round(ece, 4),
-                "slope_A": round(slope_a, 4),
-                "intercept_B": round(intercept_b, 4),
-                "xgb_sha256_short": xgb_hash[:12] + "...",
-                "cal_sha256_short": cal_hash[:12] + "...",
-            }
-        )
+        manifest["crypto_artifacts"][ticker] = artifact_entry
+        summary_table.append(summary_row)
 
     # Save manifest.json
     manifest_path = ARTIFACTS_DIR / "manifest.json"

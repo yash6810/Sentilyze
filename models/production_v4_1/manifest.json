@@ -1,6 +1,6 @@
 {
   "version": "v4_1_production",
-  "created_at": "2026-12-15T23:36:07.926555",
+  "created_at": "2026-12-16T03:34:47.872179",
   "evaluation_window": "2022-01-03 to 2026-09-09",
   "features": [
     "ma7",
@@ -67,15 +67,29 @@
     "AVGO",
     "CRM",
     "SHOP",
+    "PANW",
+    "ANET",
+    "KLAC",
+    "LRCX",
+    "MU",
     "AMZN",
     "CAT",
+    "RTX",
+    "ETN",
     "LLY",
     "UNH",
     "BBIO",
+    "MRK",
+    "TMO",
     "XOM",
     "LEU",
+    "CVX",
     "JPM",
     "GS",
+    "BAC",
+    "BLK",
+    "NEE",
+    "LIN",
     "GLD",
     "SLV",
     "EEM"
@@ -221,6 +235,76 @@
       "slope_A": 5.304,
       "intercept_B": -0.0134
     },
+    "PANW": {
+      "xgb_model": {
+        "file": "PANW_xgb.json",
+        "sha256": "1ac38deacdec7764a5bd3f1a5602a8e85a891465fc23490504b34817972dd9b1"
+      },
+      "calibration": {
+        "file": "PANW_calibration.json",
+        "sha256": "7285169c11b2816b01e8f61b542eac08d5db567b00133948665de51c15969048"
+      },
+      "oof_brier": 0.24757,
+      "oof_ece": 0.01259,
+      "slope_A": 5.9981,
+      "intercept_B": -0.7902
+    },
+    "ANET": {
+      "xgb_model": {
+        "file": "ANET_xgb.json",
+        "sha256": "0126e2f681638048ac506f1bcb117aa37c6eba81a08cdfdd01cb006bd388a9c0"
+      },
+      "calibration": {
+        "file": "ANET_calibration.json",
+        "sha256": "4531469e35e29cd6a10860d687c7716b1e007d84393f916b6fe96d890b36d46d"
+      },
+      "oof_brier": 0.25031,
+      "oof_ece": 0.02599,
+      "slope_A": 5.2865,
+      "intercept_B": -0.6763
+    },
+    "KLAC": {
+      "xgb_model": {
+        "file": "KLAC_xgb.json",
+        "sha256": "c25a2b9ea00f5e64979a3f5aebf2a7c6e93307725998d584639877610bf0905f"
+      },
+      "calibration": {
+        "file": "KLAC_calibration.json",
+        "sha256": "aad168e68cccc0a9537a1bc07762d8a9168b681ff6d39a3c7c86cb92fe8d7ee4"
+      },
+      "oof_brier": 0.25067,
+      "oof_ece": 0.05347,
+      "slope_A": 3.8634,
+      "intercept_B": -0.3237
+    },
+    "LRCX": {
+      "xgb_model": {
+        "file": "LRCX_xgb.json",
+        "sha256": "90bfc36e5fc26bdc18ef2b285d707e4679bd092500ad3f1b04fed8f6f360ac15"
+      },
+      "calibration": {
+        "file": "LRCX_calibration.json",
+        "sha256": "6e4460ffcc0dcb3bf0d4d12f44d9ade15f989ec232b7ec99d12441be5119b571"
+      },
+      "oof_brier": 0.25163,
+      "oof_ece": 0.03703,
+      "slope_A": 5.0457,
+      "intercept_B": -0.1444
+    },
+    "MU": {
+      "xgb_model": {
+        "file": "MU_xgb.json",
+        "sha256": "6d360b30592522facdb77c5ebb0a810e14c9f766f6e8e067124612a555ed8faa"
+      },
+      "calibration": {
+        "file": "MU_calibration.json",
+        "sha256": "f0690f82608698684e8b66c06d2c45739a7f315300c8cb4ac4525e0137255fa7"
+      },
+      "oof_brier": 0.25638,
+      "oof_ece": 0.05155,
+      "slope_A": 5.3592,
+      "intercept_B": -0.2222
+    },
     "AMZN": {
       "xgb_model": {
         "file": "AMZN_xgb.json",
@@ -248,6 +332,34 @@
       "oof_ece": 0.01553,
       "slope_A": 5.1101,
       "intercept_B": -0.4652
+    },
+    "RTX": {
+      "xgb_model": {
+        "file": "RTX_xgb.json",
+        "sha256": "d4cfb43c0d43afc64c64528e34fd3d41b7f1692794db900536c5f4de46ba16d1"
+      },
+      "calibration": {
+        "file": "RTX_calibration.json",
+        "sha256": "98f1d81b142d7db13653d1a8eaf4966ee6bd70059bf81724eca4be56376767fc"
+      },
+      "oof_brier": 0.24942,
+      "oof_ece": 0.00743,
+      "slope_A": 5.8376,
+      "intercept_B": -0.4786
+    },
+    "ETN": {
+      "xgb_model": {
+        "file": "ETN_xgb.json",
+        "sha256": "1457a3be1ebb29153ae123ec78eea23def99569253e88c251072b46124e2d4b3"
+      },
+      "calibration": {
+        "file": "ETN_calibration.json",
+        "sha256": "9f1379deb2f4462fd1189836e872e7bfa232a49a69ba31a345cbe365a625f8a0"
+      },
+      "oof_brier": 0.25168,
+      "oof_ece": 0.04956,
+      "slope_A": 4.5198,
+      "intercept_B": -0.581
     },
     "LLY": {
       "xgb_model": {
@@ -291,6 +403,34 @@
       "slope_A": 4.8458,
       "intercept_B": -0.0398
     },
+    "MRK": {
+      "xgb_model": {
+        "file": "MRK_xgb.json",
+        "sha256": "b938ce658f1831508e335420892392c85023a80b43bc4a8d6811b6caf8cee4fb"
+      },
+      "calibration": {
+        "file": "MRK_calibration.json",
+        "sha256": "023a8c748b6c1a20ad31e37341a1b679f655e3e6f31ae71e11b86387770bff52"
+      },
+      "oof_brier": 0.25274,
+      "oof_ece": 0.03432,
+      "slope_A": 5.7126,
+      "intercept_B": -0.3741
+    },
+    "TMO": {
+      "xgb_model": {
+        "file": "TMO_xgb.json",
+        "sha256": "bc74baa5208bfc0734d9ce67261aab580a2e742a960ce92e947a6420c8cd6487"
+      },
+      "calibration": {
+        "file": "TMO_calibration.json",
+        "sha256": "c3852d247681f9150968fefdbd773c7e8362cfc1a9ec497820742faed8ed7f07"
+      },
+      "oof_brier": 0.24744,
+      "oof_ece": 0.01102,
+      "slope_A": 3.9884,
+      "intercept_B": 0.1367
+    },
     "XOM": {
       "xgb_model": {
         "file": "XOM_xgb.json",
@@ -318,6 +458,20 @@
       "oof_ece": 0.0265,
       "slope_A": 4.8763,
       "intercept_B": 0.2186
+    },
+    "CVX": {
+      "xgb_model": {
+        "file": "CVX_xgb.json",
+        "sha256": "3c4839d4c06e0bcea5b769d8d00b0c7258c5216ccc5577cc37ce64517151a820"
+      },
+      "calibration": {
+        "file": "CVX_calibration.json",
+        "sha256": "bc88589fa9a49e49365affde027f14b7f752a6055caacac68dde6d9fb9001d54"
+      },
+      "oof_brier": 0.25278,
+      "oof_ece": 0.06901,
+      "slope_A": 5.3916,
+      "intercept_B": -0.6744
     },
     "JPM": {
       "xgb_model": {
@@ -347,47 +501,152 @@
       "slope_A": 4.6919,
       "intercept_B": -0.4287
     },
+    "BAC": {
+      "xgb_model": {
+        "file": "BAC_xgb.json",
+        "sha256": "608bc126c64c74cc1365367f2442418a312397acf18e2c3f85a66e5778dd607b"
+      },
+      "calibration": {
+        "file": "BAC_calibration.json",
+        "sha256": "d2c5df6b2199e295eedec24951ecb856310d2d33da99e66217699807642d27fb"
+      },
+      "oof_brier": 0.25841,
+      "oof_ece": 0.08648,
+      "slope_A": 4.9655,
+      "intercept_B": -0.1518
+    },
+    "BLK": {
+      "xgb_model": {
+        "file": "BLK_xgb.json",
+        "sha256": "397d668089d28579ea06bb8e734abece7911f76d9e0ab37bcc5849cf640813e3"
+      },
+      "calibration": {
+        "file": "BLK_calibration.json",
+        "sha256": "fc24c7457359ec15fff6fe9506c268bc02749e9a1c2fdb14e4ecb80835dd9c74"
+      },
+      "oof_brier": 0.25312,
+      "oof_ece": 0.04745,
+      "slope_A": 5.0899,
+      "intercept_B": -0.1077
+    },
+    "NEE": {
+      "xgb_model": {
+        "file": "NEE_xgb.json",
+        "sha256": "a184809dc7309d23bb1c7f8b17ca49784df2a858a444be5f98d31fa272f38fde"
+      },
+      "calibration": {
+        "file": "NEE_calibration.json",
+        "sha256": "b43412daf40ca75bef04d0745927178c3039b5eac94fcf5c1d3b6cae195b9b95"
+      },
+      "oof_brier": 0.25304,
+      "oof_ece": 0.04794,
+      "slope_A": 4.9916,
+      "intercept_B": -0.265
+    },
+    "LIN": {
+      "xgb_model": {
+        "file": "LIN_xgb.json",
+        "sha256": "0e0d360374965cd7ec76c6f14d2d8535118b5754759a1183a596d193b75f0b38"
+      },
+      "calibration": {
+        "file": "LIN_calibration.json",
+        "sha256": "48450e67aeca177758d3be398d372babed497248e0d2674c6ec866a197c5c606"
+      },
+      "oof_brier": 0.25431,
+      "oof_ece": 0.0398,
+      "slope_A": 5.6257,
+      "intercept_B": -0.281
+    },
     "GLD": {
       "xgb_model": {
         "file": "GLD_xgb.json",
-        "sha256": "d94c79f59d4f99d48a20d77df0ab550cd3dec833515eaaa3d8bff24d226cc7f5"
+        "sha256": "4e651f856f0cb7f6d7806bc67b34d092991b461791c2657d4337365951c790b0"
       },
       "calibration": {
         "file": "GLD_calibration.json",
-        "sha256": "d0bbe007639f1aee68ea716733e3076fe4a04f275dbac4e95aeec6944e522114"
+        "sha256": "dee61b515fb8a389352cf565eda689b9545bd0e1929e15a57a38e349471b3b9f"
       },
-      "oof_brier": 0.24903,
-      "oof_ece": 0.03755,
-      "slope_A": 5.8355,
-      "intercept_B": -0.7898
+      "oof_brier": 0.24833,
+      "oof_ece": 0.03467,
+      "slope_A": 5.9036,
+      "intercept_B": -0.8116
     },
     "SLV": {
       "xgb_model": {
         "file": "SLV_xgb.json",
-        "sha256": "219ef854b9dd5121631627c9bc30aed606b7b31dfbf24a2fd805ad26d6ab180c"
+        "sha256": "c65e36db082c6d77f709c786364f7781343c7c79e4a1646d97d3a65097e9cfbd"
       },
       "calibration": {
         "file": "SLV_calibration.json",
-        "sha256": "d0423e1b05226e73924033e6f47c86e24f5287e69f4d78224b1a7f041bae5587"
+        "sha256": "4c006408f17e902a03a4d91a8cc32b3e3340ab2ea9a15384ed397baa881a910f"
       },
-      "oof_brier": 0.2519,
-      "oof_ece": 0.0508,
-      "slope_A": 5.0029,
-      "intercept_B": -0.2629
+      "oof_brier": 0.25106,
+      "oof_ece": 0.04059,
+      "slope_A": 5.228,
+      "intercept_B": -0.3411
     },
     "EEM": {
       "xgb_model": {
         "file": "EEM_xgb.json",
-        "sha256": "9a70d2ef5a5aabf46e488863f9c4cbb19ddfa0fea9713a674ca3cc94cf700591"
+        "sha256": "88934f4657dc84a7378ec4dd3d4fb62365d9a1d19025c8b15fd7e1d16756d537"
       },
       "calibration": {
         "file": "EEM_calibration.json",
-        "sha256": "f006a6dfc6884ae996d72153a809d8e36150e15602b0f1461f652cc692073f7b"
+        "sha256": "97f3897e440df133d28cadb3c9422504bbbcc72c72d5194dc004e93f4a3d4249"
       },
-      "oof_brier": 0.25212,
-      "oof_ece": 0.03897,
-      "slope_A": 6.4031,
-      "intercept_B": -0.3084
+      "oof_brier": 0.25237,
+      "oof_ece": 0.04622,
+      "slope_A": 6.1971,
+      "intercept_B": -0.2844
+    }
+  },
+  "crypto_tickers": [
+    "BTC-USD",
+    "ETH-USD",
+    "SOL-USD"
+  ],
+  "crypto_artifacts": {
+    "BTC-USD": {
+      "xgb_model": {
+        "file": "BTC-USD_xgb.json",
+        "sha256": "c740a9372b67c30342b3967ff8713f70a7e15007db7fbd972b20495720f0d78a"
+      },
+      "calibration": {
+        "file": "BTC-USD_calibration.json",
+        "sha256": "7fa81f5d31632cdd444ac657ce02e04f7395038b8769d0c0494ca1311a6b7827"
+      },
+      "oof_brier": 0.25164,
+      "oof_ece": 0.02022,
+      "slope_A": 5.9008,
+      "intercept_B": 0.1608
+    },
+    "ETH-USD": {
+      "xgb_model": {
+        "file": "ETH-USD_xgb.json",
+        "sha256": "af9b946bcd561183aede587f2f11cbe6f9cb0549694434547ca0a3231dbb51e2"
+      },
+      "calibration": {
+        "file": "ETH-USD_calibration.json",
+        "sha256": "0c090934adc72ba707333c75df086db0a34e1f8a1e3d60b88ec26caeb1ab2787"
+      },
+      "oof_brier": 0.25015,
+      "oof_ece": 0.01382,
+      "slope_A": 5.2642,
+      "intercept_B": -0.1598
+    },
+    "SOL-USD": {
+      "xgb_model": {
+        "file": "SOL-USD_xgb.json",
+        "sha256": "5a5a72a141f58331ff7e6b625de665e66ec3614173a30f22d1109407853152c4"
+      },
+      "calibration": {
+        "file": "SOL-USD_calibration.json",
+        "sha256": "d1d1853a1d7bcde215c3a94bd80bbe033176bc031c140d72f1d4158d5f72781f"
+      },
+      "oof_brier": 0.25082,
+      "oof_ece": 0.02672,
+      "slope_A": 4.8968,
+      "intercept_B": 0.0425
     }
   }
 }

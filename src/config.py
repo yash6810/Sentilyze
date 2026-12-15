@@ -53,21 +53,36 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "AVGO": "TECH",
     "CRM": "TECH",
     "SHOP": "TECH",
+    "PANW": "TECH",
+    "ANET": "TECH",
+    "KLAC": "TECH",
+    "LRCX": "TECH",
+    "MU": "TECH",
     # Consumer Discretionary
     "AMZN": "CONSUMER_DISC",
     "TSLA": "CONSUMER_DISC",
     # Industrials
     "CAT": "INDUSTRIALS",
+    "RTX": "INDUSTRIALS",
+    "ETN": "INDUSTRIALS",
     # Healthcare
     "LLY": "HEALTHCARE",
     "UNH": "HEALTHCARE",
     "BBIO": "HEALTHCARE",
+    "MRK": "HEALTHCARE",
+    "TMO": "HEALTHCARE",
     # Energy
     "XOM": "ENERGY",
     "LEU": "ENERGY",
+    "CVX": "ENERGY",
     # Financials
     "JPM": "FINANCIALS",
     "GS": "FINANCIALS",
+    "BAC": "FINANCIALS",
+    "BLK": "FINANCIALS",
+    # Utilities & Materials
+    "NEE": "UTILITIES",
+    "LIN": "MATERIALS",
     # Global Macro & Commodities ETFs (Phase 1 Expansion)
     "GLD": "COMMODITIES",
     "SLV": "COMMODITIES",
@@ -76,7 +91,7 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "PG": "STAPLES",
 }
 
-# Unified 22-Asset High-Value Equities + Global Macro ETFs Production Universe
+# Unified 36-Asset High-Value Multi-Sector + Global ETF Production Universe
 UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "NVDA",
     "AAPL",
@@ -88,18 +103,39 @@ UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "AVGO",
     "CRM",
     "SHOP",
+    "PANW",
+    "ANET",
+    "KLAC",
+    "LRCX",
+    "MU",
     "AMZN",
     "CAT",
+    "RTX",
+    "ETN",
     "LLY",
     "UNH",
     "BBIO",
+    "MRK",
+    "TMO",
     "XOM",
     "LEU",
+    "CVX",
     "JPM",
     "GS",
+    "BAC",
+    "BLK",
+    "NEE",
+    "LIN",
     "GLD",
     "SLV",
     "EEM",
+]
+
+# 24/7 Calibrated Crypto Production Universe (Isolated Pilot Ledger)
+CRYPTO_PRODUCTION_TICKERS: List[str] = [
+    "BTC-USD",
+    "ETH-USD",
+    "SOL-USD",
 ]
 
 # Certified Production Champion Strategy Parameters (Freeze for Run 4.0)

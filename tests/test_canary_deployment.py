@@ -93,6 +93,23 @@ def test_production_model_artifacts_and_manifest_integrity():
         assert "intercept_B" in cal_data["platt_parameters"]
         assert len(cal_data["features"]) == 24
 
+    # Verify calibrated 24/7 crypto pilot artifacts
+    crypto_tickers = manifest.get("crypto_tickers", [])
+    assert set(crypto_tickers) == {"BTC-USD", "ETH-USD", "SOL-USD"}
+    for ticker in crypto_tickers:
+        xgb_file = models_dir / f"{ticker}_xgb.json"
+        cal_file = models_dir / f"{ticker}_calibration.json"
+        assert xgb_file.exists(), f"Missing Crypto XGBoost model: {xgb_file}"
+        assert cal_file.exists(), f"Missing Crypto calibration file: {cal_file}"
+        assert (
+            compute_file_sha256(xgb_file)
+            == manifest["crypto_artifacts"][ticker]["xgb_model"]["sha256"]
+        )
+        assert (
+            compute_file_sha256(cal_file)
+            == manifest["crypto_artifacts"][ticker]["calibration"]["sha256"]
+        )
+
 
 def test_zero_pickle_and_joblib_security_invariant():
     """Verify zero pickle or joblib serialization is present in production models or loader code."""
