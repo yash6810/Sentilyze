@@ -1,5 +1,4 @@
 import pytest
-import os
 import json
 from src.paper_broker import PaperBroker, reconcile_split_if_needed
 from src.autonomous_trader import FormalLogicZ3RuleGate
@@ -215,6 +214,10 @@ def test_cro_double_crash_veto_enforced(monkeypatch):
             }
 
     monkeypatch.setattr("src.reddit_comment_miner.RedditCommentMiner", MockMiner)
+    monkeypatch.setattr(
+        "src.risk_guardian.evaluate_mahalanobis_sentinel",
+        lambda ticker: {"is_anomaly": False},
+    )
 
     # Deliberate with mock double crash exhaustion trigger
     res = cro.evaluate_and_sign_off(
@@ -469,7 +472,7 @@ def test_scratch_trade_cooldown_quarantine(temp_portfolio_file):
     )
 
     # Immediately try to generate BUY signal on the same day
-    actions = broker.execute_daily_signals(
+    broker.execute_daily_signals(
         [
             {
                 "ticker": "NVDA",
