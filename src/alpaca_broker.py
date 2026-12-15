@@ -296,6 +296,70 @@ class AlpacaBrokerBridge:
             logger.error(f"Alpaca extended-hours order error: {e}")
             return {"status": "ERROR", "error": str(e)}
 
+    def submit_crypto_order(
+        self,
+        symbol: str,
+        side: str = "buy",
+        qty: Optional[float] = None,
+        notional: Optional[float] = None,
+        limit_price: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """
+        Submits a 24/7 fractional crypto order on Alpaca (BTC/USD, ETH/USD, SOL/USD).
+        Alpaca Crypto requires fractional qty or notional, time_in_force='gtc', and no bracket legs.
+        """
+        clean_sym = symbol.upper().replace("-USD", "/USD")
+        if "/" not in clean_sym:
+            clean_sym = f"{clean_sym}/USD"
+        if qty is None and notional is None:
+            return {"status": "ERROR", "error": "Either qty or notional is required"}
+
+        if not self.is_connected():
+            logger.info(
+                f"[ALPACA SIMULATED] 24/7 Crypto {side.upper()} {clean_sym} "
+                f"(qty={qty}, notional={notional})"
+            )
+            return {
+                "status": "SIMULATED_SUCCESS",
+                "symbol": clean_sym,
+                "side": side,
+                "qty": qty,
+                "notional": notional,
+            }
+
+        payload: Dict[str, Any] = {
+            "symbol": clean_sym,
+            "side": side,
+            "type": "limit" if limit_price else "market",
+            "time_in_force": "gtc",
+        }
+        if limit_price is not None:
+            payload["limit_price"] = round(float(limit_price), 2)
+        if notional is not None:
+            payload["notional"] = round(float(notional), 2)
+        else:
+            payload["qty"] = round(float(qty), 8)
+
+        try:
+            res = requests.post(
+                f"{self.base_url}/v2/orders",
+                headers=self.headers,
+                json=payload,
+                timeout=8,
+            )
+            if res.status_code in [200, 201]:
+                order_data = res.json()
+                logger.info(
+                    f"✅ [ALPACA CRYPTO] {side.upper()} submitted: {clean_sym} "
+                    f"(Order ID: {order_data.get('id')})"
+                )
+                return {"status": "SUBMITTED", "order": order_data}
+            logger.warning(f"Alpaca crypto order rejected: {res.text}")
+            return {"status": "REJECTED", "details": res.text}
+        except Exception as e:
+            logger.error(f"Alpaca crypto order error: {e}")
+            return {"status": "ERROR", "error": str(e)}
+
     def get_open_positions(self) -> List[Dict[str, Any]]:
         """Fetches active positions from Alpaca brokerage."""
         if not self.is_connected():

@@ -79,31 +79,40 @@ def train_and_serialize_all():
 
         raw_df = pd.read_csv(raw_path, index_col=0, parse_dates=True)
         raw_df.index = pd.to_datetime(raw_df.index).tz_localize(None)
+        raw_df = raw_df.sort_index()
+        raw_df = raw_df[~raw_df.index.duplicated(keep="last")]
 
-        port_df = pd.read_csv(port_path, index_col=0, parse_dates=True)
-        port_df.index = pd.to_datetime(port_df.index).tz_localize(None)
-
-        xtest_df = pd.read_csv(xtest_path, index_col=0, parse_dates=True)
-        xtest_df.index = pd.to_datetime(xtest_df.index).tz_localize(None)
-
-        # Align to canonical dates
         canonical_index = raw_df.loc[start_date:end_date].index
-        xtest_aligned = xtest_df.reindex(canonical_index).ffill()
-        port_aligned = port_df.reindex(canonical_index).ffill()
-
         ti = create_technical_indicators(raw_df)
         ti.index = pd.to_datetime(ti.index).tz_localize(None)
-        ti_aligned = ti.reindex(canonical_index).ffill()
+        ti = ti[~ti.index.duplicated(keep="last")]
+        ti_aligned = ti.reindex(canonical_index).ffill().bfill()
 
-        tech_18 = CHAMPION_FEATURES_24[:18]
-        micro_6 = CHAMPION_FEATURES_24[18:]
+        if Path(port_path).exists() and Path(xtest_path).exists():
+            port_df = pd.read_csv(port_path, index_col=0, parse_dates=True)
+            port_df.index = pd.to_datetime(port_df.index).tz_localize(None)
+            xtest_df = pd.read_csv(xtest_path, index_col=0, parse_dates=True)
+            xtest_df.index = pd.to_datetime(xtest_df.index).tz_localize(None)
 
-        micro_sub = ti_aligned[micro_6].fillna(0.0)
-        X = pd.concat([xtest_aligned[tech_18], micro_sub], axis=1)
-        X = X.loc[:, ~X.columns.duplicated()].fillna(0.0)
-        X = X[CHAMPION_FEATURES_24]
+            xtest_aligned = xtest_df.reindex(canonical_index).ffill()
+            port_aligned = port_df.reindex(canonical_index).ffill()
 
-        close = port_aligned["Close"]
+            tech_18 = CHAMPION_FEATURES_24[:18]
+            micro_6 = CHAMPION_FEATURES_24[18:]
+            micro_sub = ti_aligned[micro_6].fillna(0.0)
+            X = pd.concat([xtest_aligned[tech_18], micro_sub], axis=1)
+            X = X.loc[:, ~X.columns.duplicated()].fillna(0.0)
+            X = X[CHAMPION_FEATURES_24]
+            close = port_aligned["Close"]
+        else:
+            X = ti_aligned[
+                [c for c in CHAMPION_FEATURES_24 if c in ti_aligned.columns]
+            ].copy()
+            for col in CHAMPION_FEATURES_24:
+                if col not in X.columns:
+                    X[col] = 0.0
+            X = X[CHAMPION_FEATURES_24].fillna(0.0)
+            close = raw_df.reindex(canonical_index).ffill().bfill()["Close"]
         target = (close.shift(-1) > close).astype(int)
 
         X_train = X.iloc[:-1]

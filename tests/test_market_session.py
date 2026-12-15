@@ -69,3 +69,9 @@ def test_23h_overnight_and_extended_sessions(monkeypatch):
     )
     assert res["status"] == "SIMULATED_SUCCESS"
     assert res["extended_hours"] is True
+
+    # Simulated 24/7 fractional crypto order
+    crypto_res = broker.submit_crypto_order("BTC-USD", side="buy", notional=500.0)
+    assert crypto_res["status"] == "SIMULATED_SUCCESS"
+    assert crypto_res["symbol"] == "BTC/USD"
+    assert crypto_res["notional"] == 500.0
