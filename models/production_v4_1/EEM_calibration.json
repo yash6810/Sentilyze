@@ -4,8 +4,8 @@
   "model_file": "EEM_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 6.403134968977791,
-    "intercept_B": -0.30844557276034734,
+    "slope_A": 6.197088172251906,
+    "intercept_B": -0.2843731304524433,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,12 +41,12 @@
     "2026-09-08"
   ],
   "oof_metrics": {
-    "brier_score": 0.25212,
-    "expected_calibration_error": 0.03897,
-    "accuracy": 0.5247,
-    "roc_auc": 0.4839,
-    "precision": 0.523,
-    "recall": 0.9359,
-    "f1": 0.671
+    "brier_score": 0.25237,
+    "expected_calibration_error": 0.04622,
+    "accuracy": 0.5128,
+    "roc_auc": 0.4887,
+    "precision": 0.515,
+    "recall": 0.9885,
+    "f1": 0.6772
   }
 }
