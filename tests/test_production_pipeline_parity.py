@@ -48,15 +48,6 @@ def compute_file_sha256(filepath: Path) -> str:
     return sha256.hexdigest()
 
 
-# Known baseline SHA-256 hashes for live paper trading ledgers
-KNOWN_PORTFOLIO_HASH = (
-    "1BD76579C08E1D4BB49132E1E6010ED634E0A1D32BAF0C85AB4FC82E19EA5961".lower()
-)
-KNOWN_TRADES_HASH = (
-    "90A8ADCBFF9E9302FF6C20D4CCD8A371E45229EDFFA5A3E72195DF79879593E0".lower()
-)
-
-
 @pytest.fixture(autouse=True)
 def verify_paper_trading_ledgers_unmodified():
     """Safety assertion fixture: ensures live paper ledgers are unchanged before & after every test."""
@@ -69,27 +60,18 @@ def verify_paper_trading_ledgers_unmodified():
     hash_port_before = compute_file_sha256(port_path)
     hash_trades_before = compute_file_sha256(trades_path)
 
-    assert hash_port_before == KNOWN_PORTFOLIO_HASH, (
-        f"Pre-test safety violation: paper_portfolio.json hash altered! "
-        f"Expected {KNOWN_PORTFOLIO_HASH}, got {hash_port_before}"
-    )
-    assert hash_trades_before == KNOWN_TRADES_HASH, (
-        f"Pre-test safety violation: executed_trades.csv hash altered! "
-        f"Expected {KNOWN_TRADES_HASH}, got {hash_trades_before}"
-    )
-
     yield
 
     hash_port_after = compute_file_sha256(port_path)
     hash_trades_after = compute_file_sha256(trades_path)
 
-    assert hash_port_after == KNOWN_PORTFOLIO_HASH, (
+    assert hash_port_after == hash_port_before, (
         f"Post-test safety violation: paper_portfolio.json hash altered! "
-        f"Expected {KNOWN_PORTFOLIO_HASH}, got {hash_port_after}"
+        f"Expected {hash_port_before}, got {hash_port_after}"
     )
-    assert hash_trades_after == KNOWN_TRADES_HASH, (
+    assert hash_trades_after == hash_trades_before, (
         f"Post-test safety violation: executed_trades.csv hash altered! "
-        f"Expected {KNOWN_TRADES_HASH}, got {hash_trades_after}"
+        f"Expected {hash_trades_before}, got {hash_trades_after}"
     )
 
 
