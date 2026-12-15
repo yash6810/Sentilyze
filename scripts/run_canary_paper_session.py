@@ -31,6 +31,7 @@ sys.path.insert(0, ".")
 from src.alpaca_broker import ALPACA_PAPER_BASE_URL, AlpacaBrokerBridge  # noqa: E402
 from src.canary_trader import CanaryAutonomousTrader  # noqa: E402
 from src.data_ingestion import get_price_history  # noqa: E402
+from src.market_session import get_us_market_session  # noqa: E402
 
 load_dotenv()
 
@@ -187,6 +188,10 @@ def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
             logger.info(f"[Alpaca Paper Mirror] {msg}")
 
     # 3. Bear-Regime Defensive T-Bill Yield (SGOV) vs Bull-Regime Unwind
+    session = get_us_market_session()
+    use_extended_limit = not session.get("is_open", False) and session.get(
+        "can_execute_extended", False
+    )
     is_bull = bool(summary["macro_regime"]["is_bull"])
     open_equity_count = int(summary["portfolio_summary"].get("open_positions_count", 0))
     if is_bull and "SGOV" in existing_positions:
@@ -206,12 +211,20 @@ def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
             pass
         sgov_qty = int(math.floor((alpaca_cash * 0.80) / max(sgov_price, 1.0)))
         if sgov_qty > 0 and "SGOV" not in open_buy_symbols:
-            res = bridge.submit_market_order("SGOV", qty=sgov_qty, side="buy")
+            if use_extended_limit:
+                res = bridge.submit_extended_hours_limit_order(
+                    "SGOV",
+                    qty=sgov_qty,
+                    side="buy",
+                    limit_price=round(sgov_price * 1.001, 2),
+                )
+            else:
+                res = bridge.submit_market_order("SGOV", qty=sgov_qty, side="buy")
             msg = f"Park Bear Cash in {sgov_qty} SGOV (~${sgov_qty * sgov_price:,.2f}): {res.get('status')}"
             actions.append(msg)
             logger.info(f"[Alpaca Paper Mirror] {msg}")
 
-    # 4. Submit new Bracket BUY orders with duplicate-order guard
+    # 4. Submit new Bracket BUY (regular hours) or Extended-Hours Limit BUY (23h session)
     for o in summary.get("executed_orders", []):
         ticker = o["ticker"]
         qty = int(o["shares"])
@@ -222,14 +235,24 @@ def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
             actions.append(msg)
             logger.info(f"[Alpaca Paper Mirror] {msg}")
             continue
-        res = bridge.submit_bracket_order(
-            ticker=ticker,
-            qty=qty,
-            take_profit_price=float(o["initial_tp"]),
-            stop_loss_price=float(o["initial_sl"]),
-            side="buy",
-        )
-        msg = f"Bracket BUY {qty} {ticker} (SL ${o['initial_sl']:.2f} / TP ${o['initial_tp']:.2f}): {res.get('status')}"
+        if use_extended_limit:
+            limit_px = round(float(o.get("price", o["initial_tp"] * 0.9)) * 1.001, 2)
+            res = bridge.submit_extended_hours_limit_order(
+                ticker=ticker,
+                qty=qty,
+                side="buy",
+                limit_price=limit_px,
+            )
+            msg = f"Extended Limit BUY {qty} {ticker} @ ${limit_px:.2f}: {res.get('status')}"
+        else:
+            res = bridge.submit_bracket_order(
+                ticker=ticker,
+                qty=qty,
+                take_profit_price=float(o["initial_tp"]),
+                stop_loss_price=float(o["initial_sl"]),
+                side="buy",
+            )
+            msg = f"Bracket BUY {qty} {ticker} (SL ${o['initial_sl']:.2f} / TP ${o['initial_tp']:.2f}): {res.get('status')}"
         actions.append(msg)
         logger.info(f"[Alpaca Paper Mirror] {msg}")
 
@@ -302,7 +325,9 @@ def main():
     )
     print("-" * 105)
 
-    print("DIAGNOSTIC ADMISSION & VETO MATRIX (12 ASSETS):")
+    print(
+        f"DIAGNOSTIC ADMISSION & VETO MATRIX ({len(summary['diagnostic_table'])} ASSETS):"
+    )
     print(
         f"{'Ticker':<7} {'Sector':<14} {'Close':<9} {'ATR%':<8} {'P_up':<8} {'P_eff':<8} {'Decision':<24} {'Hurdle Reason'}"
     )
