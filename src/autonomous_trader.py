@@ -428,7 +428,8 @@ class AutonomousTradingEngine:
         market_session = get_us_market_session()
         logger.info(
             f"🏛️ [US MARKET STATUS] {market_session['status']} | EDT: {market_session['time_edt']} | "
-            f"Live Open: {market_session['is_open']} | UTC: {market_session['utc_time']}"
+            f"Regular: {market_session['is_open']} | 23h Ext: {market_session.get('is_extended_open', False)} | "
+            f"Mode: {market_session.get('order_mode', 'closed')} | UTC: {market_session['utc_time']}"
         )
 
         logger.info(
@@ -1905,7 +1906,9 @@ def ensure_background_daemon_thread_running(
                     from src.market_session import get_us_market_session
 
                     sess = get_us_market_session()
-                    if sess.get("is_open", False):
+                    if sess.get("is_open", False) or sess.get(
+                        "can_execute_extended", False
+                    ):
                         # 1. Fast sub-second Sentinel price & stop floor audit for active holdings
                         from src.realtime_tracker import (
                             update_live_holdings_prices_and_alert_discord,

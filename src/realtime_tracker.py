@@ -51,16 +51,21 @@ def get_us_market_session_info() -> Dict[str, Any]:
 
     is_dst = bool(now_ny.dst())
     weekday = now_ny.weekday()  # 0 = Monday, 6 = Sunday
-    is_weekend = weekday in (5, 6)
 
     # Minute of day in NY (0 to 1439)
     current_minute = now_ny.hour * 60 + now_ny.minute
+    is_weekend_closed = (
+        weekday == 5
+        or (weekday == 6 and current_minute < 1200)
+        or (weekday == 4 and current_minute >= 1200)
+    )
 
     # Pre-market: 04:00 (240) to 09:30 (570)
     # Regular hours: 09:30 (570) to 16:00 (960)
     # After-hours: 16:00 (960) to 20:00 (1200)
+    # Overnight 24h ATS: 20:00 (1200) to 04:00 (240) Sun-Thu nights
 
-    if is_weekend:
+    if is_weekend_closed:
         status = "WEEKEND_CLOSED"
         status_label = "Weekend (Closed)"
     elif 570 <= current_minute < 960:
@@ -68,18 +73,20 @@ def get_us_market_session_info() -> Dict[str, Any]:
         status_label = "Regular Market Open (Live Trading)"
     elif 240 <= current_minute < 570:
         status = "PRE_MARKET"
-        status_label = "Pre-Market Session"
+        status_label = "Pre-Market Session (Extended Limit)"
     elif 960 <= current_minute < 1200:
         status = "AFTER_HOURS"
-        status_label = "After-Hours Session"
+        status_label = "After-Hours Session (Extended Limit)"
     else:
-        status = "OVERNIGHT_CLOSED"
-        status_label = "Overnight (Closed)"
+        status = "OVERNIGHT_24H"
+        status_label = "Overnight 24h Session (Extended Limit)"
 
     return {
         "status": status,
         "status_label": status_label,
         "is_open_for_trading": status == "REGULAR_TRADING",
+        "is_extended_open": status
+        in ("PRE_MARKET", "REGULAR_TRADING", "AFTER_HOURS", "OVERNIGHT_24H"),
         "ny_time_str": now_ny.strftime("%I:%M %p %Z"),
         "ist_time_str": now_ist.strftime("%I:%M %p IST"),
         "is_dst": is_dst,
