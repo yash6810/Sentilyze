@@ -88,6 +88,77 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                 "Put Wall / Max Pain",
                                 f"${float(g.get('put_wall', 0.0)):,.2f} / ${float(g.get('max_pain', 0.0)):,.2f}",
                             )
+                            ui.echart(
+                                {
+                                    "backgroundColor": "transparent",
+                                    "grid": {
+                                        "left": 70,
+                                        "right": 24,
+                                        "top": 10,
+                                        "bottom": 20,
+                                    },
+                                    "xAxis": {
+                                        "type": "value",
+                                        "splitLine": {
+                                            "lineStyle": {
+                                                "color": "rgba(255,255,255,0.04)"
+                                            }
+                                        },
+                                        "axisLabel": {
+                                            "color": "#8B949E",
+                                            "fontSize": 10,
+                                            "formatter": "${value}",
+                                        },
+                                    },
+                                    "yAxis": {
+                                        "type": "category",
+                                        "data": [
+                                            "Put Wall",
+                                            "Max Pain",
+                                            "Gamma Flip",
+                                            "Call Wall",
+                                        ],
+                                        "axisLabel": {
+                                            "color": "#E6EDF3",
+                                            "fontSize": 10,
+                                        },
+                                    },
+                                    "series": [
+                                        {
+                                            "type": "bar",
+                                            "barWidth": 12,
+                                            "data": [
+                                                {
+                                                    "value": round(
+                                                        float(g.get("put_wall", 0.0)), 2
+                                                    ),
+                                                    "itemStyle": {"color": "#EF4444"},
+                                                },
+                                                {
+                                                    "value": round(
+                                                        float(g.get("max_pain", 0.0)), 2
+                                                    ),
+                                                    "itemStyle": {"color": "#F59E0B"},
+                                                },
+                                                {
+                                                    "value": round(
+                                                        float(g.get("gamma_flip", 0.0)),
+                                                        2,
+                                                    ),
+                                                    "itemStyle": {"color": "#38BDF8"},
+                                                },
+                                                {
+                                                    "value": round(
+                                                        float(g.get("call_wall", 0.0)),
+                                                        2,
+                                                    ),
+                                                    "itemStyle": {"color": "#10B981"},
+                                                },
+                                            ],
+                                        }
+                                    ],
+                                }
+                            ).classes("w-full h-[145px]")
                         else:
                             ui.label(res.get("gex_err", "GEX unavailable")).classes(
                                 "text-xs text-[#8B949E]"
@@ -220,6 +291,9 @@ def render_smart_money_view(selected_ticker: str) -> None:
                 ).props("flat dense no-caps").classes(
                     "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
                 )
+                ui.timer(0.05, _load_gex, once=True)
+                ui.timer(0.08, _load_insider_ipo, once=True)
+                ui.timer(0.12, _run_screener, once=True)
 
 
 def render_risk_quant_view(selected_ticker: str) -> None:
@@ -428,3 +502,5 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                 ).props("flat dense no-caps").classes(
                     "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
                 )
+                ui.timer(0.05, _load_risk, once=True)
+                ui.timer(0.10, _load_deep_quant, once=True)

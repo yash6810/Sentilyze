@@ -183,6 +183,46 @@ TERMINAL_CSS = """
   }
   .q-table th {
     font-family: 'JetBrains Mono', monospace !important;
+  }
+  .md-viewer {
+    overflow-x: hidden !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+    color: #CBD5E1 !important;
+  }
+  .md-viewer h1 {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    margin: 0.4rem 0 0.5rem 0 !important;
+    color: #E6EDF3 !important;
+  }
+  .md-viewer h2 {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    margin: 0.75rem 0 0.35rem 0 !important;
+    color: #38BDF8 !important;
+  }
+  .md-viewer h3 {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    margin: 0.5rem 0 0.25rem 0 !important;
+    color: #E6EDF3 !important;
+  }
+  .md-viewer pre, .md-viewer code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    font-size: 11px !important;
+  }
+  .md-viewer table {
+    display: block !important;
+    overflow-x: auto !important;
+    font-size: 11px !important;
+  }
     font-size: 11px !important;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1065,6 +1105,115 @@ def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def build_echart_agent_radar_options(
+    votes: Dict[str, Any], p_up: float
+) -> Dict[str, Any]:
+    """Build an Apache ECharts 5-axis Conviction Radar for the Committee & XGBoost."""
+    axes = [
+        ("Technical", float(votes.get("technical", 0.5)) * 100.0),
+        ("Sentiment", float(votes.get("sentiment", 0.5)) * 100.0),
+        ("Forensic", float(votes.get("forensic", 0.5)) * 100.0),
+        ("Scout", float(votes.get("scout", 0.5)) * 100.0),
+        ("Platt P(up)", float(p_up) * 100.0),
+    ]
+    return {
+        "backgroundColor": "transparent",
+        "tooltip": {
+            "backgroundColor": "#0F131C",
+            "borderColor": "#1E2430",
+            "textStyle": {
+                "color": "#E6EDF3",
+                "fontSize": 11,
+                "fontFamily": "JetBrains Mono",
+            },
+        },
+        "radar": {
+            "indicator": [{"name": name, "max": 100} for name, _ in axes],
+            "radius": "64%",
+            "splitNumber": 4,
+            "axisName": {"color": "#8B949E", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#1E2430"}},
+            "splitArea": {
+                "areaStyle": {"color": ["rgba(18,22,31,0.4)", "rgba(11,14,20,0.4)"]}
+            },
+            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+        },
+        "series": [
+            {
+                "type": "radar",
+                "data": [
+                    {
+                        "value": [round(val, 1) for _, val in axes],
+                        "name": "Committee Conviction",
+                        "symbol": "circle",
+                        "symbolSize": 5,
+                        "lineStyle": {"color": "#10B981", "width": 2},
+                        "itemStyle": {"color": "#10B981"},
+                        "areaStyle": {"color": "rgba(16, 185, 129, 0.22)"},
+                    }
+                ],
+            }
+        ],
+    }
+
+
+def build_echart_equity_options(telemetry: Dict[str, Any]) -> Dict[str, Any]:
+    """Build an Apache ECharts equity curve from Canary portfolio history."""
+    hist = telemetry.get("history", []) or []
+    dates = [str(h.get("date", "")) for h in hist] or ["Day 0"]
+    equities = [round(float(h.get("total_equity", 70000.0)), 2) for h in hist] or [
+        round(float(telemetry.get("total_equity", 70000.0)), 2)
+    ]
+    return {
+        "backgroundColor": "transparent",
+        "tooltip": {
+            "trigger": "axis",
+            "backgroundColor": "#0F131C",
+            "borderColor": "#1E2430",
+            "textStyle": {
+                "color": "#E6EDF3",
+                "fontSize": 11,
+                "fontFamily": "JetBrains Mono",
+            },
+        },
+        "grid": {"left": 56, "right": 18, "top": 14, "bottom": 24},
+        "xAxis": {
+            "type": "category",
+            "data": dates,
+            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisLabel": {"color": "#8B949E", "fontSize": 10},
+        },
+        "yAxis": {
+            "type": "value",
+            "scale": True,
+            "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
+            "axisLabel": {"color": "#8B949E", "fontSize": 10, "formatter": "${value}"},
+        },
+        "series": [
+            {
+                "name": "Canary Equity",
+                "type": "line",
+                "data": equities,
+                "smooth": 0.2,
+                "lineStyle": {"color": "#10B981", "width": 2},
+                "areaStyle": {
+                    "color": {
+                        "type": "linear",
+                        "x": 0,
+                        "y": 0,
+                        "x2": 0,
+                        "y2": 1,
+                        "colorStops": [
+                            {"offset": 0, "color": "rgba(16, 185, 129, 0.25)"},
+                            {"offset": 1, "color": "rgba(11, 14, 20, 0.0)"},
+                        ],
+                    }
+                },
+            }
+        ],
+    }
+
+
 def compute_live_ticker_signal(ticker: str) -> Dict[str, Any]:
     """Run live Platt-XGBoost inference, 4-Agent Committee, Cost Hurdle & XAI importance."""
     xgb_path = MODELS_DIR / f"{ticker}_xgb.json"
@@ -1593,6 +1742,14 @@ def index_page() -> None:
     def handle_key(e: Any) -> None:
         if not e.action.keydown:
             return
+        tab_keys = {
+            "1": "terminal",
+            "2": "universe",
+            "3": "smart_money",
+            "4": "broker",
+            "5": "risk_quant",
+            "6": "brain",
+        }
         if e.key == "/" and state["search_ref"] is not None:
             state["search_ref"].run_method("focus")
         elif e.key == "Escape" and state["search_ref"] is not None:
@@ -1601,6 +1758,11 @@ def index_page() -> None:
             state["search_ref"].set_value("")
             if watchlist_refresh_cb["fn"] is not None:
                 watchlist_refresh_cb["fn"]()
+        elif str(e.key) in tab_keys:
+            switch_view(tab_keys[str(e.key)])
+        elif str(e.key).lower() == "c" and state["view"] == "terminal":
+            state["chart_mode"] = "candles" if state["chart_mode"] == "area" else "area"
+            render_active_view()
 
     ui.keyboard(on_key=handle_key)
 
@@ -2256,19 +2418,14 @@ def index_page() -> None:
                                             "mono-num text-xs text-[#F0F4F8]"
                                         )
 
-                                ui.label("4-AGENT COMMITTEE VOTES").classes(
-                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                                ui.label("Committee Conviction Radar").classes(
+                                    "text-xs font-semibold text-[#E6EDF3] pt-2"
                                 )
-                                for ag_name, ag_val in sig.get("votes", {}).items():
-                                    with ui.row().classes(
-                                        "w-full items-center justify-between py-1 ruled-row"
-                                    ):
-                                        ui.label(ag_name.title()).classes(
-                                            "text-[11px] text-[#8B949E]"
-                                        )
-                                        ui.label(f"{float(ag_val):.3f}").classes(
-                                            "mono-num text-[11px] text-[#38BDF8]"
-                                        )
+                                ui.echart(
+                                    build_echart_agent_radar_options(
+                                        sig.get("votes", {}), sig["p_up"]
+                                    )
+                                ).classes("w-full h-[210px]")
 
                                 ui.label("TOP XAI FEATURE DRIVERS (GAIN)").classes(
                                     "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
@@ -2387,75 +2544,69 @@ def index_page() -> None:
 
     def _render_models_view() -> None:
         with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-4 animate-enter"):
-            ui.label(
-                f"CERTIFIED PRODUCTION UNIVERSE ({len(watchlist_rows)} MODELS · 36 EQUITIES + 3 CRYPTO)"
-            ).classes("mono-num text-xs font-semibold tracking-wider text-[#F0F4F8]")
-            ui.table(
-                columns=[
-                    {
-                        "name": "ticker",
-                        "label": "Ticker",
-                        "field": "ticker",
+            with ui.row().classes("w-full items-center justify-between"):
+                ui.label(
+                    f"Certified Production Universe ({len(watchlist_rows)} Models · 40 Equities + 5 Crypto)"
+                ).classes("text-sm font-semibold text-[#E6EDF3]")
+                ui.label("Click any row to open chart").classes(
+                    "mono-num text-[11px] text-[#8B949E]"
+                )
+            grid_rows = [
+                {
+                    "ticker": r["ticker"],
+                    "sector": r["sector"],
+                    "close": round(float(r["close"]), 2),
+                    "pct_1d": round(float(r["pct_1d"]), 2),
+                    "brier": round(float(r["brier"]), 4),
+                    "ece": round(float(r["ece"]), 4),
+                    "overfit_gap": round(float(r.get("overfit_gap", 0.0)), 4),
+                    "guard": "PASS" if r.get("overfit_ok", True) else "FLAG",
+                    "bt_pnl": round(float(r["bt_pnl"]), 2),
+                    "sha": r["sha"],
+                }
+                for r in watchlist_rows
+            ]
+            grid = ui.aggrid(
+                {
+                    "defaultColDef": {
                         "sortable": True,
+                        "filter": True,
+                        "resizable": True,
                     },
-                    {
-                        "name": "sector",
-                        "label": "Sector",
-                        "field": "sector",
-                        "sortable": True,
-                    },
-                    {
-                        "name": "close",
-                        "label": "Close ($)",
-                        "field": "close",
-                        "sortable": True,
-                    },
-                    {
-                        "name": "pct_1d",
-                        "label": "1D %",
-                        "field": "pct_1d",
-                        "sortable": True,
-                    },
-                    {
-                        "name": "brier",
-                        "label": "OOF Brier",
-                        "field": "brier",
-                        "sortable": True,
-                    },
-                    {
-                        "name": "ece",
-                        "label": "OOF ECE",
-                        "field": "ece",
-                        "sortable": True,
-                    },
-                    {
-                        "name": "slope_a",
-                        "label": "Platt A",
-                        "field": "slope_a",
-                        "sortable": True,
-                    },
-                    {
-                        "name": "bt_pnl",
-                        "label": "BT Net P&L",
-                        "field": "bt_pnl",
-                        "sortable": True,
-                    },
-                    {"name": "sha", "label": "XGB SHA-256", "field": "sha"},
-                ],
-                rows=[
-                    {
-                        **r,
-                        "close": f"{r['close']:,.2f}",
-                        "pct_1d": f"{r['pct_1d']:+.2f}%",
-                        "brier": f"{r['brier']:.4f}",
-                        "ece": f"{r['ece']:.4f}",
-                        "slope_a": f"{r['slope_a']:.4f}",
-                        "bt_pnl": f"${r['bt_pnl']:+,.2f}",
-                    }
-                    for r in watchlist_rows
-                ],
-                pagination=15,
-            ).classes("w-full")
+                    "columnDefs": [
+                        {"headerName": "Ticker", "field": "ticker", "width": 100},
+                        {"headerName": "Sector", "field": "sector", "width": 125},
+                        {"headerName": "Close ($)", "field": "close", "width": 110},
+                        {"headerName": "1D %", "field": "pct_1d", "width": 95},
+                        {"headerName": "OOF Brier", "field": "brier", "width": 110},
+                        {"headerName": "OOF ECE", "field": "ece", "width": 105},
+                        {
+                            "headerName": "Overfit Gap",
+                            "field": "overfit_gap",
+                            "width": 115,
+                        },
+                        {"headerName": "Guard", "field": "guard", "width": 95},
+                        {
+                            "headerName": "BT Net P&L ($)",
+                            "field": "bt_pnl",
+                            "width": 135,
+                        },
+                        {"headerName": "XGB SHA-256", "field": "sha", "width": 140},
+                    ],
+                    "rowData": grid_rows,
+                    "pagination": True,
+                    "paginationPageSize": 15,
+                },
+                theme="balham-dark",
+            ).classes("w-full h-[560px]")
+
+            def _on_row_click(e: Any) -> None:
+                tk = (e.args or {}).get("data", {}).get("ticker")
+                if tk:
+                    state["ticker"] = tk
+                    switch_view("terminal")
+
+            grid.on("cellClicked", _on_row_click)
 
     def _render_broker_view() -> None:
         with ui.column().classes("w-full max-w-6xl mx-auto p-6 gap-6 animate-enter"):
@@ -2463,6 +2614,15 @@ def index_page() -> None:
             blotter = load_canary_trade_blotter()
             alpaca_box = ui.column().classes("w-full gap-3")
             scan_box_holder: Dict[str, Any] = {"el": None}
+            with ui.column().classes(
+                "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+            ):
+                ui.label("Canary v4.1 Equity Curve").classes(
+                    "text-xs font-semibold text-[#E6EDF3]"
+                )
+                ui.echart(build_echart_equity_options(telemetry)).classes(
+                    "w-full h-[175px]"
+                )
 
             with ui.row().classes("w-full items-center justify-between"):
                 ui.label("ALPACA PAPER EXECUTION DESK (PA3NFG0UWP3R)").classes(
@@ -2931,7 +3091,7 @@ def index_page() -> None:
                     paper_md = ui.markdown(
                         read_research_paper(default_paper) if default_paper else ""
                     ).classes(
-                        "w-full h-[310px] overflow-y-auto p-3 border border-white/[0.07] rounded-xl text-xs"
+                        "md-viewer w-full h-[310px] overflow-y-auto p-3 bg-[#0F131C] border border-[#1E2430] rounded text-xs"
                     )
                     paper_sel.on_value_change(
                         lambda e: paper_md.set_content(read_research_paper(e.value))
