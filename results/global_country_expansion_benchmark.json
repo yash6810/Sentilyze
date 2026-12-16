@@ -1,0 +1,818 @@
+{
+  "baseline_36": {
+    "name": "Baseline_36",
+    "final_equity": 125220.48,
+    "net_pnl": 55220.48,
+    "total_return_pct": 78.89,
+    "max_drawdown_pct": -19.04,
+    "sharpe_ratio": 1.059,
+    "sortino_ratio": 1.3452,
+    "win_rate_pct": 39.64,
+    "total_trades": 840,
+    "total_friction": 22191.25,
+    "per_ticker": {
+      "SLV": {
+        "net_pnl": 12966.12,
+        "trades": 45,
+        "win_rate_pct": 57.78
+      },
+      "CVX": {
+        "net_pnl": 7895.94,
+        "trades": 51,
+        "win_rate_pct": 43.14
+      },
+      "KLAC": {
+        "net_pnl": 7417.62,
+        "trades": 50,
+        "win_rate_pct": 42.0
+      },
+      "BBIO": {
+        "net_pnl": 7086.11,
+        "trades": 13,
+        "win_rate_pct": 38.46
+      },
+      "AMZN": {
+        "net_pnl": 6303.43,
+        "trades": 44,
+        "win_rate_pct": 38.64
+      },
+      "LRCX": {
+        "net_pnl": 5842.48,
+        "trades": 19,
+        "win_rate_pct": 42.11
+      },
+      "GLD": {
+        "net_pnl": 4602.01,
+        "trades": 17,
+        "win_rate_pct": 58.82
+      },
+      "RTX": {
+        "net_pnl": 4535.59,
+        "trades": 18,
+        "win_rate_pct": 44.44
+      },
+      "AAPL": {
+        "net_pnl": 4002.03,
+        "trades": 21,
+        "win_rate_pct": 42.86
+      },
+      "ETN": {
+        "net_pnl": 3804.81,
+        "trades": 40,
+        "win_rate_pct": 40.0
+      },
+      "ANET": {
+        "net_pnl": 3534.73,
+        "trades": 24,
+        "win_rate_pct": 41.67
+      },
+      "BAC": {
+        "net_pnl": 2280.68,
+        "trades": 58,
+        "win_rate_pct": 44.83
+      },
+      "BLK": {
+        "net_pnl": 2231.1,
+        "trades": 6,
+        "win_rate_pct": 50.0
+      },
+      "NEE": {
+        "net_pnl": 2216.21,
+        "trades": 4,
+        "win_rate_pct": 75.0
+      },
+      "PANW": {
+        "net_pnl": 2206.01,
+        "trades": 18,
+        "win_rate_pct": 61.11
+      },
+      "XOM": {
+        "net_pnl": 2043.98,
+        "trades": 28,
+        "win_rate_pct": 32.14
+      },
+      "TMO": {
+        "net_pnl": 788.41,
+        "trades": 2,
+        "win_rate_pct": 50.0
+      },
+      "MRK": {
+        "net_pnl": 493.46,
+        "trades": 14,
+        "win_rate_pct": 28.57
+      },
+      "SHOP": {
+        "net_pnl": 288.02,
+        "trades": 14,
+        "win_rate_pct": 35.71
+      },
+      "LIN": {
+        "net_pnl": 255.95,
+        "trades": 27,
+        "win_rate_pct": 29.63
+      },
+      "UNH": {
+        "net_pnl": 166.85,
+        "trades": 1,
+        "win_rate_pct": 100.0
+      },
+      "CRM": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "LEU": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "EEM": {
+        "net_pnl": -0.12,
+        "trades": 12,
+        "win_rate_pct": 33.33
+      },
+      "GOOGL": {
+        "net_pnl": -661.66,
+        "trades": 6,
+        "win_rate_pct": 33.33
+      },
+      "CAT": {
+        "net_pnl": -707.59,
+        "trades": 20,
+        "win_rate_pct": 30.0
+      },
+      "META": {
+        "net_pnl": -877.02,
+        "trades": 13,
+        "win_rate_pct": 38.46
+      },
+      "JPM": {
+        "net_pnl": -1261.12,
+        "trades": 38,
+        "win_rate_pct": 36.84
+      },
+      "MSFT": {
+        "net_pnl": -1445.03,
+        "trades": 18,
+        "win_rate_pct": 22.22
+      },
+      "ASX": {
+        "net_pnl": -2389.28,
+        "trades": 78,
+        "win_rate_pct": 42.31
+      },
+      "AVGO": {
+        "net_pnl": -2437.21,
+        "trades": 15,
+        "win_rate_pct": 46.67
+      },
+      "NVDA": {
+        "net_pnl": -2900.64,
+        "trades": 22,
+        "win_rate_pct": 36.36
+      },
+      "MU": {
+        "net_pnl": -3037.75,
+        "trades": 29,
+        "win_rate_pct": 27.59
+      },
+      "GS": {
+        "net_pnl": -3203.02,
+        "trades": 48,
+        "win_rate_pct": 29.17
+      },
+      "AMD": {
+        "net_pnl": -3797.33,
+        "trades": 11,
+        "win_rate_pct": 9.09
+      },
+      "LLY": {
+        "net_pnl": -3830.33,
+        "trades": 16,
+        "win_rate_pct": 25.0
+      }
+    }
+  },
+  "all_candidates": {
+    "name": "All_56",
+    "final_equity": 77439.96,
+    "net_pnl": 7439.96,
+    "total_return_pct": 10.63,
+    "max_drawdown_pct": -17.01,
+    "sharpe_ratio": 0.2399,
+    "sortino_ratio": 0.3054,
+    "win_rate_pct": 36.68,
+    "total_trades": 965,
+    "total_friction": 18896.0,
+    "per_ticker": {
+      "SLV": {
+        "net_pnl": 5773.53,
+        "trades": 43,
+        "win_rate_pct": 51.16
+      },
+      "CVX": {
+        "net_pnl": 4638.02,
+        "trades": 42,
+        "win_rate_pct": 45.24
+      },
+      "BAC": {
+        "net_pnl": 4570.61,
+        "trades": 52,
+        "win_rate_pct": 42.31
+      },
+      "KLAC": {
+        "net_pnl": 4233.82,
+        "trades": 32,
+        "win_rate_pct": 37.5
+      },
+      "GLD": {
+        "net_pnl": 3541.71,
+        "trades": 18,
+        "win_rate_pct": 61.11
+      },
+      "RTX": {
+        "net_pnl": 3200.77,
+        "trades": 14,
+        "win_rate_pct": 50.0
+      },
+      "AAPL": {
+        "net_pnl": 2458.64,
+        "trades": 15,
+        "win_rate_pct": 46.67
+      },
+      "LIN": {
+        "net_pnl": 2178.09,
+        "trades": 25,
+        "win_rate_pct": 36.0
+      },
+      "EWT": {
+        "net_pnl": 2116.57,
+        "trades": 48,
+        "win_rate_pct": 43.75
+      },
+      "ETN": {
+        "net_pnl": 1786.71,
+        "trades": 31,
+        "win_rate_pct": 41.94
+      },
+      "TMO": {
+        "net_pnl": 1778.82,
+        "trades": 2,
+        "win_rate_pct": 100.0
+      },
+      "LRCX": {
+        "net_pnl": 1164.17,
+        "trades": 12,
+        "win_rate_pct": 50.0
+      },
+      "AMZN": {
+        "net_pnl": 919.79,
+        "trades": 39,
+        "win_rate_pct": 35.9
+      },
+      "META": {
+        "net_pnl": 910.18,
+        "trades": 7,
+        "win_rate_pct": 42.86
+      },
+      "VST": {
+        "net_pnl": 843.1,
+        "trades": 9,
+        "win_rate_pct": 33.33
+      },
+      "BLK": {
+        "net_pnl": 757.23,
+        "trades": 6,
+        "win_rate_pct": 33.33
+      },
+      "PANW": {
+        "net_pnl": 739.71,
+        "trades": 11,
+        "win_rate_pct": 45.45
+      },
+      "NEE": {
+        "net_pnl": 664.85,
+        "trades": 3,
+        "win_rate_pct": 66.67
+      },
+      "ASX": {
+        "net_pnl": 429.59,
+        "trades": 78,
+        "win_rate_pct": 43.59
+      },
+      "ORCL": {
+        "net_pnl": 377.6,
+        "trades": 2,
+        "win_rate_pct": 50.0
+      },
+      "NFLX": {
+        "net_pnl": 335.04,
+        "trades": 3,
+        "win_rate_pct": 33.33
+      },
+      "MRK": {
+        "net_pnl": 320.26,
+        "trades": 13,
+        "win_rate_pct": 30.77
+      },
+      "GE": {
+        "net_pnl": 203.16,
+        "trades": 27,
+        "win_rate_pct": 25.93
+      },
+      "SHOP": {
+        "net_pnl": 130.79,
+        "trades": 13,
+        "win_rate_pct": 30.77
+      },
+      "LEU": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "INDA": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "TSM": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "ASML": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "CRM": {
+        "net_pnl": -10.98,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "GOOGL": {
+        "net_pnl": -62.14,
+        "trades": 5,
+        "win_rate_pct": 20.0
+      },
+      "HWM": {
+        "net_pnl": -64.81,
+        "trades": 27,
+        "win_rate_pct": 25.93
+      },
+      "EWY": {
+        "net_pnl": -213.54,
+        "trades": 27,
+        "win_rate_pct": 37.04
+      },
+      "EWZ": {
+        "net_pnl": -289.32,
+        "trades": 8,
+        "win_rate_pct": 50.0
+      },
+      "UNH": {
+        "net_pnl": -404.25,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "BBIO": {
+        "net_pnl": -627.4,
+        "trades": 11,
+        "win_rate_pct": 45.45
+      },
+      "MU": {
+        "net_pnl": -646.98,
+        "trades": 19,
+        "win_rate_pct": 31.58
+      },
+      "EEM": {
+        "net_pnl": -690.81,
+        "trades": 15,
+        "win_rate_pct": 33.33
+      },
+      "EWA": {
+        "net_pnl": -708.17,
+        "trades": 11,
+        "win_rate_pct": 18.18
+      },
+      "FXI": {
+        "net_pnl": -740.16,
+        "trades": 7,
+        "win_rate_pct": 28.57
+      },
+      "GS": {
+        "net_pnl": -750.73,
+        "trades": 37,
+        "win_rate_pct": 32.43
+      },
+      "JPM": {
+        "net_pnl": -817.55,
+        "trades": 30,
+        "win_rate_pct": 36.67
+      },
+      "ANET": {
+        "net_pnl": -843.29,
+        "trades": 19,
+        "win_rate_pct": 31.58
+      },
+      "EWU": {
+        "net_pnl": -1193.4,
+        "trades": 6,
+        "win_rate_pct": 16.67
+      },
+      "EWC": {
+        "net_pnl": -1209.66,
+        "trades": 39,
+        "win_rate_pct": 30.77
+      },
+      "EWJ": {
+        "net_pnl": -1246.38,
+        "trades": 11,
+        "win_rate_pct": 18.18
+      },
+      "EWG": {
+        "net_pnl": -1779.03,
+        "trades": 7,
+        "win_rate_pct": 14.29
+      },
+      "NVDA": {
+        "net_pnl": -1913.96,
+        "trades": 12,
+        "win_rate_pct": 41.67
+      },
+      "AMD": {
+        "net_pnl": -1931.56,
+        "trades": 4,
+        "win_rate_pct": 0.0
+      },
+      "LLY": {
+        "net_pnl": -1944.0,
+        "trades": 8,
+        "win_rate_pct": 12.5
+      },
+      "MSFT": {
+        "net_pnl": -1991.34,
+        "trades": 15,
+        "win_rate_pct": 20.0
+      },
+      "PLTR": {
+        "net_pnl": -2045.47,
+        "trades": 5,
+        "win_rate_pct": 0.0
+      },
+      "AVGO": {
+        "net_pnl": -2173.4,
+        "trades": 9,
+        "win_rate_pct": 44.44
+      },
+      "XOM": {
+        "net_pnl": -2722.22,
+        "trades": 27,
+        "win_rate_pct": 29.63
+      },
+      "VRT": {
+        "net_pnl": -3000.72,
+        "trades": 25,
+        "win_rate_pct": 32.0
+      },
+      "CRWD": {
+        "net_pnl": -3415.89,
+        "trades": 20,
+        "win_rate_pct": 15.0
+      },
+      "CAT": {
+        "net_pnl": -3548.11,
+        "trades": 14,
+        "win_rate_pct": 28.57
+      }
+    }
+  },
+  "baseline_36_plus_winners": {
+    "name": "Baseline_36_Plus_Winners",
+    "final_equity": 101780.6,
+    "net_pnl": 31780.6,
+    "total_return_pct": 45.4,
+    "max_drawdown_pct": -17.5,
+    "sharpe_ratio": 0.7074,
+    "sortino_ratio": 0.8568,
+    "win_rate_pct": 39.46,
+    "total_trades": 887,
+    "total_friction": 20928.38,
+    "per_ticker": {
+      "CVX": {
+        "net_pnl": 5710.94,
+        "trades": 46,
+        "win_rate_pct": 43.48
+      },
+      "KLAC": {
+        "net_pnl": 5252.95,
+        "trades": 50,
+        "win_rate_pct": 34.0
+      },
+      "BBIO": {
+        "net_pnl": 4837.85,
+        "trades": 11,
+        "win_rate_pct": 54.55
+      },
+      "BAC": {
+        "net_pnl": 4746.73,
+        "trades": 55,
+        "win_rate_pct": 47.27
+      },
+      "SLV": {
+        "net_pnl": 4580.97,
+        "trades": 46,
+        "win_rate_pct": 52.17
+      },
+      "RTX": {
+        "net_pnl": 3879.31,
+        "trades": 18,
+        "win_rate_pct": 44.44
+      },
+      "AAPL": {
+        "net_pnl": 3439.15,
+        "trades": 19,
+        "win_rate_pct": 42.11
+      },
+      "LRCX": {
+        "net_pnl": 3313.12,
+        "trades": 17,
+        "win_rate_pct": 41.18
+      },
+      "GLD": {
+        "net_pnl": 3277.66,
+        "trades": 17,
+        "win_rate_pct": 58.82
+      },
+      "AMZN": {
+        "net_pnl": 3091.94,
+        "trades": 42,
+        "win_rate_pct": 42.86
+      },
+      "ETN": {
+        "net_pnl": 2675.88,
+        "trades": 40,
+        "win_rate_pct": 42.5
+      },
+      "NEE": {
+        "net_pnl": 2009.95,
+        "trades": 5,
+        "win_rate_pct": 60.0
+      },
+      "TMO": {
+        "net_pnl": 1810.56,
+        "trades": 2,
+        "win_rate_pct": 100.0
+      },
+      "PANW": {
+        "net_pnl": 1392.5,
+        "trades": 13,
+        "win_rate_pct": 69.23
+      },
+      "EWT": {
+        "net_pnl": 1276.62,
+        "trades": 53,
+        "win_rate_pct": 41.51
+      },
+      "JPM": {
+        "net_pnl": 943.91,
+        "trades": 35,
+        "win_rate_pct": 42.86
+      },
+      "AVGO": {
+        "net_pnl": 718.13,
+        "trades": 12,
+        "win_rate_pct": 41.67
+      },
+      "META": {
+        "net_pnl": 701.62,
+        "trades": 9,
+        "win_rate_pct": 44.44
+      },
+      "GOOGL": {
+        "net_pnl": 573.44,
+        "trades": 6,
+        "win_rate_pct": 16.67
+      },
+      "XOM": {
+        "net_pnl": 526.34,
+        "trades": 28,
+        "win_rate_pct": 32.14
+      },
+      "NFLX": {
+        "net_pnl": 415.96,
+        "trades": 3,
+        "win_rate_pct": 33.33
+      },
+      "BLK": {
+        "net_pnl": 238.49,
+        "trades": 5,
+        "win_rate_pct": 40.0
+      },
+      "EEM": {
+        "net_pnl": 203.34,
+        "trades": 13,
+        "win_rate_pct": 30.77
+      },
+      "SHOP": {
+        "net_pnl": 45.06,
+        "trades": 12,
+        "win_rate_pct": 41.67
+      },
+      "CRM": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "LEU": {
+        "net_pnl": 0.0,
+        "trades": 0,
+        "win_rate_pct": 0.0
+      },
+      "VST": {
+        "net_pnl": -39.39,
+        "trades": 10,
+        "win_rate_pct": 30.0
+      },
+      "MRK": {
+        "net_pnl": -49.57,
+        "trades": 14,
+        "win_rate_pct": 28.57
+      },
+      "UNH": {
+        "net_pnl": -57.76,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "LIN": {
+        "net_pnl": -216.74,
+        "trades": 27,
+        "win_rate_pct": 29.63
+      },
+      "ORCL": {
+        "net_pnl": -521.96,
+        "trades": 1,
+        "win_rate_pct": 0.0
+      },
+      "ANET": {
+        "net_pnl": -693.69,
+        "trades": 21,
+        "win_rate_pct": 42.86
+      },
+      "CAT": {
+        "net_pnl": -1347.76,
+        "trades": 18,
+        "win_rate_pct": 27.78
+      },
+      "AMD": {
+        "net_pnl": -1708.58,
+        "trades": 9,
+        "win_rate_pct": 22.22
+      },
+      "MU": {
+        "net_pnl": -1771.75,
+        "trades": 26,
+        "win_rate_pct": 34.62
+      },
+      "GS": {
+        "net_pnl": -1818.26,
+        "trades": 45,
+        "win_rate_pct": 28.89
+      },
+      "MSFT": {
+        "net_pnl": -1990.01,
+        "trades": 16,
+        "win_rate_pct": 25.0
+      },
+      "ASX": {
+        "net_pnl": -2315.28,
+        "trades": 76,
+        "win_rate_pct": 39.47
+      },
+      "GE": {
+        "net_pnl": -3766.08,
+        "trades": 32,
+        "win_rate_pct": 31.25
+      },
+      "LLY": {
+        "net_pnl": -3809.77,
+        "trades": 14,
+        "win_rate_pct": 14.29
+      },
+      "NVDA": {
+        "net_pnl": -4496.79,
+        "trades": 20,
+        "win_rate_pct": 40.0
+      }
+    }
+  },
+  "winning_additions": [
+    "EWT",
+    "ORCL",
+    "NFLX",
+    "GE",
+    "VST"
+  ],
+  "candidate_breakdown": {
+    "EWJ": {
+      "net_pnl": -1246.38,
+      "trades": 11,
+      "win_rate_pct": 18.18
+    },
+    "EWZ": {
+      "net_pnl": -289.32,
+      "trades": 8,
+      "win_rate_pct": 50.0
+    },
+    "INDA": {
+      "net_pnl": 0.0,
+      "trades": 0,
+      "win_rate_pct": 0.0
+    },
+    "FXI": {
+      "net_pnl": -740.16,
+      "trades": 7,
+      "win_rate_pct": 28.57
+    },
+    "EWG": {
+      "net_pnl": -1779.03,
+      "trades": 7,
+      "win_rate_pct": 14.29
+    },
+    "EWU": {
+      "net_pnl": -1193.4,
+      "trades": 6,
+      "win_rate_pct": 16.67
+    },
+    "EWY": {
+      "net_pnl": -213.54,
+      "trades": 27,
+      "win_rate_pct": 37.04
+    },
+    "EWT": {
+      "net_pnl": 2116.57,
+      "trades": 48,
+      "win_rate_pct": 43.75
+    },
+    "EWA": {
+      "net_pnl": -708.17,
+      "trades": 11,
+      "win_rate_pct": 18.18
+    },
+    "EWC": {
+      "net_pnl": -1209.66,
+      "trades": 39,
+      "win_rate_pct": 30.77
+    },
+    "ORCL": {
+      "net_pnl": 377.6,
+      "trades": 2,
+      "win_rate_pct": 50.0
+    },
+    "PLTR": {
+      "net_pnl": -2045.47,
+      "trades": 5,
+      "win_rate_pct": 0.0
+    },
+    "NFLX": {
+      "net_pnl": 335.04,
+      "trades": 3,
+      "win_rate_pct": 33.33
+    },
+    "CRWD": {
+      "net_pnl": -3415.89,
+      "trades": 20,
+      "win_rate_pct": 15.0
+    },
+    "GE": {
+      "net_pnl": 203.16,
+      "trades": 27,
+      "win_rate_pct": 25.93
+    },
+    "TSM": {
+      "net_pnl": 0.0,
+      "trades": 0,
+      "win_rate_pct": 0.0
+    },
+    "ASML": {
+      "net_pnl": 0.0,
+      "trades": 0,
+      "win_rate_pct": 0.0
+    },
+    "HWM": {
+      "net_pnl": -64.81,
+      "trades": 27,
+      "win_rate_pct": 25.93
+    },
+    "VRT": {
+      "net_pnl": -3000.72,
+      "trades": 25,
+      "win_rate_pct": 32.0
+    },
+    "VST": {
+      "net_pnl": 843.1,
+      "trades": 9,
+      "win_rate_pct": 33.33
+    }
+  }
+}

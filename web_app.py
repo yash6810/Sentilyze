@@ -23,9 +23,12 @@ import json
 import math
 import os
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List
 
+import defusedxml.ElementTree as ET
 import pandas as pd
 import plotly.graph_objects as go
 import xgboost as xgb
@@ -708,6 +711,118 @@ def load_canary_trade_blotter() -> List[Dict[str, Any]]:
     return df.tail(50).iloc[::-1].fillna("").to_dict(orient="records")
 
 
+def load_agent_brain_state() -> Dict[str, Any]:
+    """Load live agent execution log, learning memory, committee weights, and Reddit findings."""
+    out: Dict[str, Any] = {
+        "execution_log": {},
+        "learning_memory": {},
+        "committee_weights": {},
+        "reddit_signals": {},
+    }
+    mapping = [
+        ("execution_log", Path("results/autonomous_execution_log.json")),
+        ("learning_memory", Path("results/agent_learning_memory.json")),
+        ("committee_weights", Path("results/agent_memory/committee_weights.json")),
+        ("reddit_signals", Path("results/reddit_mined_signals_latest.json")),
+    ]
+    for key, path in mapping:
+        if path.exists():
+            try:
+                out[key] = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                out[key] = {}
+    return out
+
+
+def list_research_papers() -> List[str]:
+    """Return sorted list of internal quant research markdown reports."""
+    docs_dir = Path("docs/research")
+    if not docs_dir.exists():
+        return []
+    return sorted([p.name for p in docs_dir.glob("*.md")])
+
+
+def read_research_paper(filename: str) -> str:
+    """Safely read an internal markdown research report from docs/research/."""
+    safe_name = Path(filename).name
+    target = Path("docs/research") / safe_name
+    if not target.exists():
+        return "Report not found."
+    return target.read_text(encoding="utf-8", errors="ignore")
+
+
+def search_arxiv_papers(query: str, max_results: int = 6) -> List[Dict[str, str]]:
+    """Query arXiv public Atom API safely with defusedxml for quant finance papers."""
+    q_encoded = urllib.parse.quote(
+        query.strip() or "quantitative trading machine learning"
+    )
+    url = (
+        f"https://export.arxiv.org/api/query?search_query=all:{q_encoded}"
+        f"&start=0&max_results={max_results}&sortBy=relevance&sortOrder=descending"
+    )
+    req = urllib.request.Request(url, headers={"User-Agent": "Sentilyze-QuantOS/4.1"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        xml_bytes = resp.read()
+    root = ET.fromstring(xml_bytes)
+    ns = {"atom": "http://www.w3.org/2005/Atom"}
+    papers: List[Dict[str, str]] = []
+    for entry in root.findall("atom:entry", ns):
+        title = (entry.findtext("atom:title", "", ns) or "").strip().replace("\n", " ")
+        summary = (
+            (entry.findtext("atom:summary", "", ns) or "").strip().replace("\n", " ")
+        )
+        published = (entry.findtext("atom:published", "", ns) or "")[:10]
+        link = (entry.findtext("atom:id", "", ns) or "").strip()
+        authors = [
+            (a.findtext("atom:name", "", ns) or "").strip()
+            for a in entry.findall("atom:author", ns)[:3]
+        ]
+        papers.append(
+            {
+                "title": title,
+                "authors": ", ".join(authors),
+                "published": published,
+                "url": link,
+                "summary": summary[:320] + ("..." if len(summary) > 320 else ""),
+            }
+        )
+    return papers
+
+
+def fetch_fundamentals_and_insider(ticker: str) -> Dict[str, Any]:
+    """Fetch Piotroski F-Score, Altman Z-Score, DCF, Beneish M-Score & Form 4 Insider conviction."""
+    if ticker in CRYPTO_PRODUCTION_TICKERS:
+        return {"available": False, "reason": "Fundamentals apply to equities only."}
+    out: Dict[str, Any] = {"available": True, "ticker": ticker}
+    try:
+        from src.fundamental_valuation import (
+            calculate_altman_z_score,
+            calculate_dcf_fair_value,
+            calculate_piotroski_f_score,
+            fetch_financial_statements,
+        )
+
+        fin = fetch_financial_statements(ticker)
+        out["piotroski"] = calculate_piotroski_f_score(ticker, fin)
+        out["altman"] = calculate_altman_z_score(ticker, fin)
+        out["dcf"] = calculate_dcf_fair_value(ticker, fin)
+    except Exception as exc:
+        out["fundamental_error"] = str(exc)
+    try:
+        from src.forensic_accounting import calculate_beneish_m_score
+
+        out["beneish"] = calculate_beneish_m_score(ticker)
+    except Exception as exc:
+        out["beneish_error"] = str(exc)
+    try:
+        from src.insider_signals import calculate_insider_conviction_score
+
+        out["insider"] = calculate_insider_conviction_score(ticker, days_back=90)
+    except Exception as exc:
+        out["insider_error"] = str(exc)
+    return out
+
+
 def run_canary_dry_run_scan() -> List[Dict[str, Any]]:
     """Execute CanaryAutonomousTrader(dry_run=True) across all 36 equities."""
     from src.canary_trader import CanaryAutonomousTrader
@@ -889,6 +1004,7 @@ def index_page() -> None:
         "dock_tab": "desk",
         "search_ref": None,
         "signal_cache": {},
+        "fund_cache": {},
     }
 
     # --- 1. SEAMLESS TOP NAVIGATION BAR ---
@@ -948,6 +1064,7 @@ def index_page() -> None:
                     ("terminal", "Workspace"),
                     ("universe", f"Universe ({len(watchlist_rows)})"),
                     ("broker", "Execution"),
+                    ("brain", "Agent Brain & Papers"),
                 ]:
                     btn = ui.button(label, on_click=lambda k=key: switch_view(k)).props(
                         "flat dense no-caps"
@@ -1033,8 +1150,10 @@ def index_page() -> None:
                 _render_fluid_workspace()
             elif state["view"] == "universe":
                 _render_models_view()
-            else:
+            elif state["view"] == "broker":
                 _render_broker_view()
+            else:
+                _render_agent_brain_view()
 
     def _render_fluid_workspace() -> None:
         with ui.element("div").classes(
@@ -1349,6 +1468,12 @@ def index_page() -> None:
                     state["signal_cache"][t] = sig
                     render_dock()
 
+                async def load_fundamentals_async() -> None:
+                    t = state["ticker"]
+                    f_data = await run.io_bound(fetch_fundamentals_and_insider, t)
+                    state["fund_cache"][t] = f_data
+                    render_dock()
+
                 async def refresh_alpaca_cache() -> None:
                     alpaca_cache["snap"] = await run.io_bound(fetch_alpaca_snapshot)
                     if state["dock_tab"] == "desk":
@@ -1505,11 +1630,70 @@ def index_page() -> None:
                                 ui.label(f"ALPHA & COMMITTEE — {t}").classes(
                                     "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E]"
                                 )
-                                ui.button(
-                                    "Scan Signal", on_click=scan_live_signal
-                                ).props("flat dense no-caps").classes(
-                                    "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981]"
-                                )
+                                with ui.row().classes("items-center gap-1"):
+                                    ui.button(
+                                        "Fundamentals", on_click=load_fundamentals_async
+                                    ).props("flat dense no-caps").classes(
+                                        "btn-tactile text-[10px] px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                                    )
+                                    ui.button(
+                                        "Scan Signal", on_click=scan_live_signal
+                                    ).props("flat dense no-caps").classes(
+                                        "btn-tactile text-[10px] px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981]"
+                                    )
+
+                            fund = state["fund_cache"].get(t)
+                            if fund:
+                                if not fund.get("available"):
+                                    ui.label(fund.get("reason", "")).classes(
+                                        "mono-num text-[10px] text-[#8B949E]"
+                                    )
+                                else:
+                                    p_score = fund.get("piotroski", {}).get(
+                                        "f_score", "N/A"
+                                    )
+                                    z_score = fund.get("altman", {}).get(
+                                        "z_score", "N/A"
+                                    )
+                                    dcf_val = fund.get("dcf", {}).get(
+                                        "intrinsic_value", None
+                                    )
+                                    m_score = fund.get("beneish", {}).get(
+                                        "m_score", "N/A"
+                                    )
+                                    ins_score = fund.get("insider", {}).get(
+                                        "conviction_score", "N/A"
+                                    )
+                                    ui.label("FUNDAMENTALS & INSIDER RADAR").classes(
+                                        "mono-num text-[10px] font-semibold tracking-wider text-[#38BDF8] pt-1"
+                                    )
+                                    for f_lbl, f_val in [
+                                        (
+                                            "Piotroski F / Altman Z",
+                                            f"{p_score} / {z_score}",
+                                        ),
+                                        (
+                                            "DCF Intrinsic Value",
+                                            (
+                                                f"${float(dcf_val):,.2f}"
+                                                if dcf_val
+                                                else "N/A"
+                                            ),
+                                        ),
+                                        (
+                                            "Beneish M / Form 4 Insider",
+                                            f"{m_score} / {ins_score}",
+                                        ),
+                                    ]:
+                                        with ui.row().classes(
+                                            "w-full items-center justify-between py-1 ruled-row"
+                                        ):
+                                            ui.label(f_lbl).classes(
+                                                "text-[11px] text-[#8B949E]"
+                                            )
+                                            ui.label(str(f_val)).classes(
+                                                "mono-num text-[11px] text-[#F0F4F8]"
+                                            )
 
                             sig = state["signal_cache"].get(t)
                             if sig and sig.get("available"):
@@ -1895,6 +2079,321 @@ def index_page() -> None:
                 ui.label("No Canary trades executed yet (Bear Shield active).").classes(
                     "text-xs text-[#8B949E]"
                 )
+
+            # 24/7 Crypto Production Signals + Crisis Stress Test
+            stress_box = ui.column().classes(
+                "w-full gap-2 pt-3 border-t border-white/[0.07]"
+            )
+            with stress_box:
+                with ui.row().classes("w-full items-center justify-between"):
+                    ui.label("PORTFOLIO CRISIS STRESS & 24/7 CRYPTO SIGNALS").classes(
+                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                    )
+                    with ui.row().classes("items-center gap-2"):
+                        crypto_out = ui.column().classes("w-full gap-1")
+
+                        async def run_crypto_scan() -> None:
+                            crypto_out.clear()
+                            with crypto_out:
+                                ui.label(
+                                    "Scanning 24/7 Platt-calibrated crypto models..."
+                                ).classes("mono-num text-xs text-[#38BDF8]")
+                            sigs = []
+                            for ct in CRYPTO_PRODUCTION_TICKERS:
+                                sigs.append(
+                                    await run.io_bound(compute_live_ticker_signal, ct)
+                                )
+                            crypto_out.clear()
+                            with crypto_out:
+                                for s in sigs:
+                                    if s.get("available"):
+                                        with ui.row().classes(
+                                            "w-full items-center justify-between py-1.5 ruled-row"
+                                        ):
+                                            ui.label(s["ticker"]).classes(
+                                                "mono-num text-xs font-semibold text-[#F0F4F8]"
+                                            )
+                                            ui.label(
+                                                f"P(up) {s['p_up']:.3f} · P(eff) {s['p_eff']:.3f} · "
+                                                f"E[R] {s['expected_return_bps']:.1f} bps"
+                                            ).classes("mono-num text-xs text-[#8B949E]")
+                                            ui.label(s["decision"]).classes(
+                                                "mono-num text-[10px] px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                                            )
+
+                        async def run_stress_async() -> None:
+                            from src.stress_simulator import run_portfolio_stress_test
+
+                            crypto_out.clear()
+                            with crypto_out:
+                                ui.label(
+                                    "Running 400-path Monte Carlo VaR / CVaR & Crisis Replay..."
+                                ).classes("mono-num text-xs text-[#38BDF8]")
+                            eq = float(telemetry.get("total_equity", 70000.0))
+                            s_res = await run.io_bound(run_portfolio_stress_test, eq)
+                            crypto_out.clear()
+                            with crypto_out:
+                                with ui.row().classes(
+                                    "w-full items-center justify-between py-2 ruled-row"
+                                ):
+                                    ui.label(
+                                        f"VaR(99%): {s_res.get('var_99_pct', 0.0):.2f}% (${s_res.get('var_99_dollars', 0.0):,.0f})"
+                                    ).classes("mono-num text-xs text-[#F59E0B]")
+                                    ui.label(
+                                        f"CVaR(99%): {s_res.get('cvar_99_expected_shortfall_pct', 0.0):.2f}% (${s_res.get('cvar_99_dollars', 0.0):,.0f})"
+                                    ).classes("mono-num text-xs text-[#EF4444]")
+                                    ui.label(
+                                        f"Preservation Score: {s_res.get('capital_preservation_score', 0.0)}"
+                                    ).classes("mono-num text-xs text-[#10B981]")
+                                for sc in s_res.get("historical_crisis_scenarios", []):
+                                    with ui.row().classes(
+                                        "w-full items-center justify-between py-1 ruled-row"
+                                    ):
+                                        ui.label(str(sc.get("scenario", ""))).classes(
+                                            "text-xs text-[#8B949E]"
+                                        )
+                                        ui.label(
+                                            str(
+                                                sc.get(
+                                                    "impact_pct",
+                                                    sc.get(
+                                                        "portfolio_drawdown_pct", ""
+                                                    ),
+                                                )
+                                            )
+                                        ).classes("mono-num text-xs text-[#F0F4F8]")
+
+                        ui.button("Scan 24/7 Crypto", on_click=run_crypto_scan).props(
+                            "flat dense no-caps"
+                        ).classes(
+                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                        )
+                        ui.button("Run Stress Test", on_click=run_stress_async).props(
+                            "flat dense no-caps"
+                        ).classes(
+                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#F59E0B]/15 text-[#F59E0B]"
+                        )
+
+    def _render_agent_brain_view() -> None:
+        brain = _get_cached("agent_brain", 15.0, load_agent_brain_state)
+        ex_log = brain.get("execution_log", {})
+        mem = brain.get("learning_memory", {})
+        c_weights = brain.get("committee_weights", {})
+        reddit = brain.get("reddit_signals", {})
+        papers = list_research_papers()
+
+        with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-6 animate-enter"):
+            with ui.element("div").classes(
+                "w-full grid grid-cols-1 lg:grid-cols-12 gap-6"
+            ):
+                # Left 6 cols: Live Agent Activity, Findings & Learning Process
+                with ui.element("div").classes("lg:col-span-6 flex flex-col gap-4"):
+                    ui.label("AGENT LIVE ACTIVITY & DISCOVERIES").classes(
+                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                    )
+                    for lbl, val in [
+                        (
+                            "Last Autonomous Cycle",
+                            str(ex_log.get("timestamp", "N/A"))[:19],
+                        ),
+                        (
+                            "Tracked Equity / Cash",
+                            f"${float(ex_log.get('portfolio_equity', 0.0)):,.2f} / ${float(ex_log.get('cash_balance', 0.0)):,.2f}",
+                        ),
+                        (
+                            "Buys / TP1 / Stops / Veto Exits",
+                            f"{len(ex_log.get('buys', []))} / {len(ex_log.get('take_profits_tp1', []))} / {len(ex_log.get('stop_losses', []))} / {len(ex_log.get('veto_exits', []))}",
+                        ),
+                        (
+                            "Social Shift Verdict",
+                            f"{reddit.get('target_ticker', 'N/A')} · {reddit.get('market_shift_verdict', 'N/A')} ({reddit.get('tactical_posture', 'N/A')})",
+                        ),
+                    ]:
+                        with ui.row().classes(
+                            "w-full items-center justify-between py-2 ruled-row"
+                        ):
+                            ui.label(lbl).classes("text-xs text-[#8B949E]")
+                            ui.label(val).classes(
+                                "mono-num text-xs font-medium text-[#F0F4F8]"
+                            )
+
+                    # Mined Reddit Threads (dict of channel -> list of headlines, or list)
+                    raw_threads = reddit.get("sample_mined_threads", {})
+                    flat_threads: List[tuple[str, str]] = []
+                    if isinstance(raw_threads, dict):
+                        for ch_name, ch_items in raw_threads.items():
+                            if isinstance(ch_items, list):
+                                for item in ch_items[:2]:
+                                    txt = (
+                                        item.get("title", "")
+                                        if isinstance(item, dict)
+                                        else str(item)
+                                    )
+                                    if txt:
+                                        flat_threads.append((str(ch_name), txt))
+                    elif isinstance(raw_threads, list):
+                        for item in raw_threads[:4]:
+                            txt = (
+                                item.get("title", "")
+                                if isinstance(item, dict)
+                                else str(item)
+                            )
+                            if txt:
+                                flat_threads.append(("reddit", txt))
+                    if flat_threads:
+                        ui.label("RECENT MINED SOCIAL CATALYSTS").classes(
+                            "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                        )
+                        for ch_lbl, th_title in flat_threads[:5]:
+                            with ui.column().classes("w-full gap-0.5 py-1.5 ruled-row"):
+                                ui.label(th_title).classes("text-xs text-[#F0F4F8]")
+                                ui.label(ch_lbl).classes(
+                                    "mono-num text-[10px] text-[#8B949E]"
+                                )
+
+                    # Self-Learning Memory & Dynamic Committee Weights
+                    ui.label("SELF-LEARNING MEMORY & ADAPTIVE WEIGHTS").classes(
+                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-3"
+                    )
+                    for m_lbl, m_val in [
+                        (
+                            "Learning Cycles Completed",
+                            str(mem.get("total_learning_cycles", 0)),
+                        ),
+                        (
+                            "Trades Analyzed / Win Rate",
+                            f"{mem.get('total_trades_analyzed', 0)} / {float(mem.get('win_rate_pct', 0.0)):.2f}%",
+                        ),
+                        (
+                            "Adaptive Kelly Multiplier",
+                            f"{float(mem.get('adaptive_kelly_multiplier', 1.0)):.3f}x",
+                        ),
+                    ]:
+                        with ui.row().classes(
+                            "w-full items-center justify-between py-1.5 ruled-row"
+                        ):
+                            ui.label(m_lbl).classes("text-xs text-[#8B949E]")
+                            ui.label(m_val).classes(
+                                "mono-num text-xs font-semibold text-[#10B981]"
+                            )
+
+                    for ag_name, ag_w in c_weights.items():
+                        w_val = (
+                            float(ag_w)
+                            if isinstance(ag_w, (int, float))
+                            else (
+                                float(ag_w.get("weight", 0.0))
+                                if isinstance(ag_w, dict)
+                                else 0.0
+                            )
+                        )
+                        with ui.column().classes("w-full gap-0.5 py-1"):
+                            with ui.row().classes("w-full justify-between"):
+                                ui.label(ag_name).classes("text-xs text-[#F0F4F8]")
+                                ui.label(f"{w_val * 100:.1f}%").classes(
+                                    "mono-num text-xs text-[#38BDF8]"
+                                )
+                            with ui.element("div").classes(
+                                "w-full h-1 rounded-full bg-white/[0.06] overflow-hidden"
+                            ):
+                                ui.element("div").classes(
+                                    "h-full bg-[#38BDF8] rounded-full"
+                                ).style(f"width: {min(100, int(w_val * 100))}%")
+
+                # Right 6 cols: Internal Research Library + Live arXiv Search
+                with ui.element("div").classes("lg:col-span-6 flex flex-col gap-3"):
+                    ui.label(
+                        f"QUANT RESEARCH LIBRARY ({len(papers)} INTERNAL REPORTS)"
+                    ).classes(
+                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                    )
+                    default_paper = (
+                        "run_4_1_production_readiness_signoff.md"
+                        if "run_4_1_production_readiness_signoff.md" in papers
+                        else (papers[0] if papers else "")
+                    )
+                    paper_sel = (
+                        ui.select(options=papers, value=default_paper)
+                        .props("dense outlined")
+                        .classes("w-full text-xs")
+                    )
+                    paper_md = ui.markdown(
+                        read_research_paper(default_paper) if default_paper else ""
+                    ).classes(
+                        "w-full h-[310px] overflow-y-auto p-3 border border-white/[0.07] rounded-xl text-xs"
+                    )
+                    paper_sel.on_value_change(
+                        lambda e: paper_md.set_content(read_research_paper(e.value))
+                    )
+
+                    ui.label("LIVE ARXIV QUANTITATIVE RESEARCH SEARCH").classes(
+                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-2"
+                    )
+                    arxiv_results = ui.column().classes("w-full gap-2")
+                    with ui.row().classes("w-full items-center gap-2 flex-nowrap"):
+                        arxiv_inp = (
+                            ui.input(
+                                placeholder="Search arXiv (e.g. conformal prediction trading, meta-labeling)...",
+                                value="conformal prediction financial time series",
+                            )
+                            .props("dense borderless")
+                            .classes(
+                                "text-xs flex-1 bg-white/[0.04] border border-white/[0.07] rounded-full px-3 py-0.5"
+                            )
+                        )
+
+                        async def do_arxiv_search(
+                            q_override: str | None = None,
+                        ) -> None:
+                            q_str = (
+                                q_override
+                                if q_override is not None
+                                else (arxiv_inp.value or "")
+                            )
+                            if q_override is not None:
+                                arxiv_inp.set_value(q_override)
+                            arxiv_results.clear()
+                            with arxiv_results:
+                                ui.label("Searching arXiv.org...").classes(
+                                    "mono-num text-xs text-[#38BDF8]"
+                                )
+                            items = await run.io_bound(search_arxiv_papers, q_str, 5)
+                            arxiv_results.clear()
+                            with arxiv_results:
+                                for p_item in items:
+                                    with ui.column().classes(
+                                        "w-full gap-0.5 py-2 ruled-row"
+                                    ):
+                                        ui.link(
+                                            p_item["title"], p_item["url"], new_tab=True
+                                        ).classes(
+                                            "text-xs font-semibold text-[#38BDF8] hover:underline"
+                                        )
+                                        ui.label(
+                                            f"{p_item['authors']} · {p_item['published']}"
+                                        ).classes("mono-num text-[10px] text-[#8B949E]")
+                                        ui.label(p_item["summary"]).classes(
+                                            "text-[11px] text-[#8B949E]"
+                                        )
+
+                        ui.button(
+                            "Search arXiv", on_click=lambda: do_arxiv_search()
+                        ).props("flat dense no-caps").classes(
+                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                        )
+
+                    with ui.row().classes("items-center gap-1.5 flex-wrap"):
+                        for topic in [
+                            "conformal prediction finance",
+                            "meta-labeling purged cross validation",
+                            "VPIN order flow toxicity",
+                            "multiplicative weights portfolio",
+                        ]:
+                            ui.button(
+                                topic, on_click=lambda t=topic: do_arxiv_search(t)
+                            ).props("flat dense no-caps").classes(
+                                "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-[#8B949E] hover:text-[#F0F4F8]"
+                            )
 
     switch_view("terminal")
 
