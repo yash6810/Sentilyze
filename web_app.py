@@ -1816,22 +1816,66 @@ def index_page() -> None:
                 _render_agent_brain_view()
 
     def _render_fluid_workspace() -> None:
+        with ui.row().classes(
+            "w-full bg-[#0F131C] border-b border-[#1E2430] px-5 py-1.5 items-center justify-between gap-4 flex-wrap"
+        ):
+            with ui.row().classes("items-center gap-5 flex-wrap"):
+                for p_lbl, p_val, p_col in [
+                    (
+                        "Canary Equity",
+                        f"${telemetry['total_equity']:,.2f}",
+                        "text-[#E6EDF3]",
+                    ),
+                    ("Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
+                    (
+                        "Net P&L",
+                        f"${telemetry['net_realized_pnl']:+,.2f}",
+                        (
+                            "text-[#10B981]"
+                            if telemetry["net_realized_pnl"] >= 0
+                            else "text-[#EF4444]"
+                        ),
+                    ),
+                    (
+                        "Max DD",
+                        f"{telemetry['max_drawdown_pct']:.1f}%",
+                        "text-[#E6EDF3]",
+                    ),
+                    (
+                        "Mode",
+                        (
+                            "Bull (80% Cap)"
+                            if regime.get("bull")
+                            else "Adaptive Bear (30% Cap)"
+                        ),
+                        "text-[#10B981]" if regime.get("bull") else "text-[#F59E0B]",
+                    ),
+                ]:
+                    with ui.row().classes("items-center gap-1.5"):
+                        ui.label(p_lbl).classes("text-[11px] text-[#8B949E]")
+                        ui.label(p_val).classes(
+                            f"mono-num text-[11px] font-semibold {p_col}"
+                        )
+            ui.label("/ Search · C Candles · 1–6 Views").classes(
+                "mono-num text-[10px] text-[#64748B] hidden md:block"
+            )
+
         with ui.element("div").classes(
             "w-full grid grid-cols-1 lg:grid-cols-12 min-h-[760px]"
         ):
-            # === LEFT RAIL (3 cols): BORDERLESS WATCHLIST + SPARKLINES ===
+            # === LEFT RAIL (2 cols): COMPACT WATCHLIST + SPARKLINES ===
             with ui.element("div").classes(
-                "lg:col-span-3 border-r border-white/[0.07] flex flex-col px-3 py-3 gap-2.5"
+                "lg:col-span-2 border-r border-[#1E2430] flex flex-col px-2 py-2.5 gap-2"
             ):
-                with ui.row().classes("w-full items-center gap-2 flex-nowrap"):
+                with ui.column().classes("w-full gap-1.5"):
                     search_inp = (
                         ui.input(
-                            placeholder="Filter assets...  (/)",
+                            placeholder="Filter... (/)",
                             value=state["query"],
                         )
                         .props("dense borderless clearable")
                         .classes(
-                            "text-xs flex-1 bg-white/[0.04] border border-white/[0.07] rounded-full px-3 py-0.5"
+                            "text-xs w-full bg-[#12161F] border border-[#1E2430] rounded px-2.5 py-0.5"
                         )
                     )
                     state["search_ref"] = search_inp
@@ -1843,11 +1887,11 @@ def index_page() -> None:
                         )
                         .props("dense borderless options-dense")
                         .classes(
-                            "mono-num text-[11px] w-24 bg-white/[0.04] border border-white/[0.07] rounded-full px-2.5"
+                            "mono-num text-[11px] w-full bg-[#12161F] border border-[#1E2430] rounded px-2"
                         )
                     )
 
-                list_scroll = ui.scroll_area().classes("w-full h-[670px]")
+                list_scroll = ui.scroll_area().classes("w-full h-[650px]")
 
                 def populate_watchlist() -> None:
                     list_scroll.clear()
@@ -1882,36 +1926,31 @@ def index_page() -> None:
                         for r in filtered:
                             is_active = r["ticker"] == state["ticker"]
                             row_cls = (
-                                "bg-white/[0.06] rounded-xl"
+                                "bg-[#12161F] border-l-2 border-[#10B981]"
                                 if is_active
-                                else "hover:bg-white/[0.035] rounded-xl"
+                                else "hover:bg-[#12161F]/70 border-l-2 border-transparent"
                             )
                             is_up = r["pct_1d"] >= 0
                             pct_cls = "text-[#10B981]" if is_up else "text-[#EF4444]"
-                            dot_cls = "bg-[#10B981]" if is_up else "bg-[#EF4444]"
                             with (
                                 ui.row()
                                 .classes(
-                                    f"w-full items-center justify-between px-2.5 py-2 cursor-pointer transition-colors {row_cls}"
+                                    f"w-full items-center justify-between px-2 py-1.5 ruled-row cursor-pointer {row_cls}"
                                 )
                                 .on("click", lambda t=r["ticker"]: select_ticker(t))
                             ):
-                                with ui.row().classes("items-center gap-2"):
-                                    ui.element("span").classes(
-                                        f"w-1.5 h-1.5 rounded-full {dot_cls}"
+                                with ui.column().classes("gap-0"):
+                                    ui.label(r["ticker"]).classes(
+                                        "mono-num text-xs font-semibold text-[#E6EDF3]"
                                     )
-                                    with ui.column().classes("gap-0"):
-                                        ui.label(r["ticker"]).classes(
-                                            "mono-num text-xs font-semibold text-[#F0F4F8]"
-                                        )
-                                        ui.label(r["name"]).classes(
-                                            "text-[10px] text-[#8B949E] truncate max-w-[105px]"
-                                        )
-                                with ui.row().classes("items-center gap-2"):
+                                    ui.label(r["sector"][:8]).classes(
+                                        "text-[9px] text-[#64748B]"
+                                    )
+                                with ui.row().classes("items-center gap-1.5"):
                                     ui.html(r["spark_svg"], sanitize=False)
                                     with ui.column().classes("items-end gap-0"):
                                         ui.label(f"${r['close']:,.2f}").classes(
-                                            "mono-num text-xs font-medium text-[#F0F4F8]"
+                                            "mono-num text-[11px] font-medium text-[#E6EDF3]"
                                         )
                                         ui.label(f"{r['pct_1d']:+.2f}%").classes(
                                             f"mono-num text-[10px] font-medium {pct_cls}"
@@ -1932,9 +1971,9 @@ def index_page() -> None:
                     )
                 )
 
-            # === CENTER CANVAS (6 cols): EDITORIAL HERO + CHART + INDICATORS + BENCHMARK ===
+            # === CENTER CANVAS (7 cols): HERO + CHART + INDICATORS + BENCHMARK ===
             with ui.element("div").classes(
-                "lg:col-span-6 border-r border-white/[0.07] flex flex-col px-6 py-4 gap-4"
+                "lg:col-span-7 border-r border-[#1E2430] flex flex-col px-5 py-3.5 gap-3"
             ):
                 chart_stage = ui.column().classes("w-full gap-2 animate-enter")
 
