@@ -46,11 +46,11 @@ TERMINAL_CSS = """
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-canvas: #090C10;
-    --bg-panel: #0F131A;
-    --bg-elevated: #151B24;
-    --border-hairline: #1E2530;
-    --border-active: #2E3A4D;
+    --bg-canvas: #080A0F;
+    --bg-panel: #0D1117;
+    --bg-elevated: #161B22;
+    --border-hairline: #1B222C;
+    --border-active: #30363D;
     --text-primary: #E6EDF3;
     --text-muted: #7D8590;
     --accent-bull: #10B981;
@@ -284,8 +284,8 @@ def load_price_chart_figure(ticker: str) -> go.Figure:
 
     fig.update_layout(
         template="plotly_dark",
-        paper_bgcolor="#0F131A",
-        plot_bgcolor="#0B0E14",
+        paper_bgcolor="#0D1117",
+        plot_bgcolor="#080A0F",
         margin={"l": 12, "r": 12, "t": 28, "b": 12},
         height=440,
         xaxis_rangeslider_visible=False,
@@ -341,8 +341,8 @@ def load_benchmark_figure(bench: Dict[str, Any]) -> go.Figure:
         )
     fig.update_layout(
         template="plotly_dark",
-        paper_bgcolor="#0F131A",
-        plot_bgcolor="#0B0E14",
+        paper_bgcolor="#0D1117",
+        plot_bgcolor="#080A0F",
         margin={"l": 12, "r": 12, "t": 28, "b": 12},
         height=240,
         yaxis_title="Return (%)",
@@ -455,11 +455,11 @@ def index_page() -> None:
     watchlist_rows = _build_watchlist_rows(manifest)
     row_by_ticker = {r["ticker"]: r for r in watchlist_rows}
 
-    state = {"ticker": "NVDA", "view": "terminal", "sector_filter": "ALL"}
+    state = {"ticker": "NVDA", "view": "terminal", "sector_filter": "ALL", "query": ""}
 
     # --- 1. ULTRA-SLIM 44px COMMAND BAR ---
     with ui.header().classes(
-        "h-11 bg-[#0B0E14] border-b border-[#1E2530] px-4 flex items-center justify-between"
+        "h-11 bg-[#080A0F] border-b border-[#1B222C] px-4 flex items-center justify-between"
     ):
         with ui.row().classes("items-center gap-3"):
             ui.label("SENTILYZE").classes(
@@ -571,17 +571,22 @@ def index_page() -> None:
 
     def _render_terminal_workspace() -> None:
         with ui.element("div").classes(
-            "w-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-3"
+            "w-full grid grid-cols-1 lg:grid-cols-12 gap-2 p-3"
         ):
             # === LEFT PANE (3 cols): CLICKABLE 39-ASSET WATCHLIST ===
             with ui.element("div").classes(
                 "lg:col-span-3 desk-panel flex flex-col overflow-hidden"
             ):
                 with ui.row().classes(
-                    "w-full items-center justify-between px-3 py-2 border-b border-[#1E2530] bg-[#0D1117]"
+                    "w-full items-center justify-between px-3 py-2 border-b border-[#1B222C] bg-[#080A0F] gap-2"
                 ):
-                    ui.label("CANARY WATCHLIST").classes(
+                    ui.label("WATCHLIST").classes(
                         "mono-num text-[11px] font-bold tracking-wider text-[#7D8590]"
+                    )
+                    search_inp = (
+                        ui.input(placeholder="Filter...")
+                        .props("dense borderless")
+                        .classes("mono-num text-[11px] w-20")
                     )
                     sectors = ["ALL"] + sorted({r["sector"] for r in watchlist_rows})
                     sector_sel = (
@@ -590,7 +595,7 @@ def index_page() -> None:
                             value=state["sector_filter"],
                         )
                         .props("dense borderless options-dense")
-                        .classes("mono-num text-[11px] w-28")
+                        .classes("mono-num text-[11px] w-24")
                     )
 
                 list_scroll = ui.scroll_area().classes("w-full h-[680px]")
@@ -598,14 +603,18 @@ def index_page() -> None:
                 def populate_watchlist() -> None:
                     list_scroll.clear()
                     flt = state["sector_filter"]
+                    q = state["query"].strip().upper()
                     filtered = [
-                        r for r in watchlist_rows if flt == "ALL" or r["sector"] == flt
+                        r
+                        for r in watchlist_rows
+                        if (flt == "ALL" or r["sector"] == flt)
+                        and (not q or q in r["ticker"] or q in r["name"].upper())
                     ]
                     with list_scroll:
                         for r in filtered:
                             is_active = r["ticker"] == state["ticker"]
                             bg = (
-                                "bg-[#151B24] border-l-2 border-[#38BDF8]"
+                                "bg-[#161B22] border-l-2 border-[#38BDF8]"
                                 if is_active
                                 else ""
                             )
@@ -617,7 +626,7 @@ def index_page() -> None:
                             with (
                                 ui.row()
                                 .classes(
-                                    f"w-full items-center justify-between px-3 py-2 desk-row cursor-pointer {bg}"
+                                    f"w-full items-center justify-between px-3 py-1.5 desk-row cursor-pointer {bg}"
                                 )
                                 .on("click", lambda t=r["ticker"]: select_ticker(t))
                             ):
@@ -636,6 +645,12 @@ def index_page() -> None:
                                         f"mono-num text-[10px] font-semibold {pct_cls}"
                                     )
 
+                search_inp.on_value_change(
+                    lambda e: (
+                        state.__setitem__("query", e.value or ""),
+                        populate_watchlist(),
+                    )
+                )
                 sector_sel.on_value_change(
                     lambda e: (
                         state.__setitem__("sector_filter", e.value),
