@@ -98,13 +98,14 @@ def load_price_chart_figure(ticker: str) -> go.Figure:
     if csv_path.exists():
         df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index()
         df = df.tail(180)
+        x_dates = df.index.strftime("%Y-%m-%d").tolist()
         fig.add_trace(
             go.Candlestick(
-                x=df.index,
-                open=df["Open"],
-                high=df["High"],
-                low=df["Low"],
-                close=df["Close"],
+                x=x_dates,
+                open=df["Open"].astype(float).tolist(),
+                high=df["High"].astype(float).tolist(),
+                low=df["Low"].astype(float).tolist(),
+                close=df["Close"].astype(float).tolist(),
                 name=ticker,
                 increasing_line_color="#10B981",
                 decreasing_line_color="#EF4444",
@@ -113,8 +114,8 @@ def load_price_chart_figure(ticker: str) -> go.Figure:
         if len(df) >= 20:
             fig.add_trace(
                 go.Scatter(
-                    x=df.index,
-                    y=df["Close"].rolling(20).mean(),
+                    x=x_dates,
+                    y=df["Close"].rolling(20).mean().tolist(),
                     mode="lines",
                     name="SMA 20",
                     line={"color": "#38BDF8", "width": 1.6},
@@ -123,8 +124,8 @@ def load_price_chart_figure(ticker: str) -> go.Figure:
         if len(df) >= 50:
             fig.add_trace(
                 go.Scatter(
-                    x=df.index,
-                    y=df["Close"].rolling(50).mean(),
+                    x=x_dates,
+                    y=df["Close"].rolling(50).mean().tolist(),
                     mode="lines",
                     name="SMA 50",
                     line={"color": "#F59E0B", "width": 1.4, "dash": "dot"},

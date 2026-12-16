@@ -25,5 +25,10 @@ def test_web_app_figures_and_regime():
     price_fig = web_app.load_price_chart_figure("NVDA")
     assert len(price_fig.data) >= 1
 
+    from nicegui import json as nicegui_json
+
+    serialized = nicegui_json.dumps(price_fig.to_plotly_json())
+    assert isinstance(serialized, str) and len(serialized) > 0
+
     bench_fig = web_app.load_benchmark_figure(web_app.load_benchmark_summary())
     assert len(bench_fig.data) >= 1
