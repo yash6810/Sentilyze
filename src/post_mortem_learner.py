@@ -311,20 +311,10 @@ class TradePostMortemLearner:
         win_rate_pct = round(len(winners) / len(analyzed_trades) * 100.0, 2)
         total_realized_pnl = round(sum(t["pnl"] for t in analyzed_trades), 2)
 
-        # Save calibrated weights
-        try:
-            os.makedirs(os.path.dirname(self.weights_path), exist_ok=True)
-            tmp_weights = f"{self.weights_path}.tmp"
-            with open(tmp_weights, "w", encoding="utf-8") as f:
-                json.dump(calibrated_weights, f, indent=2)
-            os.replace(tmp_weights, self.weights_path)
-            logger.info(f"Calibrated committee weights saved to {self.weights_path}")
-        except Exception as e:
-            logger.error(f"Failed to persist committee weights: {e}")
-
         # Save episodic learning memory
         episodic_memory = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
+            "last_updated": datetime.now(timezone.utc).isoformat(),
             "total_trades_analyzed": len(analyzed_trades),
             "trades_analyzed": len(analyzed_trades),
             "win_rate_pct": win_rate_pct,
@@ -344,6 +334,33 @@ class TradePostMortemLearner:
                 f"Harvested {len(winners)} high-conviction momentum runs with {win_rate_pct}% win rate.",
             ],
         }
+
+        from src.overfitting_guard import validate_agent_memory_payload
+
+        mem_audit = validate_agent_memory_payload(
+            episodic_memory, weights=calibrated_weights
+        )
+        if not mem_audit.valid:
+            logger.error(
+                f"Integrity guard blocked post-mortem memory write: {mem_audit.reasons}"
+            )
+            return {
+                "status": "BLOCKED_BY_INTEGRITY_GUARD",
+                "reasons": mem_audit.reasons,
+                "weights": current_weights,
+                "trades_analyzed": len(analyzed_trades),
+            }
+
+        # Save calibrated weights
+        try:
+            os.makedirs(os.path.dirname(self.weights_path), exist_ok=True)
+            tmp_weights = f"{self.weights_path}.tmp"
+            with open(tmp_weights, "w", encoding="utf-8") as f:
+                json.dump(calibrated_weights, f, indent=2)
+            os.replace(tmp_weights, self.weights_path)
+            logger.info(f"Calibrated committee weights saved to {self.weights_path}")
+        except Exception as e:
+            logger.error(f"Failed to persist committee weights: {e}")
 
         try:
             os.makedirs(os.path.dirname(self.memory_path), exist_ok=True)

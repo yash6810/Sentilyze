@@ -471,6 +471,18 @@ class AgentMemoryStore:
         if any(np.isnan(v) or np.isinf(v) or v <= 0 for v in calibrated.values()):
             return dict(DEFAULT_AGENT_WEIGHTS)
 
+        from src.overfitting_guard import validate_agent_memory_payload
+
+        audit = validate_agent_memory_payload(
+            {"last_updated": datetime.now(timezone.utc).isoformat()},
+            weights=calibrated,
+        )
+        if not audit.valid:
+            logger.warning(
+                f"Overfit/Integrity guard blocked calibrated weights: {audit.reasons}"
+            )
+            return dict(DEFAULT_AGENT_WEIGHTS)
+
         try:
             with open(self.weights_file, "w", encoding="utf-8") as f:
                 json.dump(calibrated, f, indent=2)
