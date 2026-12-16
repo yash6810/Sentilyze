@@ -4,8 +4,8 @@
   "model_file": "ETH-USD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.264171860535081,
-    "intercept_B": -0.15977249955811226,
+    "slope_A": 0.035180749775891494,
+    "intercept_B": 0.04610020246859826,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-10-15"
   ],
   "oof_metrics": {
-    "brier_score": 0.25015,
-    "expected_calibration_error": 0.01382,
-    "accuracy": 0.5124,
-    "in_sample_accuracy": 0.6994,
-    "roc_auc": 0.5062,
-    "precision": 0.513,
-    "recall": 0.9359,
-    "f1": 0.6627
+    "brier_score": 0.24986,
+    "expected_calibration_error": 2e-05,
+    "accuracy": 0.5118,
+    "in_sample_accuracy": 0.5899,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "ETH-USD",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.1869 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.18694,
-    "brier_score": 0.25015,
-    "ece": 0.01382
+    "overfit_gap": 0.07815,
+    "brier_score": 0.24986,
+    "ece": 2e-05
   }
 }

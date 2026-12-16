@@ -4,8 +4,8 @@
   "model_file": "AAPL_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 6.049283788260111,
-    "intercept_B": -0.37289972311800273,
+    "slope_A": 0.05,
+    "intercept_B": 0.09669362480247112,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25291,
-    "expected_calibration_error": 0.01809,
-    "accuracy": 0.5225,
-    "in_sample_accuracy": 0.7931,
-    "roc_auc": 0.4813,
-    "precision": 0.5289,
-    "recall": 0.8157,
-    "f1": 0.6417
+    "brier_score": 0.24969,
+    "expected_calibration_error": 0.00172,
+    "accuracy": 0.5242,
+    "in_sample_accuracy": 0.624,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "AAPL",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2705 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.27053,
-    "brier_score": 0.25291,
-    "ece": 0.01809
+    "overfit_gap": 0.09984,
+    "brier_score": 0.24969,
+    "ece": 0.00172
   }
 }

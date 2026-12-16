@@ -4,8 +4,8 @@
   "model_file": "AMZN_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.72520678033234,
-    "intercept_B": -0.16505007442754333,
+    "slope_A": 0.05,
+    "intercept_B": 0.028987536873252406,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25091,
-    "expected_calibration_error": 0.00655,
-    "accuracy": 0.5201,
-    "in_sample_accuracy": 0.7802,
-    "roc_auc": 0.5085,
-    "precision": 0.5239,
-    "recall": 0.5905,
-    "f1": 0.5552
+    "brier_score": 0.25003,
+    "expected_calibration_error": 0.0005,
+    "accuracy": 0.5072,
+    "in_sample_accuracy": 0.6111,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "AMZN",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2601 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.26006,
-    "brier_score": 0.25091,
-    "ece": 0.00655
+    "overfit_gap": 0.10386,
+    "brier_score": 0.25003,
+    "ece": 0.0005
   }
 }

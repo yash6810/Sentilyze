@@ -4,8 +4,8 @@
   "model_file": "GLD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 6.209452109138474,
-    "intercept_B": -0.7830841201132549,
+    "slope_A": 0.05,
+    "intercept_B": 0.1516587772170791,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.24995,
-    "expected_calibration_error": 0.03018,
-    "accuracy": 0.5064,
-    "in_sample_accuracy": 0.7866,
-    "roc_auc": 0.5144,
-    "precision": 0.5492,
-    "recall": 0.4596,
-    "f1": 0.5004
+    "brier_score": 0.24865,
+    "expected_calibration_error": 0.00127,
+    "accuracy": 0.5378,
+    "in_sample_accuracy": 0.5982,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "GLD",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2802 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.28019,
-    "brier_score": 0.24995,
-    "ece": 0.03018
+    "overfit_gap": 0.06039,
+    "brier_score": 0.24865,
+    "ece": 0.00127
   }
 }

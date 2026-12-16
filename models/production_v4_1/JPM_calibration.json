@@ -4,8 +4,8 @@
   "model_file": "JPM_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.9346602832589115,
-    "intercept_B": -0.6546958317167281,
+    "slope_A": 0.05,
+    "intercept_B": 0.17435338714477755,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.24902,
-    "expected_calibration_error": 0.01404,
+    "brier_score": 0.24825,
+    "expected_calibration_error": 0.00182,
     "accuracy": 0.5435,
-    "in_sample_accuracy": 0.7576,
-    "roc_auc": 0.4767,
-    "precision": 0.5435,
-    "recall": 1.0,
-    "f1": 0.7042
+    "in_sample_accuracy": 0.6055,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "JPM",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2142 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.21417,
-    "brier_score": 0.24902,
-    "ece": 0.01404
+    "overfit_gap": 0.062,
+    "brier_score": 0.24825,
+    "ece": 0.00182
   }
 }

@@ -4,8 +4,8 @@
   "model_file": "MU_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.775392345840318,
-    "intercept_B": -0.2051535427234715,
+    "slope_A": 0.09419023961094676,
+    "intercept_B": 0.04503300436598967,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25377,
-    "expected_calibration_error": 0.04128,
-    "accuracy": 0.5089,
-    "in_sample_accuracy": 0.8132,
-    "roc_auc": 0.5004,
-    "precision": 0.5166,
-    "recall": 0.5883,
-    "f1": 0.5501
+    "brier_score": 0.24986,
+    "expected_calibration_error": 0.00333,
+    "accuracy": 0.5072,
+    "in_sample_accuracy": 0.628,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "MU",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.3043 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.30435,
-    "brier_score": 0.25377,
-    "ece": 0.04128
+    "overfit_gap": 0.12077,
+    "brier_score": 0.24986,
+    "ece": 0.00333
   }
 }
