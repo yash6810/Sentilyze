@@ -22,7 +22,7 @@ def test_web_app_figures_and_regime():
     regime = web_app.load_spy_regime_status()
     assert "bull" in regime and "close" in regime
 
-    price_fig = web_app.load_price_chart_figure("NVDA")
+    price_fig = web_app.load_price_chart_figure("NVDA", lookback_days=65)
     assert len(price_fig.data) >= 1
 
     from nicegui import json as nicegui_json
@@ -32,3 +32,7 @@ def test_web_app_figures_and_regime():
 
     bench_fig = web_app.load_benchmark_figure(web_app.load_benchmark_summary())
     assert len(bench_fig.data) >= 1
+    assert "SR 1.00" in " ".join(bench_fig.data[0].text)
+
+    news = web_app.load_cached_news("NVDA")
+    assert len(news) >= 1 and "title" in news[0] and news[0]["title"]
