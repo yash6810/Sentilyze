@@ -457,29 +457,31 @@ def index_page() -> None:
 
     state = {"ticker": "NVDA", "view": "terminal", "sector_filter": "ALL", "query": ""}
 
-    # --- 1. ULTRA-SLIM 44px COMMAND BAR ---
-    with ui.header().classes(
-        "h-11 bg-[#080A0F] border-b border-[#1B222C] px-4 flex items-center justify-between"
+    # --- 1. ULTRA-SLIM COMMAND BAR ---
+    nav_buttons: Dict[str, Any] = {}
+    with ui.header(elevated=False).classes(
+        "bg-[#080A0F] border-b border-[#1B222C] px-4 py-1.5 flex flex-nowrap items-center justify-between gap-4"
     ):
-        with ui.row().classes("items-center gap-3"):
+        with ui.row().classes("items-center gap-3 flex-nowrap shrink-0"):
             ui.label("SENTILYZE").classes(
                 "text-sm font-bold tracking-widest text-[#E6EDF3]"
             )
             ui.label("QUANT OS v4.1").classes(
-                "mono-num text-[10px] px-1.5 py-0.5 rounded bg-[#151B24] border border-[#1E2530] text-[#38BDF8]"
+                "mono-num text-[10px] px-1.5 py-0.5 rounded bg-[#161B22] border border-[#1B222C] text-[#38BDF8]"
             )
-            sess_name = session.get("session", "UNKNOWN")
+            sess_name = session.get("status", "UNKNOWN")
+            sess_time = session.get("time_edt", "")
             sess_color = (
                 "text-[#10B981]"
-                if sess_name == "REGULAR"
+                if sess_name == "REGULAR_MARKET_OPEN"
                 else (
                     "text-[#38BDF8]"
                     if sess_name in {"PRE_MARKET", "AFTER_HOURS"}
                     else "text-[#A78BFA]"
                 )
             )
-            ui.label(f"● {sess_name} {session.get('time_et', '')}").classes(
-                f"mono-num text-[11px] font-semibold {sess_color}"
+            ui.label(f"● {sess_name} {sess_time}".strip()).classes(
+                f"mono-num text-[11px] font-semibold {sess_color} whitespace-nowrap"
             )
             if regime["available"]:
                 reg_text = (
@@ -493,26 +495,10 @@ def index_page() -> None:
                     else "text-[#F59E0B] bg-[#F59E0B]/10 border-[#F59E0B]/30"
                 )
                 ui.label(reg_text).classes(
-                    f"mono-num text-[11px] px-2 py-0.5 rounded border {reg_cls}"
+                    f"mono-num text-[11px] px-2 py-0.5 rounded border {reg_cls} whitespace-nowrap"
                 )
 
-        with ui.row().classes("items-center gap-2"):
-            nav_buttons: Dict[str, Any] = {}
-            main_views = ui.column().classes("w-full")
-
-            def switch_view(target: str) -> None:
-                state["view"] = target
-                for k, btn in nav_buttons.items():
-                    if k == target:
-                        btn.classes(
-                            replace="mono-num text-[11px] px-2.5 py-1 rounded bg-[#1E2530] text-[#E6EDF3] font-semibold"
-                        )
-                    else:
-                        btn.classes(
-                            replace="mono-num text-[11px] px-2.5 py-1 rounded text-[#7D8590] hover:text-[#E6EDF3]"
-                        )
-                render_active_view()
-
+        with ui.row().classes("items-center gap-1.5 flex-nowrap shrink-0"):
             for key, label in [
                 ("terminal", "TERMINAL"),
                 ("universe", f"MODELS ({len(watchlist_rows)})"),
@@ -542,12 +528,12 @@ def index_page() -> None:
         "SOL-USD",
     ]
     with ui.row().classes(
-        "w-full bg-[#0D1117] border-b border-[#1E2530] px-4 py-1.5 items-center justify-between overflow-x-auto gap-4"
+        "w-full bg-[#0D1117] border-b border-[#1B222C] px-4 py-1.5 flex-nowrap items-center justify-between overflow-x-auto gap-4"
     ):
         for st_t in strip_tickers:
             snap = load_ticker_snapshot(st_t)
             c_cls = "text-[#10B981]" if snap["pct_1d"] >= 0 else "text-[#EF4444]"
-            with ui.row().classes("items-center gap-1.5 shrink-0"):
+            with ui.row().classes("items-center gap-1.5 shrink-0 flex-nowrap"):
                 ui.label(st_t).classes("mono-num text-[11px] font-bold text-[#E6EDF3]")
                 ui.label(f"${snap['close']:,.2f}").classes(
                     "mono-num text-[11px] text-[#9CA3AF]"
@@ -556,8 +542,21 @@ def index_page() -> None:
                     f"mono-num text-[11px] font-semibold {c_cls}"
                 )
 
-    # --- 3. VIEW CONTAINER ---
-    main_views.move()
+    # --- 3. VIEW CONTAINER (Inside <main>, never inside <header>) ---
+    main_views = ui.column().classes("w-full")
+
+    def switch_view(target: str) -> None:
+        state["view"] = target
+        for k, btn in nav_buttons.items():
+            if k == target:
+                btn.classes(
+                    replace="mono-num text-[11px] px-2.5 py-1 rounded bg-[#1B222C] text-[#E6EDF3] font-semibold whitespace-nowrap"
+                )
+            else:
+                btn.classes(
+                    replace="mono-num text-[11px] px-2.5 py-1 rounded text-[#7D8590] hover:text-[#E6EDF3] whitespace-nowrap"
+                )
+        render_active_view()
 
     def render_active_view() -> None:
         main_views.clear()
@@ -598,7 +597,7 @@ def index_page() -> None:
                         .classes("mono-num text-[11px] w-24")
                     )
 
-                list_scroll = ui.scroll_area().classes("w-full h-[680px]")
+                list_scroll = ui.scroll_area().classes("w-full h-[620px]")
 
                 def populate_watchlist() -> None:
                     list_scroll.clear()
@@ -634,9 +633,9 @@ def index_page() -> None:
                                     ui.label(r["ticker"]).classes(
                                         "mono-num text-xs font-bold text-[#E6EDF3]"
                                     )
-                                    ui.label(
-                                        f"{r['sector']} • {r['name'][:18]}"
-                                    ).classes("text-[10px] text-[#7D8590]")
+                                    ui.label(f"{r['sector']} • {r['name']}").classes(
+                                        "text-[10px] text-[#7D8590] truncate max-w-[140px]"
+                                    )
                                 with ui.column().classes("items-end gap-0"):
                                     ui.label(f"${r['close']:,.2f}").classes(
                                         "mono-num text-xs font-semibold text-[#E6EDF3]"
