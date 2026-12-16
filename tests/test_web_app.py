@@ -7,11 +7,14 @@ sys.path.insert(0, ".")
 import web_app
 
 
+from src.config import CRYPTO_PRODUCTION_TICKERS, UNIFIED_PORTFOLIO_TICKERS
+
+
 def test_web_app_manifest_and_benchmark_loaders():
-    """Verify web_app loads real serialized 36+3 manifest and benchmark JSON."""
+    """Verify web_app loads real serialized 40+5 manifest and benchmark JSON."""
     manifest = web_app.load_manifest_summary()
-    assert len(manifest.get("tickers", [])) == 36
-    assert set(manifest.get("crypto_tickers", [])) == {"BTC-USD", "ETH-USD", "SOL-USD"}
+    assert len(manifest.get("tickers", [])) == len(UNIFIED_PORTFOLIO_TICKERS)
+    assert set(manifest.get("crypto_tickers", [])) == set(CRYPTO_PRODUCTION_TICKERS)
 
     bench = web_app.load_benchmark_summary()
     assert "canary_plus_winners" in bench

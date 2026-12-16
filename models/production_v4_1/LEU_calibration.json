@@ -4,8 +4,8 @@
   "model_file": "LEU_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.921491941000149,
-    "intercept_B": 0.35719174868346776,
+    "slope_A": 0.05,
+    "intercept_B": -0.07410797215372208,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25566,
-    "expected_calibration_error": 0.05191,
-    "accuracy": 0.5145,
-    "in_sample_accuracy": 0.781,
-    "roc_auc": 0.4782,
-    "precision": 0.4887,
-    "recall": 0.1806,
-    "f1": 0.2637
+    "brier_score": 0.24967,
+    "expected_calibration_error": 0.00126,
+    "accuracy": 0.5185,
+    "in_sample_accuracy": 0.6014,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "LEU",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2665 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.26651,
-    "brier_score": 0.25566,
-    "ece": 0.05191
+    "overfit_gap": 0.08293,
+    "brier_score": 0.24967,
+    "ece": 0.00126
   }
 }

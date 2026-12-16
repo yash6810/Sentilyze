@@ -58,6 +58,7 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "KLAC": "TECH",
     "LRCX": "TECH",
     "MU": "TECH",
+    "TSM": "TECH",
     # Consumer Discretionary
     "AMZN": "CONSUMER_DISC",
     "TSLA": "CONSUMER_DISC",
@@ -65,6 +66,7 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "CAT": "INDUSTRIALS",
     "RTX": "INDUSTRIALS",
     "ETN": "INDUSTRIALS",
+    "GE": "INDUSTRIALS",
     # Healthcare
     "LLY": "HEALTHCARE",
     "UNH": "HEALTHCARE",
@@ -75,6 +77,7 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "XOM": "ENERGY",
     "LEU": "ENERGY",
     "CVX": "ENERGY",
+    "CCJ": "ENERGY",
     # Financials
     "JPM": "FINANCIALS",
     "GS": "FINANCIALS",
@@ -89,9 +92,10 @@ GICS_SECTOR_MAP: Dict[str, str] = {
     "EEM": "INTL_EM",
     # Consumer Staples (Control / Low Beta)
     "PG": "STAPLES",
+    "COST": "STAPLES",
 }
 
-# Unified 36-Asset High-Value Multi-Sector + Global ETF Production Universe
+# Unified 40-Asset High-Value Multi-Sector + Global ETF Production Universe
 UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "NVDA",
     "AAPL",
@@ -108,10 +112,12 @@ UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "KLAC",
     "LRCX",
     "MU",
+    "TSM",
     "AMZN",
     "CAT",
     "RTX",
     "ETN",
+    "GE",
     "LLY",
     "UNH",
     "BBIO",
@@ -120,6 +126,7 @@ UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "XOM",
     "LEU",
     "CVX",
+    "CCJ",
     "JPM",
     "GS",
     "BAC",
@@ -129,6 +136,7 @@ UNIFIED_PORTFOLIO_TICKERS: List[str] = [
     "GLD",
     "SLV",
     "EEM",
+    "COST",
 ]
 
 # 24/7 Calibrated Crypto Production Universe (Isolated Pilot Ledger)
@@ -136,6 +144,8 @@ CRYPTO_PRODUCTION_TICKERS: List[str] = [
     "BTC-USD",
     "ETH-USD",
     "SOL-USD",
+    "LINK-USD",
+    "XRP-USD",
 ]
 
 # Certified Production Champion Strategy Parameters (Freeze for Run 4.0)

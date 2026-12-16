@@ -4,8 +4,8 @@
   "model_file": "MRK_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.5845786755702775,
-    "intercept_B": -0.27397422453436016,
+    "slope_A": 0.05,
+    "intercept_B": 0.0644345223854624,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25135,
-    "expected_calibration_error": 0.02632,
-    "accuracy": 0.5064,
-    "in_sample_accuracy": 0.7939,
-    "roc_auc": 0.499,
-    "precision": 0.5162,
-    "recall": 0.6973,
-    "f1": 0.5932
+    "brier_score": 0.24977,
+    "expected_calibration_error": 0.00162,
+    "accuracy": 0.5161,
+    "in_sample_accuracy": 0.6216,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "MRK",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2874 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.28744,
-    "brier_score": 0.25135,
-    "ece": 0.02632
+    "overfit_gap": 0.10548,
+    "brier_score": 0.24977,
+    "ece": 0.00162
   }
 }

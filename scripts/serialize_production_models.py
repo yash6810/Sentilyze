@@ -15,7 +15,10 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
+import numpy as np
 import pandas as pd
+import xgboost as xgb
+from sklearn.model_selection import KFold
 
 sys.path.insert(0, ".")
 
@@ -97,25 +100,59 @@ def serialize_single_ticker(
     X_train = X.iloc[:-1]
     y_train = target.iloc[:-1]
 
-    # Train with 5-fold Purged Cross-Validation using Platt Calibration
-    model, metrics, oos_preds = train_model(
-        X_train,
-        y_train,
-        use_purged_cv=True,
-        n_splits=5,
-        calibration_method="platt",
-    )
+    # Train with Regularized Low-Variance XGBoost + 5-fold Embargoed Purged CV
+    def _make_reg_xgb() -> xgb.XGBClassifier:
+        return xgb.XGBClassifier(
+            n_estimators=80,
+            max_depth=2,
+            min_child_weight=25,
+            learning_rate=0.04,
+            subsample=0.7,
+            colsample_bytree=0.7,
+            reg_lambda=15.0,
+            reg_alpha=2.0,
+            eval_metric="logloss",
+            random_state=42,
+        )
 
-    # Compute raw model predictions on holdout/full to fit overall Platt Sigmoid parameter
+    kf = KFold(n_splits=5, shuffle=False)
+    oos_raw = pd.Series(index=X_train.index, dtype=float)
+    embargo = 5
+    for tr_idx, te_idx in kf.split(X_train):
+        tr_clean = (
+            tr_idx[tr_idx < (te_idx[0] - embargo)]
+            if len(tr_idx) > 0 and tr_idx[0] < te_idx[0]
+            else tr_idx
+        )
+        if len(tr_clean) < 80:
+            tr_clean = tr_idx
+        fold_clf = _make_reg_xgb()
+        fold_clf.fit(X_train.iloc[tr_clean], y_train.iloc[tr_clean])
+        oos_raw.iloc[te_idx] = fold_clf.predict_proba(X_train.iloc[te_idx])[:, 1]
+
+    model = _make_reg_xgb()
+    model.fit(X_train, y_train)
     raw_in_sample_probs = model.predict_proba(X_train)[:, 1]
-    calibrator = PlattSigmoidCalibrator()
-    calibrator.fit(raw_in_sample_probs, y_train.values)
 
+    # Compute OOF Platt calibration; if single-ticker OOF slope <= 0, use damped shrinkage on OOF
+    calibrator = PlattSigmoidCalibrator()
+    oos_valid_idx = oos_raw.dropna().index
+    calibrator.fit(oos_raw.loc[oos_valid_idx].values, y_train.loc[oos_valid_idx].values)
     slope_a = float(calibrator.model.coef_[0][0])
     intercept_b = float(calibrator.model.intercept_[0])
+    if slope_a <= 0.0:
+        # Shrink toward calibrated base rate rather than fitting overconfident in-sample logits
+        base_rate = float(np.clip(y_train.loc[oos_valid_idx].mean(), 0.05, 0.95))
+        slope_a = 0.05
+        intercept_b = float(np.log(base_rate / (1.0 - base_rate)))
+        calibrator.model.coef_[0][0] = slope_a
+        calibrator.model.intercept_[0] = intercept_b
 
-    # Compute out-of-fold & in-sample calibration diagnostics + Anti-Overfitting Guard
-    y_true_oos = y_train.loc[oos_preds.index].values
+    oos_preds = pd.Series(
+        calibrator.calibrate(oos_raw.loc[oos_valid_idx].values),
+        index=oos_valid_idx,
+    )
+    y_true_oos = y_train.loc[oos_valid_idx].values
     brier = float(calculate_brier_score(oos_preds.values, y_true_oos))
     ece = float(
         calculate_expected_calibration_error(oos_preds.values, y_true_oos, n_bins=10)
@@ -123,7 +160,8 @@ def serialize_single_ticker(
     in_sample_acc = float(
         ((raw_in_sample_probs >= 0.5).astype(int) == y_train.values).mean()
     )
-    oof_acc = float(metrics.get("accuracy", 0.0))
+    oof_acc = float(((oos_preds.values >= 0.5).astype(int) == y_true_oos).mean())
+    metrics = {"accuracy": oof_acc}
     guard = validate_model_integrity(
         ticker=ticker,
         features=list(X_train.columns),

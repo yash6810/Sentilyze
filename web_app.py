@@ -39,6 +39,7 @@ from plotly.subplots import make_subplots
 from src.agent_committee import convene_trading_committee
 from src.canary_trader import get_canary_telemetry
 from src.overfitting_guard import validate_agent_memory_payload
+from src.ui_nicegui_cockpits import render_risk_quant_view, render_smart_money_view
 from src.config import (
     CHAMPION_FEATURES_24,
     CHAMPION_STRATEGY_PARAMS,
@@ -1068,7 +1069,9 @@ def index_page() -> None:
                 for key, label in [
                     ("terminal", "Workspace"),
                     ("universe", f"Universe ({len(watchlist_rows)})"),
+                    ("smart_money", "Smart Money"),
                     ("broker", "Execution"),
+                    ("risk_quant", "Risk & Quant"),
                     ("brain", "Agent Brain & Papers"),
                 ]:
                     btn = ui.button(label, on_click=lambda k=key: switch_view(k)).props(
@@ -1140,11 +1143,11 @@ def index_page() -> None:
         for k, btn in nav_buttons.items():
             if k == target:
                 btn.classes(
-                    replace="btn-tactile text-xs px-3 py-1 rounded-full bg-white/[0.10] text-[#F0F4F8] font-medium whitespace-nowrap"
+                    replace="btn-tactile text-xs px-3 py-1 rounded bg-[#1E2430] text-[#E6EDF3] font-medium whitespace-nowrap"
                 )
             else:
                 btn.classes(
-                    replace="btn-tactile text-xs px-3 py-1 rounded-full text-[#8B949E] hover:text-[#F0F4F8] whitespace-nowrap"
+                    replace="btn-tactile text-xs px-3 py-1 rounded text-[#8B949E] hover:text-[#E6EDF3] whitespace-nowrap"
                 )
         render_active_view()
 
@@ -1155,8 +1158,12 @@ def index_page() -> None:
                 _render_fluid_workspace()
             elif state["view"] == "universe":
                 _render_models_view()
+            elif state["view"] == "smart_money":
+                render_smart_money_view(state["selected"])
             elif state["view"] == "broker":
                 _render_broker_view()
+            elif state["view"] == "risk_quant":
+                render_risk_quant_view(state["selected"])
             else:
                 _render_agent_brain_view()
 

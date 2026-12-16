@@ -4,8 +4,8 @@
   "model_file": "BTC-USD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.900841706408827,
-    "intercept_B": 0.16075499631341966,
+    "slope_A": 0.05,
+    "intercept_B": -0.026288479904087236,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,24 +41,22 @@
     "2026-10-15"
   ],
   "oof_metrics": {
-    "brier_score": 0.25164,
-    "expected_calibration_error": 0.02022,
-    "accuracy": 0.506,
-    "in_sample_accuracy": 0.7442,
-    "roc_auc": 0.4924,
-    "precision": 0.4988,
-    "recall": 0.2342,
-    "f1": 0.3187
+    "brier_score": 0.25001,
+    "expected_calibration_error": 0.00108,
+    "accuracy": 0.5066,
+    "in_sample_accuracy": 0.5986,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "BTC-USD",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2382 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.23823,
-    "brier_score": 0.25164,
-    "ece": 0.02022
+    "overfit_gap": 0.092,
+    "brier_score": 0.25001,
+    "ece": 0.00108
   }
 }

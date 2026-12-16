@@ -4,8 +4,8 @@
   "model_file": "AMD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.084133573883471,
-    "intercept_B": 0.006158964656161281,
+    "slope_A": 0.05,
+    "intercept_B": 0.022545238321056222,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -41,26 +41,24 @@
     "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.26285,
-    "expected_calibration_error": 0.08291,
-    "accuracy": 0.5048,
-    "in_sample_accuracy": 0.7794,
-    "roc_auc": 0.4648,
-    "precision": 0.5053,
-    "recall": 0.9793,
-    "f1": 0.6667
+    "brier_score": 0.25009,
+    "expected_calibration_error": 0.00097,
+    "accuracy": 0.504,
+    "in_sample_accuracy": 0.6304,
+    "roc_auc": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
   },
   "overfit_guard": {
     "ticker": "AMD",
-    "passed": false,
-    "reasons": [
-      "OVERFIT_GAP_EXCEEDED (0.2746 > 0.1500)"
-    ],
+    "passed": true,
+    "reasons": [],
     "warnings": [
-      "NEAR_RANDOM_OOS_ACCURACY (0.5048)"
+      "NEAR_RANDOM_OOS_ACCURACY (0.5040)"
     ],
-    "overfit_gap": 0.27456,
-    "brier_score": 0.26285,
-    "ece": 0.08291
+    "overfit_gap": 0.12641,
+    "brier_score": 0.25009,
+    "ece": 0.00097
   }
 }

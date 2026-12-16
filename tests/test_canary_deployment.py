@@ -24,7 +24,11 @@ from pathlib import Path
 import pytest
 
 from src.canary_trader import CanaryAutonomousTrader, get_canary_telemetry
-from src.config import GICS_SECTOR_MAP, UNIFIED_PORTFOLIO_TICKERS
+from src.config import (
+    CRYPTO_PRODUCTION_TICKERS,
+    GICS_SECTOR_MAP,
+    UNIFIED_PORTFOLIO_TICKERS,
+)
 
 
 def compute_file_sha256(filepath: Path) -> str:
@@ -95,7 +99,7 @@ def test_production_model_artifacts_and_manifest_integrity():
 
     # Verify calibrated 24/7 crypto pilot artifacts
     crypto_tickers = manifest.get("crypto_tickers", [])
-    assert set(crypto_tickers) == {"BTC-USD", "ETH-USD", "SOL-USD"}
+    assert set(crypto_tickers) == set(CRYPTO_PRODUCTION_TICKERS)
     for ticker in crypto_tickers:
         xgb_file = models_dir / f"{ticker}_xgb.json"
         cal_file = models_dir / f"{ticker}_calibration.json"

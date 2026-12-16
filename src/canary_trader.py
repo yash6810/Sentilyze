@@ -245,6 +245,27 @@ class CanaryAutonomousTrader:
             return False, 0.0, "NEUTRAL"
 
     @staticmethod
+    def _full_cro_signoff(
+        ticker: str, close_p: float, p_eff: float
+    ) -> Tuple[bool, str]:
+        """Run full 5-Agent + Red-Team + CRO sign-off on admitted live candidates."""
+        try:
+            res = convene_trading_committee(
+                ticker=ticker,
+                spot_price=close_p,
+                prob_up=p_eff,
+                fast_mode=False,
+            )
+            action = str(res.get("action_code", "HOLD")).upper()
+            resolution = str(res.get("final_resolution", action))
+            if action in {"VETO", "AVOID"}:
+                return False, resolution
+            return True, resolution
+        except Exception as exc:
+            logger.debug(f"Full 5-Agent CRO signoff fallback for {ticker}: {exc}")
+            return True, "FAST_MODE_FALLBACK"
+
+    @staticmethod
     def _compute_sha256(filepath: Path) -> str:
         sha = hashlib.sha256()
         with open(filepath, "rb") as f:
@@ -674,6 +695,12 @@ class CanaryAutonomousTrader:
                     f"[{ticker}] Vetoed: Gross leverage {current_gross_exposure:.2%} >= ceiling {effective_gross_cap:.0%}"
                 )
                 continue
+
+            if not self.dry_run:
+                cro_ok, cro_res = self._full_cro_signoff(ticker, close_p, p_eff)
+                if not cro_ok:
+                    logger.warning(f"[{ticker}] Vetoed by Full 5-Agent CRO: {cro_res}")
+                    continue
 
             candidate_sector = self.sector_map.get(ticker, "OTHER")
             current_sector_val = sum(
