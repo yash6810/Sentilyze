@@ -190,11 +190,16 @@ def fetch_alpaca_snapshot() -> Dict[str, Any]:
             "error": "Alpaca credentials not configured in .env",
         }
     try:
-        from src.alpaca_broker import AlpacaBroker
+        from src.alpaca_broker import AlpacaBrokerBridge
 
-        broker = AlpacaBroker(paper=True)
-        account = broker.get_account()
-        positions = broker.get_positions()
+        broker = AlpacaBrokerBridge(is_paper=True)
+        account = broker.get_account_summary()
+        if account.get("status") != "CONNECTED":
+            return {
+                "connected": False,
+                "error": f"Alpaca status: {account.get('status', 'DISCONNECTED')}",
+            }
+        positions = broker.get_open_positions()
         return {
             "connected": True,
             "equity": float(account.get("equity", 0.0)),
