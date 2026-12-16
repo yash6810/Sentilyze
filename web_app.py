@@ -1159,11 +1159,11 @@ def index_page() -> None:
             elif state["view"] == "universe":
                 _render_models_view()
             elif state["view"] == "smart_money":
-                render_smart_money_view(state["selected"])
+                render_smart_money_view(state["ticker"])
             elif state["view"] == "broker":
                 _render_broker_view()
             elif state["view"] == "risk_quant":
-                render_risk_quant_view(state["selected"])
+                render_risk_quant_view(state["ticker"])
             else:
                 _render_agent_brain_view()
 
