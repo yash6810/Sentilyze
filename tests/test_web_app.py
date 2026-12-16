@@ -22,8 +22,15 @@ def test_web_app_figures_and_regime():
     regime = web_app.load_spy_regime_status()
     assert "bull" in regime and "close" in regime
 
-    price_fig = web_app.load_price_chart_figure("NVDA", lookback_days=65)
-    assert len(price_fig.data) >= 1
+    price_fig = web_app.load_price_chart_figure(
+        "NVDA",
+        lookback_days=65,
+        chart_mode="candles",
+        show_bb=True,
+        show_rsi=True,
+        show_vwap=True,
+    )
+    assert len(price_fig.data) >= 5
 
     from nicegui import json as nicegui_json
 
@@ -36,3 +43,11 @@ def test_web_app_figures_and_regime():
 
     news = web_app.load_cached_news("NVDA")
     assert len(news) >= 1 and "title" in news[0] and news[0]["title"]
+
+    snap = web_app.load_ticker_snapshot("NVDA")
+    assert "<polyline" in snap.get("spark_svg", "")
+
+    sig = web_app.compute_live_ticker_signal("NVDA")
+    assert sig["available"] is True
+    assert 0.0 < sig["p_up"] < 1.0
+    assert len(sig["top_xai"]) >= 1
