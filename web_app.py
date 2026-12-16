@@ -22,6 +22,7 @@ import ast
 import json
 import math
 import os
+import time
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -53,6 +54,20 @@ BENCHMARK_PATH = Path("results/sp100_expansion_benchmark.json")
 CRYPTO_PORTFOLIO_PATH = Path("results/pilot_crypto_portfolio.json")
 CANARY_TRADES_PATH = Path("results/canary_executed_trades.csv")
 MODELS_DIR = Path("models/production_v4_1")
+
+_CACHE: Dict[str, tuple[float, Any]] = {}
+
+
+def _get_cached(key: str, ttl_seconds: float, loader: Any) -> Any:
+    """Lightweight TTL memoization to avoid re-reading 40+ CSVs on the event loop."""
+    now = time.monotonic()
+    entry = _CACHE.get(key)
+    if entry is not None and (now - entry[0]) < ttl_seconds:
+        return entry[1]
+    val = loader()
+    _CACHE[key] = (now, val)
+    return val
+
 
 TERMINAL_CSS = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -852,11 +867,13 @@ def index_page() -> None:
     )
 
     session = get_us_market_session()
-    regime = load_spy_regime_status()
-    telemetry = get_canary_telemetry()
-    manifest = load_manifest_summary()
-    bench = load_benchmark_summary()
-    watchlist_rows = _build_watchlist_rows(manifest, bench)
+    regime = _get_cached("regime", 60.0, load_spy_regime_status)
+    telemetry = _get_cached("telemetry", 15.0, get_canary_telemetry)
+    manifest = _get_cached("manifest", 120.0, load_manifest_summary)
+    bench = _get_cached("bench", 300.0, load_benchmark_summary)
+    watchlist_rows = _get_cached(
+        "watchlist", 60.0, lambda: _build_watchlist_rows(manifest, bench)
+    )
     row_by_ticker = {r["ticker"]: r for r in watchlist_rows}
 
     state: Dict[str, Any] = {
@@ -908,7 +925,7 @@ def index_page() -> None:
                         f"{s.get('status', 'UNKNOWN')} {s.get('time_edt', '')}".strip()
                     )
 
-                ui.timer(1.0, _tick_clock)
+                ui.timer(30.0, _tick_clock)
 
             if regime["available"]:
                 reg_text = (
@@ -1689,9 +1706,9 @@ def index_page() -> None:
 
     def _render_broker_view() -> None:
         with ui.column().classes("w-full max-w-6xl mx-auto p-6 gap-6 animate-enter"):
-            snap = fetch_alpaca_snapshot()
             crypto_snap = load_crypto_pilot_snapshot()
             blotter = load_canary_trade_blotter()
+            alpaca_box = ui.column().classes("w-full gap-3")
             scan_box_holder: Dict[str, Any] = {"el": None}
 
             with ui.row().classes("w-full items-center justify-between"):
@@ -1767,43 +1784,58 @@ def index_page() -> None:
                     "btn-tactile text-xs px-3 py-1 rounded-full bg-[#10B981]/15 text-[#10B981]"
                 )
 
-            if snap.get("connected"):
-                with ui.row().classes(
-                    "w-full items-center justify-between py-4 border-y border-white/[0.07]"
-                ):
-                    for lbl, val in [
-                        ("Account Equity", f"${snap['equity']:,.2f}"),
-                        ("Available Cash", f"${snap['cash']:,.2f}"),
-                        ("Buying Power", f"${snap['buying_power']:,.2f}"),
-                    ]:
-                        with ui.column().classes("gap-0.5"):
-                            ui.label(lbl).classes("text-xs text-[#8B949E]")
-                            ui.label(val).classes(
-                                "mono-num text-2xl font-semibold text-[#10B981]"
-                            )
-                pos = snap.get("positions", [])
-                if pos:
-                    ui.table(
-                        columns=[
-                            {"name": "symbol", "label": "Symbol", "field": "symbol"},
-                            {"name": "qty", "label": "Qty", "field": "qty"},
-                            {
-                                "name": "market_value",
-                                "label": "Market Value",
-                                "field": "market_value",
-                            },
-                            {
-                                "name": "unrealized_pl",
-                                "label": "Unrealized P&L",
-                                "field": "unrealized_pl",
-                            },
-                        ],
-                        rows=pos,
-                    ).classes("w-full")
-            else:
-                ui.label(snap.get("error", "Disconnected")).classes(
-                    "mono-num text-xs text-[#F59E0B]"
-                )
+            async def load_alpaca_async() -> None:
+                alpaca_box.clear()
+                with alpaca_box:
+                    ui.label("Connecting to Alpaca Paper (PA3NFG0UWP3R)...").classes(
+                        "mono-num text-xs text-[#8B949E]"
+                    )
+                snap = await run.io_bound(fetch_alpaca_snapshot)
+                alpaca_box.clear()
+                with alpaca_box:
+                    if snap.get("connected"):
+                        with ui.row().classes(
+                            "w-full items-center justify-between py-4 border-y border-white/[0.07]"
+                        ):
+                            for lbl, val in [
+                                ("Account Equity", f"${snap['equity']:,.2f}"),
+                                ("Available Cash", f"${snap['cash']:,.2f}"),
+                                ("Buying Power", f"${snap['buying_power']:,.2f}"),
+                            ]:
+                                with ui.column().classes("gap-0.5"):
+                                    ui.label(lbl).classes("text-xs text-[#8B949E]")
+                                    ui.label(val).classes(
+                                        "mono-num text-2xl font-semibold text-[#10B981]"
+                                    )
+                        pos = snap.get("positions", [])
+                        if pos:
+                            ui.table(
+                                columns=[
+                                    {
+                                        "name": "symbol",
+                                        "label": "Symbol",
+                                        "field": "symbol",
+                                    },
+                                    {"name": "qty", "label": "Qty", "field": "qty"},
+                                    {
+                                        "name": "market_value",
+                                        "label": "Market Value",
+                                        "field": "market_value",
+                                    },
+                                    {
+                                        "name": "unrealized_pl",
+                                        "label": "Unrealized P&L",
+                                        "field": "unrealized_pl",
+                                    },
+                                ],
+                                rows=pos,
+                            ).classes("w-full")
+                    else:
+                        ui.label(snap.get("error", "Disconnected")).classes(
+                            "mono-num text-xs text-[#F59E0B]"
+                        )
+
+            ui.timer(0.05, load_alpaca_async, once=True)
 
             scan_box_holder["el"] = ui.column().classes("w-full gap-2")
 
@@ -1839,4 +1871,10 @@ def index_page() -> None:
 
 
 if __name__ in {"__main__", "__mp_main__"}:
-    ui.run(title="Sentilyze Quant OS", port=8502, reload=False, show=False)
+    ui.run(
+        title="Sentilyze Quant OS",
+        port=8502,
+        reload=False,
+        show=False,
+        reconnect_timeout=15.0,
+    )
