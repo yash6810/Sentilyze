@@ -95,13 +95,77 @@ TERMINAL_CSS = """
     background-color: var(--bg-panel);
     border: 1px solid var(--border-hairline);
     border-radius: 6px;
+    transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .desk-panel:hover {
+    border-color: var(--border-active);
   }
   .desk-row {
     border-bottom: 1px solid rgba(27, 34, 44, 0.7);
-    transition: background-color 0.12s ease;
+    transition: background-color 120ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 120ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .desk-row:hover {
     background-color: var(--bg-elevated);
+  }
+  .btn-tactile {
+    transition: background-color 120ms ease-out, color 120ms ease-out,
+                border-color 120ms ease-out, transform 100ms ease-out;
+  }
+  .btn-tactile:active {
+    transform: scale(0.97);
+  }
+  @keyframes panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .animate-enter {
+    animation: panel-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes pulse-dot {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.82);
+    }
+  }
+  .live-dot {
+    display: inline-block;
+    animation: pulse-dot 2.2s ease-in-out infinite;
+  }
+  @keyframes ticker-marquee {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+  .ticker-track {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    animation: ticker-marquee 42s linear infinite;
+  }
+  .ticker-viewport:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-enter, .live-dot, .ticker-track {
+      animation: none !important;
+    }
+    .desk-panel, .desk-row, .btn-tactile {
+      transition: none !important;
+    }
   }
   .q-table__container {
     background-color: var(--bg-panel) !important;
@@ -592,9 +656,18 @@ def index_page() -> None:
                     else "text-[#A78BFA]"
                 )
             )
-            ui.label(f"● {sess_name} {sess_time}".strip()).classes(
+            ui.label("●").classes(f"mono-num text-[10px] {sess_color} live-dot")
+            clock_label = ui.label(f"{sess_name} {sess_time}".strip()).classes(
                 f"mono-num text-[11px] font-semibold {sess_color} whitespace-nowrap"
             )
+
+            def _tick_clock() -> None:
+                s = get_us_market_session()
+                clock_label.set_text(
+                    f"{s.get('status', 'UNKNOWN')} {s.get('time_edt', '')}".strip()
+                )
+
+            ui.timer(1.0, _tick_clock)
             if regime["available"]:
                 reg_text = (
                     f"SPY ${regime['close']:.2f} > SMA200 ${regime['sma200']:.2f} [BULL]"
@@ -625,7 +698,7 @@ def index_page() -> None:
                 "flat dense size=sm color=secondary"
             )
 
-    # --- 2. LIVE BENCHMARK TAPE STRIP (NO SCROLLBAR CLUTTER) ---
+    # --- 2. LIVE CONTINUOUS BENCHMARK TAPE MARQUEE (PAUSES ON HOVER) ---
     strip_tickers = [
         "SPY",
         "NVDA",
@@ -639,20 +712,26 @@ def index_page() -> None:
         "ETH-USD",
         "SOL-USD",
     ]
-    with ui.row().classes(
-        "w-full bg-[#0D1117] border-b border-[#1B222C] px-4 py-1.5 flex-nowrap items-center justify-between overflow-x-auto no-scrollbar gap-3"
+    tape_snapshots = [(st_t, load_ticker_snapshot(st_t)) for st_t in strip_tickers]
+    with ui.element("div").classes(
+        "w-full bg-[#0D1117] border-b border-[#1B222C] py-1.5 overflow-hidden ticker-viewport"
     ):
-        for st_t in strip_tickers:
-            snap = load_ticker_snapshot(st_t)
-            c_cls = "text-[#10B981]" if snap["pct_1d"] >= 0 else "text-[#EF4444]"
-            with ui.row().classes("items-center gap-1.5 shrink-0 flex-nowrap"):
-                ui.label(st_t).classes("mono-num text-[11px] font-bold text-[#E6EDF3]")
-                ui.label(f"${snap['close']:,.2f}").classes(
-                    "mono-num text-[11px] text-[#9CA3AF]"
-                )
-                ui.label(f"{snap['pct_1d']:+.2f}%").classes(
-                    f"mono-num text-[11px] font-semibold {c_cls}"
-                )
+        with ui.element("div").classes("ticker-track items-center gap-6 px-4"):
+            for _pass in range(2):
+                for st_t, snap in tape_snapshots:
+                    c_cls = (
+                        "text-[#10B981]" if snap["pct_1d"] >= 0 else "text-[#EF4444]"
+                    )
+                    with ui.row().classes("items-center gap-1.5 shrink-0 flex-nowrap"):
+                        ui.label(st_t).classes(
+                            "mono-num text-[11px] font-bold text-[#E6EDF3]"
+                        )
+                        ui.label(f"${snap['close']:,.2f}").classes(
+                            "mono-num text-[11px] text-[#9CA3AF]"
+                        )
+                        ui.label(f"{snap['pct_1d']:+.2f}%").classes(
+                            f"mono-num text-[11px] font-semibold {c_cls}"
+                        )
 
     # --- 3. VIEW CONTAINER ---
     main_views = ui.column().classes("w-full")
@@ -775,7 +854,9 @@ def index_page() -> None:
 
             # === CENTER PANE (6 cols): TRADINGVIEW OHLCV+VOL & BENCHMARK ===
             with ui.element("div").classes("lg:col-span-6 flex flex-col gap-2"):
-                chart_card = ui.column().classes("w-full desk-panel p-3 gap-1.5")
+                chart_card = ui.column().classes(
+                    "w-full desk-panel p-3 gap-1.5 animate-enter"
+                )
 
                 def set_lookback(days: int) -> None:
                     state["lookback"] = days
@@ -811,9 +892,9 @@ def index_page() -> None:
                                 ]:
                                     active_tf = state["lookback"] == d_val
                                     tf_cls = (
-                                        "mono-num text-[10px] px-2 py-0.5 rounded bg-[#1B222C] text-[#E6EDF3] border border-[#30363D]"
+                                        "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded bg-[#1B222C] text-[#E6EDF3] border border-[#30363D]"
                                         if active_tf
-                                        else "mono-num text-[10px] px-2 py-0.5 rounded text-[#7D8590] hover:text-[#E6EDF3]"
+                                        else "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded text-[#7D8590] hover:text-[#E6EDF3]"
                                     )
                                     ui.button(
                                         d_lbl, on_click=lambda d=d_val: set_lookback(d)
@@ -913,7 +994,9 @@ def index_page() -> None:
                             )
 
                 # Card 2: Selected Asset Model & Backtest Telemetry
-                model_card = ui.column().classes("w-full desk-panel p-2.5 gap-1")
+                model_card = ui.column().classes(
+                    "w-full desk-panel p-2.5 gap-1 animate-enter"
+                )
 
                 def render_model_card() -> None:
                     model_card.clear()
