@@ -994,14 +994,19 @@ def index_page() -> None:
                         )
 
     # --- 3. KEYBOARD SHORTCUTS (/ TO SEARCH, ESC TO CLEAR) ---
+    watchlist_refresh_cb: Dict[str, Any] = {"fn": None}
+
     def handle_key(e: Any) -> None:
         if not e.action.keydown:
             return
         if e.key == "/" and state["search_ref"] is not None:
             state["search_ref"].run_method("focus")
         elif e.key == "Escape" and state["search_ref"] is not None:
-            state["search_ref"].set_value("")
             state["query"] = ""
+            state["sector_filter"] = "ALL"
+            state["search_ref"].set_value("")
+            if watchlist_refresh_cb["fn"] is not None:
+                watchlist_refresh_cb["fn"]()
 
     ui.keyboard(on_key=handle_key)
 
@@ -1041,8 +1046,11 @@ def index_page() -> None:
             ):
                 with ui.row().classes("w-full items-center gap-2 flex-nowrap"):
                     search_inp = (
-                        ui.input(placeholder="Filter assets...  (/)")
-                        .props("dense borderless")
+                        ui.input(
+                            placeholder="Filter assets...  (/)",
+                            value=state["query"],
+                        )
+                        .props("dense borderless clearable")
                         .classes(
                             "text-xs flex-1 bg-white/[0.04] border border-white/[0.07] rounded-full px-3 py-0.5"
                         )
@@ -1073,6 +1081,25 @@ def index_page() -> None:
                         and (not q or q in r["ticker"] or q in r["name"].upper())
                     ]
                     with list_scroll:
+                        if len(filtered) < len(watchlist_rows):
+                            with ui.row().classes(
+                                "w-full items-center justify-between px-2.5 pb-1.5"
+                            ):
+                                ui.label(
+                                    f"Showing {len(filtered)} of {len(watchlist_rows)}"
+                                ).classes("mono-num text-[10px] text-[#8B949E]")
+                                ui.button(
+                                    "Reset Filter",
+                                    on_click=lambda: (
+                                        state.__setitem__("query", ""),
+                                        state.__setitem__("sector_filter", "ALL"),
+                                        search_inp.set_value(""),
+                                        sector_sel.set_value("ALL"),
+                                        populate_watchlist(),
+                                    ),
+                                ).props("flat dense no-caps").classes(
+                                    "mono-num text-[10px] text-[#38BDF8] px-1.5"
+                                )
                         for r in filtered:
                             is_active = r["ticker"] == state["ticker"]
                             row_cls = (
@@ -1110,6 +1137,8 @@ def index_page() -> None:
                                         ui.label(f"{r['pct_1d']:+.2f}%").classes(
                                             f"mono-num text-[10px] font-medium {pct_cls}"
                                         )
+
+                watchlist_refresh_cb["fn"] = populate_watchlist
 
                 search_inp.on_value_change(
                     lambda e: (
