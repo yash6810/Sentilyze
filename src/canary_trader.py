@@ -43,7 +43,9 @@ logger = logging.getLogger(__name__)
 
 CANARY_PORTFOLIO_PATH = Path("results/canary_paper_portfolio.json")
 CANARY_TRADES_PATH = Path("results/canary_executed_trades.csv")
+CANARY_BRAIN_PATH = Path("results/canary_brain_telemetry.json")
 MODELS_DIR = Path("models/production_v4_1")
+BEAR_DEFENSIVE_TICKERS = {"GLD", "SLV", "XOM", "CVX", "LEU", "UNH", "LLY", "MRK"}
 
 
 @dataclass
@@ -157,27 +159,69 @@ class CanaryAutonomousTrader:
                     self.calibration_meta[c_ticker] = json.load(f)
 
     @staticmethod
-    def _load_benzinga_sentiment_map() -> Dict[str, float]:
-        """Load bounded [-0.25, +0.25] per-ticker sentiment from cached Benzinga catalyst scan."""
+    def _load_benzinga_sentiment_map(
+        refresh_live: bool = False,
+    ) -> Dict[str, float]:
+        """Load bounded [-0.25, +0.25] per-ticker sentiment from cached and live Benzinga news."""
         scores: Dict[str, float] = {}
         try:
             from src.benzinga_news_trader import get_latest_benzinga_scan_report
 
             report = get_latest_benzinga_scan_report()
-            if not isinstance(report, dict):
-                return scores
-            for item in report.get("catalysts", []) or report.get("signals", []) or []:
-                if not isinstance(item, dict):
-                    continue
-                tk = str(item.get("ticker", "")).upper().strip()
-                if not tk:
-                    continue
-                raw_s = float(item.get("sentiment_score", item.get("score", 0.0)))
-                if math.isfinite(raw_s):
-                    scores[tk] = max(-0.25, min(0.25, raw_s))
+            if isinstance(report, dict):
+                for item in (
+                    report.get("catalysts", []) or report.get("signals", []) or []
+                ):
+                    if not isinstance(item, dict):
+                        continue
+                    tk = str(item.get("ticker", "")).upper().strip()
+                    if not tk:
+                        continue
+                    raw_s = float(item.get("sentiment_score", item.get("score", 0.0)))
+                    if math.isfinite(raw_s):
+                        scores[tk] = max(-0.25, min(0.25, raw_s))
         except Exception as exc:
             logger.debug(f"Benzinga catalyst cache read skipped: {exc}")
+
+        if refresh_live:
+            try:
+                from src.benzinga_news_trader import fetch_top_benzinga_news_wire
+
+                articles = fetch_top_benzinga_news_wire(limit=50)
+                for art in articles or []:
+                    if not isinstance(art, dict):
+                        continue
+                    s_val = float(art.get("sentiment_score", 0.0))
+                    if not math.isfinite(s_val) or s_val == 0.0:
+                        continue
+                    for tk in art.get("tickers", []) or []:
+                        tk_u = str(tk).upper().strip()
+                        if tk_u:
+                            prev = scores.get(tk_u, 0.0)
+                            scores[tk_u] = max(-0.25, min(0.25, prev + s_val * 0.15))
+            except Exception as exc:
+                logger.debug(f"Live Benzinga wire refresh skipped: {exc}")
         return scores
+
+    @staticmethod
+    def _fetch_live_benzinga_headlines(limit: int = 8) -> list[Dict[str, Any]]:
+        """Fetch top breaking Benzinga headlines safely for brain telemetry."""
+        try:
+            from src.benzinga_news_trader import fetch_top_benzinga_news_wire
+
+            items = fetch_top_benzinga_news_wire(limit=30) or []
+            return [
+                {
+                    "title": str(a.get("title", "")),
+                    "tickers": list(a.get("tickers", []) or []),
+                    "sentiment_score": float(a.get("sentiment_score", 0.0)),
+                    "pub_date": str(a.get("pub_date", "")),
+                }
+                for a in items[:limit]
+                if isinstance(a, dict) and a.get("title")
+            ]
+        except Exception:
+            return []
 
     @staticmethod
     def _check_insider_form4_veto(ticker: str) -> Tuple[bool, float, str]:
@@ -438,7 +482,7 @@ class CanaryAutonomousTrader:
         current_equity = cash + holdings_val
 
         # 3. Deliberation and Candidate Evaluation for New Orders
-        benzinga_map = self._load_benzinga_sentiment_map()
+        benzinga_map = self._load_benzinga_sentiment_map(refresh_live=not self.dry_run)
         candidates = []
         for ticker in self.tickers:
             if ticker in open_positions:
@@ -505,22 +549,32 @@ class CanaryAutonomousTrader:
             v_comm = float(comm_decision["consensus_conviction_pct"]) / 100.0
             p_eff = 0.50 * p_up + 0.50 * v_comm
 
-            # 3. Macro Gate Suppression
+            # 3. Adaptive 3-Tier Regime Gate (Bull | Bear Defensive Strength | Fast-News Override)
+            bz_score = benzinga_map.get(ticker, 0.0)
+            asset_sma200 = float(latest_ti.get("sma200", close_p))
+            asset_sma50 = float(latest_ti.get("sma50", close_p))
             if not is_macro_bull:
-                diagnostic_table.append(
-                    {
-                        "ticker": ticker,
-                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
-                        "status": "VETO_MACRO_REGIME",
-                        "close": round(close_p, 2),
-                        "atr_pct": f"{atr_pct:.2%}",
-                        "p_up": round(p_up, 4),
-                        "p_eff": round(p_eff, 4),
-                        "hurdle_decision": "SPY_BELOW_SMA200",
-                        "admitted": False,
-                    }
+                defensive_ok = (
+                    ticker in BEAR_DEFENSIVE_TICKERS and close_p > asset_sma200
                 )
-                continue
+                catalyst_override_ok = (
+                    bz_score >= 0.12 and close_p > asset_sma50 and p_eff >= 0.58
+                )
+                if not (defensive_ok or catalyst_override_ok):
+                    diagnostic_table.append(
+                        {
+                            "ticker": ticker,
+                            "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                            "status": "VETO_MACRO_REGIME",
+                            "close": round(close_p, 2),
+                            "atr_pct": f"{atr_pct:.2%}",
+                            "p_up": round(p_up, 4),
+                            "p_eff": round(p_eff, 4),
+                            "hurdle_decision": "SPY_BELOW_SMA200",
+                            "admitted": False,
+                        }
+                    )
+                    continue
 
             # 4. Conviction Threshold
             if p_eff < self.params["prob_threshold"]:
@@ -608,12 +662,16 @@ class CanaryAutonomousTrader:
         # Sort candidates descending by priority edge
         candidates.sort(key=lambda x: x[0], reverse=True)
 
-        # 4. Sizing & Capital Allocation under Sector and Gross Exposure Caps
+        # 4. Sizing & Capital Allocation under Sector and Adaptive Gross Exposure Caps
+        effective_gross_cap = (
+            self.params["max_gross_leverage"] if is_macro_bull else 0.30
+        )
+        bear_size_scale = 1.0 if is_macro_bull else 0.50
         for priority_edge, ticker, p_eff, close_p, atr14 in candidates:
             current_gross_exposure = holdings_val / max(current_equity, 1.0)
-            if current_gross_exposure >= self.params["max_gross_leverage"]:
+            if current_gross_exposure >= effective_gross_cap:
                 logger.warning(
-                    f"[{ticker}] Vetoed: Gross leverage {current_gross_exposure:.2%} >= ceiling 80%"
+                    f"[{ticker}] Vetoed: Gross leverage {current_gross_exposure:.2%} >= ceiling {effective_gross_cap:.0%}"
                 )
                 continue
 
@@ -631,8 +689,13 @@ class CanaryAutonomousTrader:
                 )
                 continue
 
-            # Targets
-            initial_sl = close_p - (self.params["trailing_stop_atr_mult_bull"] * atr14)
+            # Targets (tighter 1.5x ATR stop in Bear Regime, 3.0x ATR in Bull Regime)
+            sl_mult = (
+                self.params["trailing_stop_atr_mult_bull"]
+                if is_macro_bull
+                else self.params["trailing_stop_atr_mult_bear"]
+            )
+            initial_sl = close_p - (sl_mult * atr14)
             initial_tp = close_p + (self.params["take_profit_atr_mult"] * atr14)
 
             shares = calculate_risk_constrained_shares(
@@ -648,10 +711,12 @@ class CanaryAutonomousTrader:
                 atr14=atr14,
                 gamma_gap=self.params["gamma_gap"],
             )
+            if bear_size_scale < 1.0 and shares > 1:
+                shares = max(1, int(math.floor(shares * bear_size_scale)))
 
-            # Enforce Gross Leverage and Sector Cap limits on proposed position size
+            # Enforce Adaptive Gross Leverage and Sector Cap limits on proposed position size
             max_allowed_gross_val = (
-                self.params["max_gross_leverage"] * current_equity
+                effective_gross_cap * current_equity
             ) - holdings_val
             max_allowed_sector_val = (
                 self.params["max_single_sector_pct"] * current_equity
@@ -785,6 +850,27 @@ class CanaryAutonomousTrader:
 
         if not self.dry_run:
             self._save_ledger(updated_state)
+            try:
+                brain_payload = {
+                    "engine": "CANARY_V4_1",
+                    "timestamp": updated_state["last_session_timestamp"],
+                    "latest_bar_date": self._last_spy_bar_date,
+                    "portfolio_equity": round(final_equity, 2),
+                    "cash_balance": round(cash, 2),
+                    "gross_exposure": round(gross_exposure, 4),
+                    "spy_bull": is_macro_bull,
+                    "admitted_count": sum(
+                        1 for d in diagnostic_table if d.get("admitted")
+                    ),
+                    "buys": executed_orders_this_session,
+                    "closed_exits": closed_trades_this_session,
+                    "benzinga_headlines": self._fetch_live_benzinga_headlines(limit=8),
+                }
+                CANARY_BRAIN_PATH.parent.mkdir(parents=True, exist_ok=True)
+                with open(CANARY_BRAIN_PATH, "w", encoding="utf-8") as bf:
+                    json.dump(brain_payload, bf, indent=2)
+            except Exception as exc:
+                logger.warning(f"Failed to persist Canary brain telemetry: {exc}")
             if closed_trades_this_session:
                 with open(self.trades_path, "a", encoding="utf-8") as f:
                     for t in closed_trades_this_session:

@@ -76,15 +76,15 @@ def _get_cached(key: str, ttl_seconds: float, loader: Any) -> Any:
 TERMINAL_CSS = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-canvas: #090B10;
-    --bg-elevated: rgba(255, 255, 255, 0.035);
-    --bg-hover: rgba(255, 255, 255, 0.055);
-    --hairline: rgba(255, 255, 255, 0.07);
-    --hairline-strong: rgba(255, 255, 255, 0.14);
-    --text-primary: #F0F4F8;
+    --bg-canvas: #0B0E14;
+    --bg-elevated: #12161F;
+    --bg-hover: #171C28;
+    --hairline: #1E2430;
+    --hairline-strong: #2A3242;
+    --text-primary: #E6EDF3;
     --text-muted: #8B949E;
     --accent-bull: #10B981;
     --accent-bear: #EF4444;
@@ -92,10 +92,9 @@ TERMINAL_CSS = """
     --accent-info: #38BDF8;
   }
   body, .q-page, .nicegui-content {
-    background: radial-gradient(ellipse 75% 38% at 52% 0%, rgba(16, 185, 129, 0.065), transparent 70%),
-                #090B10 !important;
+    background: #0B0E14 !important;
     color: var(--text-primary) !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
   }
   ::-webkit-scrollbar {
     width: 4px;
@@ -105,8 +104,8 @@ TERMINAL_CSS = """
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
+    background: #2A3242;
+    border-radius: 4px;
   }
   .mono-num {
     font-family: 'JetBrains Mono', monospace !important;
@@ -120,9 +119,9 @@ TERMINAL_CSS = """
     background-color: var(--bg-hover);
   }
   .pill-track {
-    background: rgba(255, 255, 255, 0.035);
+    background: #12161F;
     border: 1px solid var(--hairline);
-    border-radius: 9999px;
+    border-radius: 6px;
   }
   .btn-tactile {
     transition: background-color 140ms ease-out, color 140ms ease-out,
@@ -713,14 +712,16 @@ def load_canary_trade_blotter() -> List[Dict[str, Any]]:
 
 
 def load_agent_brain_state() -> Dict[str, Any]:
-    """Load live agent execution log, learning memory, committee weights, and Reddit findings."""
+    """Load live Canary brain telemetry, execution log, learning memory, committee weights, and Reddit findings."""
     out: Dict[str, Any] = {
+        "canary_brain": {},
         "execution_log": {},
         "learning_memory": {},
         "committee_weights": {},
         "reddit_signals": {},
     }
     mapping = [
+        ("canary_brain", Path("results/canary_brain_telemetry.json")),
         ("execution_log", Path("results/autonomous_execution_log.json")),
         ("learning_memory", Path("results/agent_learning_memory.json")),
         ("committee_weights", Path("results/agent_memory/committee_weights.json")),
@@ -1014,11 +1015,11 @@ def index_page() -> None:
     # --- 1. SEAMLESS TOP NAVIGATION BAR ---
     nav_buttons: Dict[str, Any] = {}
     with ui.header(elevated=False).classes(
-        "bg-[#090B10]/90 backdrop-blur-md border-b border-white/[0.07] px-5 py-2 flex flex-nowrap items-center justify-between gap-4"
+        "bg-[#0B0E14] border-b border-[#1E2430] px-5 py-2 flex flex-nowrap items-center justify-between gap-4"
     ):
         with ui.row().classes("items-center gap-3 flex-nowrap shrink-0"):
-            ui.label("SENTILYZE").classes(
-                "text-sm font-bold tracking-widest text-[#F0F4F8]"
+            ui.label("Sentilyze").classes(
+                "text-sm font-semibold tracking-tight text-[#E6EDF3]"
             )
             sess_name = session.get("status", "UNKNOWN")
             sess_time = session.get("time_edt", "")
@@ -1028,11 +1029,11 @@ def index_page() -> None:
                 else (
                     "text-[#38BDF8]"
                     if sess_name in {"PRE_MARKET", "AFTER_HOURS"}
-                    else "text-[#A78BFA]"
+                    else "text-[#8B949E]"
                 )
             )
             with ui.row().classes(
-                "items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.07] flex-nowrap"
+                "items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#12161F] border border-[#1E2430] flex-nowrap"
             ):
                 ui.label("●").classes(f"mono-num text-[9px] {sess_color} live-dot")
                 clock_label = ui.label(f"{sess_name} {sess_time}".strip()).classes(
@@ -1049,17 +1050,17 @@ def index_page() -> None:
 
             if regime["available"]:
                 reg_text = (
-                    f"SPY ${regime['close']:.2f} > SMA200 ${regime['sma200']:.2f} · BULL"
+                    f"SPY ${regime['close']:.2f} > SMA200 ${regime['sma200']:.2f} · Bull"
                     if regime["bull"]
-                    else f"SPY ${regime['close']:.2f} < SMA200 ${regime['sma200']:.2f} · BEAR SHIELD"
+                    else f"SPY ${regime['close']:.2f} < SMA200 ${regime['sma200']:.2f} · Adaptive Bear"
                 )
                 reg_cls = (
-                    "text-[#10B981] bg-[#10B981]/10 border-[#10B981]/25"
+                    "text-[#10B981] bg-[#12161F] border-[#10B981]/40"
                     if regime["bull"]
-                    else "text-[#F59E0B] bg-[#F59E0B]/10 border-[#F59E0B]/25"
+                    else "text-[#F59E0B] bg-[#12161F] border-[#F59E0B]/40"
                 )
                 ui.label(reg_text).classes(
-                    f"mono-num text-[11px] px-2.5 py-0.5 rounded-full border {reg_cls} whitespace-nowrap"
+                    f"mono-num text-[11px] px-2.5 py-0.5 rounded border {reg_cls} whitespace-nowrap"
                 )
 
         with ui.row().classes("items-center gap-2 flex-nowrap shrink-0"):
@@ -2200,6 +2201,7 @@ def index_page() -> None:
 
     def _render_agent_brain_view() -> None:
         brain = _get_cached("agent_brain", 15.0, load_agent_brain_state)
+        cb = brain.get("canary_brain", {})
         ex_log = brain.get("execution_log", {})
         mem = brain.get("learning_memory", {})
         c_weights = brain.get("committee_weights", {})
@@ -2210,27 +2212,76 @@ def index_page() -> None:
             with ui.element("div").classes(
                 "w-full grid grid-cols-1 lg:grid-cols-12 gap-6"
             ):
-                # Left 6 cols: Live Agent Activity, Findings & Learning Process
+                # Left 6 cols: Live Canary Brain, News Wire & Learning Memory
                 mem_audit = validate_agent_memory_payload(mem, weights=c_weights)
                 ex_ts = str(ex_log.get("timestamp", "N/A"))[:10]
                 if mem_audit.freshness == "LIVE" and mem_audit.valid:
-                    mem_badge_txt = "LIVE · GUARD PASS"
-                    mem_badge_cls = "bg-[#10B981]/15 text-[#10B981]"
+                    mem_badge_txt = "Live · Guard Pass"
+                    mem_badge_cls = "border border-[#10B981]/40 text-[#10B981]"
                 elif mem_audit.freshness == "STALE_LEGACY":
                     mem_ts = str(mem.get("last_updated", "N/A"))[:10]
-                    mem_badge_txt = f"STALE_LEGACY ({mem_ts})"
-                    mem_badge_cls = "bg-[#F59E0B]/15 text-[#F59E0B]"
+                    mem_badge_txt = f"Stale Legacy ({mem_ts})"
+                    mem_badge_cls = "border border-[#F59E0B]/40 text-[#F59E0B]"
                 else:
-                    mem_badge_txt = f"BLOCKED ({mem_audit.freshness})"
-                    mem_badge_cls = "bg-[#EF4444]/15 text-[#EF4444]"
+                    mem_badge_txt = f"Blocked ({mem_audit.freshness})"
+                    mem_badge_cls = "border border-[#EF4444]/40 text-[#EF4444]"
 
                 with ui.element("div").classes("lg:col-span-6 flex flex-col gap-4"):
-                    with ui.row().classes("w-full items-center justify-between"):
-                        ui.label("AGENT LIVE ACTIVITY & DISCOVERIES").classes(
-                            "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                    if cb:
+                        with ui.row().classes("w-full items-center justify-between"):
+                            ui.label("Canary v4.1 Live Telemetry").classes(
+                                "text-sm font-semibold text-[#E6EDF3]"
+                            )
+                            ui.label(f"Bar {cb.get('latest_bar_date', 'N/A')}").classes(
+                                "mono-num text-[11px] px-2 py-0.5 rounded border border-[#10B981]/40 text-[#10B981]"
+                            )
+                        for c_lbl, c_val in [
+                            (
+                                "Equity / Cash",
+                                f"${float(cb.get('portfolio_equity', 0.0)):,.2f} / ${float(cb.get('cash_balance', 0.0)):,.2f}",
+                            ),
+                            (
+                                "Regime / Gross Exposure",
+                                f"{'Bull' if cb.get('spy_bull') else 'Adaptive Bear (30% Cap)'} · {float(cb.get('gross_exposure', 0.0)):.1%}",
+                            ),
+                            (
+                                "Admitted / Buys / Exits",
+                                f"{cb.get('admitted_count', 0)} / {len(cb.get('buys', []))} / {len(cb.get('closed_exits', []))}",
+                            ),
+                        ]:
+                            with ui.row().classes(
+                                "w-full items-center justify-between py-2 ruled-row"
+                            ):
+                                ui.label(c_lbl).classes("text-xs text-[#8B949E]")
+                                ui.label(c_val).classes(
+                                    "mono-num text-xs font-medium text-[#E6EDF3]"
+                                )
+
+                        bz_news = cb.get("benzinga_headlines", []) or []
+                        if bz_news:
+                            ui.label("Live Benzinga Catalyst Wire").classes(
+                                "text-sm font-semibold text-[#E6EDF3] pt-2"
+                            )
+                            for art in bz_news[:5]:
+                                tks = (
+                                    ", ".join(art.get("tickers", []) or []) or "MARKET"
+                                )
+                                with ui.column().classes(
+                                    "w-full gap-0.5 py-1.5 ruled-row"
+                                ):
+                                    ui.label(str(art.get("title", ""))).classes(
+                                        "text-xs text-[#E6EDF3]"
+                                    )
+                                    ui.label(
+                                        f"{tks} · sent {float(art.get('sentiment_score', 0.0)):+.2f}"
+                                    ).classes("mono-num text-[11px] text-[#8B949E]")
+
+                    with ui.row().classes("w-full items-center justify-between pt-2"):
+                        ui.label("Legacy Autonomous Log").classes(
+                            "text-sm font-semibold text-[#E6EDF3]"
                         )
-                        ui.label(f"LEGACY ENGINE · {ex_ts}").classes(
-                            "mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#F59E0B]"
+                        ui.label(f"Legacy · {ex_ts}").classes(
+                            "mono-num text-[11px] px-2 py-0.5 rounded border border-[#F59E0B]/40 text-[#F59E0B]"
                         )
                     for lbl, val in [
                         (

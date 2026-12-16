@@ -2,7 +2,9 @@ name: 🛡️ Canary Production Desk (v4.1) Daily Session
 
 on:
   schedule:
-    # Runs Monday-Friday at 20:45 UTC (15 min before NYSE/NASDAQ close for liquid fills)
+    # Runs Mon-Fri at 14:35 UTC (09:35 ET open), 17:00 UTC (12:00 ET midday news), and 20:45 UTC (15:45 ET close)
+    - cron: '35 14 * * 1-5'
+    - cron: '0 17 * * 1-5'
     - cron: '45 20 * * 1-5'
   workflow_dispatch:
 
@@ -51,7 +53,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add results/canary_paper_portfolio.json results/canary_executed_trades.csv
+          git add results/canary_paper_portfolio.json results/canary_executed_trades.csv results/canary_brain_telemetry.json
           if ! git diff --staged --quiet; then
             git commit -m "chore(canary): daily v4.1 paper session ledger update [skip ci]"
             for i in 1 2 3; do
