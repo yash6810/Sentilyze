@@ -149,3 +149,29 @@ def test_post_mortem_learner_blocks_corrupted_memory_write(tmp_path):
     assert res["status"] == "BLOCKED_BY_INTEGRITY_GUARD"
     assert not weights_json.exists()
     assert not memory_json.exists()
+
+
+def test_canary_live_benzinga_wire_aggregation():
+    from unittest.mock import patch
+
+    from src.canary_trader import BEAR_DEFENSIVE_TICKERS, CanaryAutonomousTrader
+
+    assert "GLD" in BEAR_DEFENSIVE_TICKERS
+    assert "LLY" in BEAR_DEFENSIVE_TICKERS
+
+    with (
+        patch(
+            "src.benzinga_news_trader.get_latest_benzinga_scan_report",
+            return_value={},
+        ),
+        patch(
+            "src.benzinga_news_trader.fetch_top_benzinga_news_wire",
+            return_value=[
+                {"tickers": ["NVDA"], "sentiment_score": 1.0},
+                {"tickers": ["NVDA"], "sentiment_score": 1.0},
+            ],
+        ),
+    ):
+        scores = CanaryAutonomousTrader._load_benzinga_sentiment_map(refresh_live=True)
+
+    assert scores["NVDA"] == 0.25
