@@ -6,7 +6,7 @@ and High-Cash Anti-Paralysis Deployment Valve.
 import os
 import json
 import pytest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from src.autonomous_trader import AutonomousTradingEngine
 from src.agent_committee import ChiefRiskOfficerAgent
 from src.paper_broker import PaperBroker
@@ -164,10 +164,46 @@ def test_high_cash_deployment_valve_cro_approval():
         index=dates,
     )
 
+    mock_ultra = MagicMock()
+    mock_ultra.evaluate_asset_full_quantum.return_value = {
+        "cusum_alarm": False,
+        "hmm_regime": "Normal",
+        "macro_blackout": {"is_blackout_active": False},
+    }
+    mock_miner_inst = MagicMock()
+    mock_miner_inst.analyze_market_cashflow_and_shifts.return_value = {
+        "market_shift_verdict": "NEUTRAL",
+        "metrics": {"double_crash_probability_pct": 0.0},
+    }
+
     with (
         patch(
             "src.finjepa_engine.evaluate_finjepa_physics_gate",
             return_value={"cro_veto": False, "regime": "NORMAL"},
+        ),
+        patch(
+            "src.vpin_toxicity.evaluate_ticker_toxicity",
+            return_value={
+                "vpin": 0.25,
+                "toxicity_regime": "NORMAL_LIQUIDITY",
+                "cro_veto_recommended": False,
+            },
+        ),
+        patch(
+            "src.ultra_quant_engine.get_ultra_quant_engine",
+            return_value=mock_ultra,
+        ),
+        patch(
+            "src.reddit_comment_miner.RedditCommentMiner",
+            return_value=mock_miner_inst,
+        ),
+        patch(
+            "src.risk_guardian.evaluate_mahalanobis_sentinel",
+            return_value={"is_anomaly": False, "mahalanobis_distance": 1.0},
+        ),
+        patch(
+            "src.meta_labeling_filter.evaluate_meta_labeling_barrier_probability",
+            return_value={"approved": True, "probability": 0.65},
         ),
         patch("src.agent_committee.get_price_history", return_value=bull_df),
         patch("src.data_ingestion.get_price_history", return_value=bull_df),
