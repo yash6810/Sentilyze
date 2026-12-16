@@ -596,6 +596,475 @@ def load_benchmark_figure(bench: Dict[str, Any]) -> go.Figure:
     return fig
 
 
+def build_echart_price_options(
+    ticker: str,
+    lookback_days: int = 180,
+    chart_mode: str = "area",
+    show_bb: bool = False,
+    show_rsi: bool = False,
+    show_vwap: bool = False,
+) -> Dict[str, Any]:
+    """Build an institutional Apache ECharts multi-pane candlestick/area + volume + RSI config."""
+    csv_path = Path(f"data/raw/{ticker}_price_history.csv")
+    if not csv_path.exists():
+        return {
+            "backgroundColor": "transparent",
+            "title": {
+                "text": f"No price bars for {ticker}",
+                "left": "center",
+                "top": "middle",
+                "textStyle": {"color": "#8B949E", "fontSize": 13},
+            },
+        }
+
+    df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index()
+    df.index = pd.to_datetime(df.index).tz_localize(None)
+    df = df[~df.index.duplicated(keep="last")].tail(max(lookback_days + 50, 120))
+    if df.empty or len(df) < 5:
+        return {"backgroundColor": "transparent"}
+
+    close_s = df["Close"].astype(float)
+    sma20 = close_s.rolling(20).mean()
+    sma50 = close_s.rolling(50).mean()
+    std20 = close_s.rolling(20).std()
+    bb_upper = sma20 + 2.0 * std20
+    bb_lower = sma20 - 2.0 * std20
+
+    prev_c = close_s.shift(1)
+    tr = pd.concat(
+        [
+            df["High"] - df["Low"],
+            (df["High"] - prev_c).abs(),
+            (df["Low"] - prev_c).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    atr14_val = (
+        float(tr.rolling(14).mean().iloc[-1])
+        if len(tr) >= 14
+        else float(close_s.iloc[-1]) * 0.02
+    )
+    if math.isnan(atr14_val):
+        atr14_val = float(close_s.iloc[-1]) * 0.02
+
+    delta = close_s.diff()
+    gain = delta.clip(lower=0.0).rolling(14).mean()
+    loss = (-delta.clip(upper=0.0)).rolling(14).mean()
+    rs = gain / loss.replace(0.0, float("nan"))
+    rsi = 100.0 - (100.0 / (1.0 + rs))
+
+    vwap_win = ((df["High"] + df["Low"] + close_s) / 3.0 * df["Volume"]).rolling(
+        20
+    ).sum() / df["Volume"].rolling(20).sum().replace(0.0, float("nan"))
+
+    view = df.tail(lookback_days)
+    idx = view.index
+    dates = [d.strftime("%Y-%m-%d") for d in idx]
+
+    def _ser_list(s: pd.Series) -> List[Any]:
+        aligned = s.loc[idx]
+        return [None if pd.isna(v) else round(float(v), 2) for v in aligned]
+
+    closes = [round(float(v), 2) for v in view["Close"]]
+    # ECharts candlestick order: [open, close, low, high]
+    ohlc = [
+        [
+            round(float(r["Open"]), 2),
+            round(float(r["Close"]), 2),
+            round(float(r["Low"]), 2),
+            round(float(r["High"]), 2),
+        ]
+        for _, r in view.iterrows()
+    ]
+    vols = [
+        {
+            "value": round(float(r["Volume"]), 0),
+            "itemStyle": {
+                "color": (
+                    "rgba(16, 185, 129, 0.55)"
+                    if float(r["Close"]) >= float(r["Open"])
+                    else "rgba(239, 68, 68, 0.55)"
+                )
+            },
+        }
+        for _, r in view.iterrows()
+    ]
+
+    last_c = float(view["Close"].iloc[-1])
+    first_c = float(view["Close"].iloc[0])
+    is_up = last_c >= first_c
+    line_col = "#10B981" if is_up else "#EF4444"
+    grad_top = "rgba(16, 185, 129, 0.28)" if is_up else "rgba(239, 68, 68, 0.28)"
+
+    tp_lvl = round(last_c + 2.5 * atr14_val, 2)
+    sl_lvl = round(last_c - 1.5 * atr14_val, 2)
+
+    grids = (
+        [
+            {"left": 14, "right": 58, "top": 18, "height": "52%"},
+            {"left": 14, "right": 58, "top": "68%", "height": "12%"},
+            {"left": 14, "right": 58, "top": "83%", "height": "11%"},
+        ]
+        if show_rsi
+        else [
+            {"left": 14, "right": 58, "top": 18, "height": "62%"},
+            {"left": 14, "right": 58, "top": "77%", "height": "14%"},
+        ]
+    )
+
+    x_axes = [
+        {
+            "type": "category",
+            "data": dates,
+            "gridIndex": 0,
+            "boundaryGap": chart_mode == "candles",
+            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisLabel": {
+                "show": not show_rsi and False,
+                "color": "#8B949E",
+                "fontSize": 10,
+            },
+            "splitLine": {"show": False},
+        },
+        {
+            "type": "category",
+            "data": dates,
+            "gridIndex": 1,
+            "boundaryGap": True,
+            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisLabel": {"show": not show_rsi, "color": "#8B949E", "fontSize": 10},
+            "splitLine": {"show": False},
+        },
+    ]
+    y_axes = [
+        {
+            "scale": True,
+            "gridIndex": 0,
+            "position": "right",
+            "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
+            "axisLabel": {"color": "#8B949E", "fontSize": 10, "formatter": "${value}"},
+        },
+        {
+            "scale": True,
+            "gridIndex": 1,
+            "position": "right",
+            "splitNumber": 2,
+            "splitLine": {"show": False},
+            "axisLabel": {"show": False},
+        },
+    ]
+
+    mark_lines = {
+        "silent": True,
+        "symbol": ["none", "none"],
+        "label": {
+            "position": "insideEndTop",
+            "fontSize": 10,
+            "fontFamily": "JetBrains Mono",
+        },
+        "data": [
+            {
+                "yAxis": tp_lvl,
+                "lineStyle": {
+                    "color": "rgba(16, 185, 129, 0.55)",
+                    "type": "dashed",
+                    "width": 1,
+                },
+                "label": {
+                    "formatter": f"TP +2.5 ATR ${tp_lvl:.2f}",
+                    "color": "#10B981",
+                },
+            },
+            {
+                "yAxis": sl_lvl,
+                "lineStyle": {
+                    "color": "rgba(239, 68, 68, 0.55)",
+                    "type": "dashed",
+                    "width": 1,
+                },
+                "label": {
+                    "formatter": f"SL -1.5 ATR ${sl_lvl:.2f}",
+                    "color": "#EF4444",
+                },
+            },
+        ],
+    }
+
+    series: List[Dict[str, Any]] = []
+    if chart_mode == "candles":
+        series.append(
+            {
+                "name": ticker,
+                "type": "candlestick",
+                "xAxisIndex": 0,
+                "yAxisIndex": 0,
+                "data": ohlc,
+                "itemStyle": {
+                    "color": "#10B981",
+                    "color0": "#EF4444",
+                    "borderColor": "#10B981",
+                    "borderColor0": "#EF4444",
+                },
+                "markLine": mark_lines,
+            }
+        )
+    else:
+        series.append(
+            {
+                "name": ticker,
+                "type": "line",
+                "xAxisIndex": 0,
+                "yAxisIndex": 0,
+                "data": closes,
+                "smooth": 0.15,
+                "showSymbol": False,
+                "lineStyle": {"color": line_col, "width": 2},
+                "areaStyle": {
+                    "color": {
+                        "type": "linear",
+                        "x": 0,
+                        "y": 0,
+                        "x2": 0,
+                        "y2": 1,
+                        "colorStops": [
+                            {"offset": 0, "color": grad_top},
+                            {"offset": 1, "color": "rgba(11, 14, 20, 0.0)"},
+                        ],
+                    }
+                },
+                "markLine": mark_lines,
+            }
+        )
+
+    series.extend(
+        [
+            {
+                "name": "SMA 20",
+                "type": "line",
+                "xAxisIndex": 0,
+                "yAxisIndex": 0,
+                "data": _ser_list(sma20),
+                "showSymbol": False,
+                "lineStyle": {"color": "#38BDF8", "width": 1.2, "type": "dotted"},
+            },
+            {
+                "name": "SMA 50",
+                "type": "line",
+                "xAxisIndex": 0,
+                "yAxisIndex": 0,
+                "data": _ser_list(sma50),
+                "showSymbol": False,
+                "lineStyle": {"color": "#F59E0B", "width": 1.2, "type": "dashed"},
+            },
+            {
+                "name": "Volume",
+                "type": "bar",
+                "xAxisIndex": 1,
+                "yAxisIndex": 1,
+                "data": vols,
+            },
+        ]
+    )
+
+    if show_bb:
+        series.extend(
+            [
+                {
+                    "name": "BB Upper",
+                    "type": "line",
+                    "xAxisIndex": 0,
+                    "yAxisIndex": 0,
+                    "data": _ser_list(bb_upper),
+                    "showSymbol": False,
+                    "lineStyle": {
+                        "color": "rgba(148,163,184,0.45)",
+                        "width": 1,
+                        "type": "dotted",
+                    },
+                },
+                {
+                    "name": "BB Lower",
+                    "type": "line",
+                    "xAxisIndex": 0,
+                    "yAxisIndex": 0,
+                    "data": _ser_list(bb_lower),
+                    "showSymbol": False,
+                    "lineStyle": {
+                        "color": "rgba(148,163,184,0.45)",
+                        "width": 1,
+                        "type": "dotted",
+                    },
+                },
+            ]
+        )
+    if show_vwap:
+        series.append(
+            {
+                "name": "VWAP 20",
+                "type": "line",
+                "xAxisIndex": 0,
+                "yAxisIndex": 0,
+                "data": _ser_list(vwap_win),
+                "showSymbol": False,
+                "lineStyle": {"color": "#A78BFA", "width": 1.3},
+            }
+        )
+    if show_rsi:
+        x_axes.append(
+            {
+                "type": "category",
+                "data": dates,
+                "gridIndex": 2,
+                "axisLine": {"lineStyle": {"color": "#1E2430"}},
+                "axisLabel": {"color": "#8B949E", "fontSize": 10},
+                "splitLine": {"show": False},
+            }
+        )
+        y_axes.append(
+            {
+                "min": 0,
+                "max": 100,
+                "interval": 30,
+                "gridIndex": 2,
+                "position": "right",
+                "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
+                "axisLabel": {"color": "#8B949E", "fontSize": 9},
+            }
+        )
+        series.append(
+            {
+                "name": "RSI 14",
+                "type": "line",
+                "xAxisIndex": 2,
+                "yAxisIndex": 2,
+                "data": _ser_list(rsi),
+                "showSymbol": False,
+                "lineStyle": {"color": "#38BDF8", "width": 1.4},
+                "markLine": {
+                    "silent": True,
+                    "symbol": ["none", "none"],
+                    "data": [
+                        {
+                            "yAxis": 70,
+                            "lineStyle": {
+                                "color": "rgba(239,68,68,0.4)",
+                                "type": "dashed",
+                            },
+                        },
+                        {
+                            "yAxis": 30,
+                            "lineStyle": {
+                                "color": "rgba(16,185,129,0.4)",
+                                "type": "dashed",
+                            },
+                        },
+                    ],
+                },
+            }
+        )
+
+    axis_indices = [0, 1, 2] if show_rsi else [0, 1]
+    return {
+        "backgroundColor": "transparent",
+        "animationDuration": 280,
+        "tooltip": {
+            "trigger": "axis",
+            "axisPointer": {
+                "type": "cross",
+                "lineStyle": {"color": "rgba(56,189,248,0.45)"},
+            },
+            "backgroundColor": "#0F131C",
+            "borderColor": "#1E2430",
+            "textStyle": {
+                "color": "#E6EDF3",
+                "fontSize": 11,
+                "fontFamily": "JetBrains Mono",
+            },
+        },
+        "axisPointer": {"link": [{"xAxisIndex": "all"}]},
+        "legend": {
+            "top": 0,
+            "left": 12,
+            "textStyle": {"color": "#8B949E", "fontSize": 10},
+            "itemWidth": 12,
+            "itemHeight": 8,
+        },
+        "grid": grids,
+        "xAxis": x_axes,
+        "yAxis": y_axes,
+        "dataZoom": [
+            {"type": "inside", "xAxisIndex": axis_indices, "start": 0, "end": 100},
+        ],
+        "series": series,
+    }
+
+
+def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
+    """Build an Apache ECharts horizontal gradient bar chart for Expansion Benchmarks."""
+    labels: List[str] = []
+    values: List[Dict[str, Any]] = []
+    palette = [
+        ("baseline_22", "22-Asset Baseline", "#475569"),
+        ("all_candidates", "52-Asset Sweep", "#38BDF8"),
+        ("canary_plus_winners", "36-Asset Champion", "#10B981"),
+    ]
+    for key, label, color in palette:
+        if key in bench:
+            ret = round(float(bench[key].get("total_return_pct", 0.0)), 1)
+            sr = round(float(bench[key].get("sharpe_ratio", 0.0)), 2)
+            labels.append(label)
+            values.append(
+                {
+                    "value": ret,
+                    "sr": sr,
+                    "itemStyle": {"color": color, "borderRadius": [0, 4, 4, 0]},
+                }
+            )
+
+    return {
+        "backgroundColor": "transparent",
+        "tooltip": {
+            "trigger": "axis",
+            "axisPointer": {"type": "shadow"},
+            "backgroundColor": "#0F131C",
+            "borderColor": "#1E2430",
+            "textStyle": {
+                "color": "#E6EDF3",
+                "fontSize": 11,
+                "fontFamily": "JetBrains Mono",
+            },
+        },
+        "grid": {"left": 125, "right": 56, "top": 8, "bottom": 18},
+        "xAxis": {
+            "type": "value",
+            "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
+            "axisLabel": {"color": "#8B949E", "fontSize": 10, "formatter": "{value}%"},
+        },
+        "yAxis": {
+            "type": "category",
+            "data": labels,
+            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisLabel": {"color": "#E6EDF3", "fontSize": 11},
+        },
+        "series": [
+            {
+                "name": "Net Return (%)",
+                "type": "bar",
+                "barWidth": 14,
+                "data": values,
+                "label": {
+                    "show": True,
+                    "position": "right",
+                    "color": "#E6EDF3",
+                    "fontSize": 11,
+                    "fontFamily": "JetBrains Mono",
+                    "formatter": "{c}%",
+                },
+            }
+        ],
+    }
+
+
 def compute_live_ticker_signal(ticker: str) -> Dict[str, Any]:
     """Run live Platt-XGBoost inference, 4-Agent Committee, Cost Hurdle & XAI importance."""
     xgb_path = MODELS_DIR / f"{ticker}_xgb.json"
@@ -1399,6 +1868,47 @@ def index_page() -> None:
                                             on_click=lambda d=d_val: set_lookback(d),
                                         ).props("flat dense no-caps").classes(tf_cls)
 
+                        with ui.element("div").classes(
+                            "w-full grid grid-cols-2 sm:grid-cols-4 gap-2 py-1"
+                        ):
+                            og_ok = bool(meta.get("overfit_ok", True))
+                            og_gap = float(meta.get("overfit_gap", 0.0))
+                            for k_lbl, k_val, k_col in [
+                                (
+                                    "OOF Brier / ECE",
+                                    f"{meta.get('brier', 0.0):.4f} / {meta.get('ece', 0.0):.4f}",
+                                    "text-[#E6EDF3]",
+                                ),
+                                (
+                                    "Overfit Guard",
+                                    f"{'PASS' if og_ok else 'FLAG'} ({og_gap:+.3f})",
+                                    "text-[#10B981]" if og_ok else "text-[#EF4444]",
+                                ),
+                                (
+                                    "Platt Slope A",
+                                    f"{meta.get('slope_a', 0.0):.3f}",
+                                    "text-[#38BDF8]",
+                                ),
+                                (
+                                    "BT Net PnL / WR",
+                                    f"${meta.get('bt_pnl', 0.0):+,.0f} ({meta.get('bt_wr', 0.0):.0f}%)",
+                                    (
+                                        "text-[#10B981]"
+                                        if meta.get("bt_pnl", 0.0) >= 0
+                                        else "text-[#EF4444]"
+                                    ),
+                                ),
+                            ]:
+                                with ui.column().classes(
+                                    "bg-[#0F131C] border border-[#1E2430] rounded px-3 py-2 gap-0.5"
+                                ):
+                                    ui.label(k_lbl).classes(
+                                        "text-[11px] text-[#8B949E]"
+                                    )
+                                    ui.label(k_val).classes(
+                                        f"mono-num text-xs font-semibold {k_col}"
+                                    )
+
                         ui.label(
                             f"{t}  ·  O ${meta.get('open', 0.0):,.2f}   "
                             f"H ${meta.get('high', 0.0):,.2f}   "
@@ -1407,7 +1917,7 @@ def index_page() -> None:
                             f"BAR {meta.get('date', 'N/A')}"
                         ).classes("mono-num text-[11px] text-[#8B949E]")
 
-                        fig = load_price_chart_figure(
+                        e_opts = build_echart_price_options(
                             t,
                             lookback_days=state["lookback"],
                             chart_mode=state["chart_mode"],
@@ -1415,16 +1925,13 @@ def index_page() -> None:
                             show_rsi=state["show_rsi"],
                             show_vwap=state["show_vwap"],
                         )
-                        plot = ui.plotly(fig).classes("w-full")
-                        plot._props["options"]["config"] = {"displayModeBar": False}
+                        ui.echart(e_opts).classes("w-full h-[390px]")
 
-                with ui.column().classes(
-                    "w-full pt-3 border-t border-white/[0.07] gap-1"
-                ):
+                with ui.column().classes("w-full pt-3 border-t border-[#1E2430] gap-1"):
                     champ = bench.get("canary_plus_winners", {})
                     with ui.row().classes("w-full items-center justify-between"):
-                        ui.label("EXPANSION BENCHMARK (2022–2026)").classes(
-                            "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E]"
+                        ui.label("Expansion Benchmark (2022–2026)").classes(
+                            "text-xs font-semibold text-[#E6EDF3]"
                         )
                         ui.label(
                             f"36-Asset Champion  +${champ.get('net_pnl', 0.0):,.2f} "
@@ -1432,8 +1939,9 @@ def index_page() -> None:
                             f"Sharpe {champ.get('sharpe_ratio', 0.0):.2f}  ·  "
                             f"MaxDD {champ.get('max_drawdown_pct', 0.0):.2f}%"
                         ).classes("mono-num text-[11px] font-medium text-[#10B981]")
-                    b_plot = ui.plotly(load_benchmark_figure(bench)).classes("w-full")
-                    b_plot._props["options"]["config"] = {"displayModeBar": False}
+                    ui.echart(build_echart_benchmark_options(bench)).classes(
+                        "w-full h-[145px]"
+                    )
 
             # === RIGHT RAIL (3 cols): UNIFIED INTELLIGENCE DOCK ===
             with ui.element("div").classes(
