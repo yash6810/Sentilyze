@@ -1,7 +1,7 @@
 streamlit==1.68.0
 nicegui==4.2.0
-fastapi==0.119.0
-uvicorn==0.37.0
+fastapi==0.168.0
+uvicorn==0.40.0
 pandas==2.2.3
 numpy==2.2.4
 xgboost==3.0.5
