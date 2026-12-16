@@ -1838,7 +1838,7 @@ def index_page() -> None:
                     ),
                     (
                         "Max DD",
-                        f"{telemetry['max_drawdown_pct']:.1f}%",
+                        f"{float(telemetry.get('gates', {}).get('max_drawdown_pct', telemetry.get('max_drawdown_pct', 0.0))):.1f}%",
                         "text-[#E6EDF3]",
                     ),
                     (
