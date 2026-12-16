@@ -1652,26 +1652,43 @@ def index_page() -> None:
                 )
             )
             with ui.row().classes(
-                "items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#12161F] border border-[#1E2430] flex-nowrap"
+                "items-center gap-1.5 px-2 py-0.5 rounded bg-[#12161F] border border-[#1E2430] flex-nowrap"
             ):
                 ui.label("●").classes(f"mono-num text-[9px] {sess_color} live-dot")
-                clock_label = ui.label(f"{sess_name} {sess_time}".strip()).classes(
+                short_sess = (
+                    "OPEN"
+                    if sess_name == "REGULAR_MARKET_OPEN"
+                    else (
+                        "PRE"
+                        if sess_name == "PRE_MARKET"
+                        else ("AH" if sess_name == "AFTER_HOURS" else "CLOSED")
+                    )
+                )
+                clock_label = ui.label(f"{short_sess} {sess_time}".strip()).classes(
                     f"mono-num text-[11px] font-medium {sess_color} whitespace-nowrap"
                 )
 
                 def _tick_clock() -> None:
                     s = get_us_market_session()
-                    clock_label.set_text(
-                        f"{s.get('status', 'UNKNOWN')} {s.get('time_edt', '')}".strip()
+                    st_n = s.get("status", "UNKNOWN")
+                    sh = (
+                        "OPEN"
+                        if st_n == "REGULAR_MARKET_OPEN"
+                        else (
+                            "PRE"
+                            if st_n == "PRE_MARKET"
+                            else ("AH" if st_n == "AFTER_HOURS" else "CLOSED")
+                        )
                     )
+                    clock_label.set_text(f"{sh} {s.get('time_edt', '')}".strip())
 
                 ui.timer(30.0, _tick_clock)
 
             if regime["available"]:
                 reg_text = (
-                    f"SPY ${regime['close']:.2f} > SMA200 ${regime['sma200']:.2f} · Bull"
+                    f"SPY ${regime['close']:.2f} > ${regime['sma200']:.2f} · Bull"
                     if regime["bull"]
-                    else f"SPY ${regime['close']:.2f} < SMA200 ${regime['sma200']:.2f} · Adaptive Bear"
+                    else f"SPY ${regime['close']:.2f} < ${regime['sma200']:.2f} · Bear"
                 )
                 reg_cls = (
                     "text-[#10B981] bg-[#12161F] border-[#10B981]/40"
@@ -1679,10 +1696,10 @@ def index_page() -> None:
                     else "text-[#F59E0B] bg-[#12161F] border-[#F59E0B]/40"
                 )
                 ui.label(reg_text).classes(
-                    f"mono-num text-[11px] px-2.5 py-0.5 rounded border {reg_cls} whitespace-nowrap"
+                    f"mono-num text-[11px] px-2 py-0.5 rounded border {reg_cls} whitespace-nowrap"
                 )
 
-        with ui.row().classes("items-center gap-2 flex-nowrap shrink-0"):
+        with ui.row().classes("items-center gap-1.5 flex-nowrap shrink-0"):
             with ui.row().classes("pill-track p-0.5 items-center gap-0.5 flex-nowrap"):
                 for key, label in [
                     ("terminal", "Workspace"),
@@ -1690,7 +1707,7 @@ def index_page() -> None:
                     ("smart_money", "Smart Money"),
                     ("broker", "Execution"),
                     ("risk_quant", "Risk & Quant"),
-                    ("brain", "Agent Brain & Papers"),
+                    ("brain", "Research"),
                 ]:
                     btn = ui.button(label, on_click=lambda k=key: switch_view(k)).props(
                         "flat dense no-caps"
@@ -2131,11 +2148,11 @@ def index_page() -> None:
                     for k, b in dock_buttons.items():
                         if k == tab_key:
                             b.classes(
-                                replace="btn-tactile flex-1 text-[11px] py-1 rounded-full bg-white/[0.12] text-[#F0F4F8] font-medium"
+                                replace="btn-tactile flex-1 text-[11px] py-1 px-2 rounded bg-[#1E2430] text-[#E6EDF3] font-medium whitespace-nowrap"
                             )
                         else:
                             b.classes(
-                                replace="btn-tactile flex-1 text-[11px] py-1 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
+                                replace="btn-tactile flex-1 text-[11px] py-1 px-2 rounded text-[#8B949E] hover:text-[#E6EDF3] whitespace-nowrap"
                             )
                     render_dock()
 
@@ -2543,77 +2560,240 @@ def index_page() -> None:
                 ui.timer(0.05, refresh_alpaca_cache, once=True)
 
     def _render_models_view() -> None:
-        with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-4 animate-enter"):
+        with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-5 animate-enter"):
             with ui.row().classes("w-full items-center justify-between"):
                 ui.label(
                     f"Certified Production Universe ({len(watchlist_rows)} Models · 40 Equities + 5 Crypto)"
-                ).classes("text-sm font-semibold text-[#E6EDF3]")
-                ui.label("Click any row to open chart").classes(
-                    "mono-num text-[11px] text-[#8B949E]"
+                ).classes("text-base font-semibold text-[#E6EDF3]")
+                ui.label(
+                    "44/45 Overfit-Guard Certified · Click any row to open chart"
+                ).classes("mono-num text-xs text-[#8B949E]")
+
+            # Top visual analytics row: Sector Allocation Donut + Brier vs BT Return Scatter
+            sector_counts: Dict[str, int] = {}
+            scatter_pts: List[Dict[str, Any]] = []
+            for r in watchlist_rows:
+                sec = str(r.get("sector", "OTHER"))
+                sector_counts[sec] = sector_counts.get(sec, 0) + 1
+                pnl = round(float(r.get("bt_pnl", 0.0)), 2)
+                scatter_pts.append(
+                    {
+                        "name": r["ticker"],
+                        "value": [round(float(r.get("brier", 0.25)), 4), pnl],
+                        "itemStyle": {"color": "#10B981" if pnl >= 0 else "#EF4444"},
+                    }
                 )
-            grid_rows = [
+
+            with ui.element("div").classes(
+                "w-full grid grid-cols-1 lg:grid-cols-12 gap-4"
+            ):
+                with ui.column().classes(
+                    "lg:col-span-5 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-1"
+                ):
+                    ui.label("Universe Sector Mix").classes(
+                        "text-xs font-semibold text-[#E6EDF3]"
+                    )
+                    ui.echart(
+                        {
+                            "backgroundColor": "transparent",
+                            "tooltip": {
+                                "trigger": "item",
+                                "backgroundColor": "#0F131C",
+                                "borderColor": "#1E2430",
+                                "textStyle": {"color": "#E6EDF3", "fontSize": 11},
+                            },
+                            "series": [
+                                {
+                                    "type": "pie",
+                                    "radius": ["48%", "74%"],
+                                    "label": {"color": "#CBD5E1", "fontSize": 10},
+                                    "data": [
+                                        {"name": k, "value": v}
+                                        for k, v in sorted(sector_counts.items())
+                                    ],
+                                }
+                            ],
+                        }
+                    ).classes("w-full h-[210px]")
+
+                with ui.column().classes(
+                    "lg:col-span-7 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-1"
+                ):
+                    ui.label("OOF Brier Score vs. Backtest Net P&L ($)").classes(
+                        "text-xs font-semibold text-[#E6EDF3]"
+                    )
+                    ui.echart(
+                        {
+                            "backgroundColor": "transparent",
+                            "tooltip": {
+                                "trigger": "item",
+                                "backgroundColor": "#0F131C",
+                                "borderColor": "#1E2430",
+                                "textStyle": {
+                                    "color": "#E6EDF3",
+                                    "fontSize": 11,
+                                    "fontFamily": "JetBrains Mono",
+                                },
+                            },
+                            "grid": {"left": 56, "right": 20, "top": 14, "bottom": 26},
+                            "xAxis": {
+                                "type": "value",
+                                "scale": True,
+                                "splitLine": {
+                                    "lineStyle": {"color": "rgba(255,255,255,0.04)"}
+                                },
+                                "axisLabel": {"color": "#8B949E", "fontSize": 10},
+                            },
+                            "yAxis": {
+                                "type": "value",
+                                "splitLine": {
+                                    "lineStyle": {"color": "rgba(255,255,255,0.04)"}
+                                },
+                                "axisLabel": {
+                                    "color": "#8B949E",
+                                    "fontSize": 10,
+                                    "formatter": "${value}",
+                                },
+                            },
+                            "series": [
+                                {
+                                    "type": "scatter",
+                                    "symbolSize": 9,
+                                    "data": scatter_pts,
+                                }
+                            ],
+                        }
+                    ).classes("w-full h-[210px]")
+
+            table_rows = [
                 {
                     "ticker": r["ticker"],
                     "sector": r["sector"],
-                    "close": round(float(r["close"]), 2),
-                    "pct_1d": round(float(r["pct_1d"]), 2),
-                    "brier": round(float(r["brier"]), 4),
-                    "ece": round(float(r["ece"]), 4),
-                    "overfit_gap": round(float(r.get("overfit_gap", 0.0)), 4),
+                    "close": f"${float(r['close']):,.2f}",
+                    "pct_1d": f"{float(r['pct_1d']):+.2f}%",
+                    "brier": f"{float(r['brier']):.4f}",
+                    "ece": f"{float(r['ece']):.4f}",
+                    "overfit_gap": f"{float(r.get('overfit_gap', 0.0)):+.4f}",
                     "guard": "PASS" if r.get("overfit_ok", True) else "FLAG",
-                    "bt_pnl": round(float(r["bt_pnl"]), 2),
+                    "bt_pnl": f"${float(r['bt_pnl']):+,.2f}",
                     "sha": r["sha"],
                 }
                 for r in watchlist_rows
             ]
-            grid = ui.aggrid(
-                {
-                    "defaultColDef": {
-                        "sortable": True,
-                        "filter": True,
-                        "resizable": True,
-                    },
-                    "columnDefs": [
-                        {"headerName": "Ticker", "field": "ticker", "width": 100},
-                        {"headerName": "Sector", "field": "sector", "width": 125},
-                        {"headerName": "Close ($)", "field": "close", "width": 110},
-                        {"headerName": "1D %", "field": "pct_1d", "width": 95},
-                        {"headerName": "OOF Brier", "field": "brier", "width": 110},
-                        {"headerName": "OOF ECE", "field": "ece", "width": 105},
+            tbl = (
+                ui.table(
+                    columns=[
                         {
-                            "headerName": "Overfit Gap",
+                            "name": "ticker",
+                            "label": "Ticker",
+                            "field": "ticker",
+                            "sortable": True,
+                            "align": "left",
+                        },
+                        {
+                            "name": "sector",
+                            "label": "Sector",
+                            "field": "sector",
+                            "sortable": True,
+                            "align": "left",
+                        },
+                        {
+                            "name": "close",
+                            "label": "Close",
+                            "field": "close",
+                            "sortable": True,
+                        },
+                        {
+                            "name": "pct_1d",
+                            "label": "1D %",
+                            "field": "pct_1d",
+                            "sortable": True,
+                        },
+                        {
+                            "name": "brier",
+                            "label": "OOF Brier",
+                            "field": "brier",
+                            "sortable": True,
+                        },
+                        {
+                            "name": "ece",
+                            "label": "OOF ECE",
+                            "field": "ece",
+                            "sortable": True,
+                        },
+                        {
+                            "name": "overfit_gap",
+                            "label": "Overfit Gap",
                             "field": "overfit_gap",
-                            "width": 115,
+                            "sortable": True,
                         },
-                        {"headerName": "Guard", "field": "guard", "width": 95},
                         {
-                            "headerName": "BT Net P&L ($)",
-                            "field": "bt_pnl",
-                            "width": 135,
+                            "name": "guard",
+                            "label": "Guard",
+                            "field": "guard",
+                            "sortable": True,
                         },
-                        {"headerName": "XGB SHA-256", "field": "sha", "width": 140},
+                        {
+                            "name": "bt_pnl",
+                            "label": "BT Net P&L",
+                            "field": "bt_pnl",
+                            "sortable": True,
+                        },
+                        {"name": "sha", "label": "XGB SHA-256", "field": "sha"},
                     ],
-                    "rowData": grid_rows,
-                    "pagination": True,
-                    "paginationPageSize": 15,
-                },
-                theme="balham-dark",
-            ).classes("w-full h-[560px]")
+                    rows=table_rows,
+                    pagination=15,
+                )
+                .props("dark flat bordered dense")
+                .classes("w-full bg-[#0F131C]")
+            )
 
-            def _on_row_click(e: Any) -> None:
-                tk = (e.args or {}).get("data", {}).get("ticker")
-                if tk:
-                    state["ticker"] = tk
-                    switch_view("terminal")
+            def _on_tbl_click(e: Any) -> None:
+                args = e.args or []
+                if len(args) >= 2 and isinstance(args[1], dict):
+                    tk = args[1].get("ticker")
+                    if tk:
+                        state["ticker"] = tk
+                        switch_view("terminal")
 
-            grid.on("cellClicked", _on_row_click)
+            tbl.on("rowClick", _on_tbl_click)
 
     def _render_broker_view() -> None:
-        with ui.column().classes("w-full max-w-6xl mx-auto p-6 gap-6 animate-enter"):
+        with ui.column().classes("w-full max-w-6xl mx-auto p-6 gap-5 animate-enter"):
             crypto_snap = load_crypto_pilot_snapshot()
             blotter = load_canary_trade_blotter()
             alpaca_box = ui.column().classes("w-full gap-3")
             scan_box_holder: Dict[str, Any] = {"el": None}
+
+            with ui.element("div").classes(
+                "w-full grid grid-cols-2 lg:grid-cols-4 gap-3"
+            ):
+                for k_lbl, k_val, k_col in [
+                    (
+                        "Canary Equity",
+                        f"${telemetry['total_equity']:,.2f}",
+                        "text-[#E6EDF3]",
+                    ),
+                    ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
+                    (
+                        "Crypto Pilot Cash",
+                        f"${float(crypto_snap.get('cash', 25000.0)):,.2f}",
+                        "text-[#E6EDF3]",
+                    ),
+                    (
+                        "Closed Trades",
+                        str(telemetry.get("closed_trades_count", 0)),
+                        "text-[#10B981]",
+                    ),
+                ]:
+                    with ui.column().classes(
+                        "bg-[#0F131C] border border-[#1E2430] rounded px-4 py-3 gap-0.5"
+                    ):
+                        ui.label(k_lbl).classes("text-xs text-[#8B949E]")
+                        ui.label(k_val).classes(
+                            f"mono-num text-base font-semibold {k_col}"
+                        )
+
             with ui.column().classes(
                 "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
             ):
@@ -2625,8 +2805,8 @@ def index_page() -> None:
                 )
 
             with ui.row().classes("w-full items-center justify-between"):
-                ui.label("ALPACA PAPER EXECUTION DESK (PA3NFG0UWP3R)").classes(
-                    "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                ui.label("Alpaca Paper Execution Desk (PA3NFG0UWP3R)").classes(
+                    "text-sm font-semibold text-[#E6EDF3]"
                 )
 
                 async def run_live_36_scan() -> None:
