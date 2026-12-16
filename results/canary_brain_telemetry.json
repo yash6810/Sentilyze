@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-16T22:19:36.359931+00:00",
+  "timestamp": "2026-12-16T23:21:52.619171+00:00",
   "latest_bar_date": "2026-12-16",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,18 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "Strategy Drops Nearly 50% in a Month but StoneX Analyst Stays Bullish",
+      "tickers": [],
+      "sentiment_score": -0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Tokenized NVDA, TSLA, ANT Are the Rage, but Aren't Stocks Better?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
     {
       "title": "Homebuilder Lennar Misses Q4 Estimates: CEO Says Housing Market 'Continued to Materially Deteriorate'",
       "tickers": [],
@@ -42,18 +54,6 @@
     },
     {
       "title": "AI Stocks Without Dividends? Direxion\u2019s New Amazon, Apple, Microsoft ETFs Target 20% Income",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Salesforce Gets a Wall Street Downgrade As Growth Risks Mount",
-      "tickers": [],
-      "sentiment_score": -0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "What's Going On With AMC Entertainment Stock Wednesday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
