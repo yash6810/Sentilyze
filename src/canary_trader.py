@@ -93,6 +93,7 @@ class CanaryAutonomousTrader:
 
         self.boosters: Dict[str, xgb.Booster] = {}
         self.calibration_meta: Dict[str, Dict[str, Any]] = {}
+        self.overfit_blocked_tickers: set[str] = set()
         self._load_production_models()
         self.state = self._load_or_initialize_ledger()
 
@@ -129,7 +130,14 @@ class CanaryAutonomousTrader:
             self.boosters[ticker] = booster
 
             with open(cal_path, "r", encoding="utf-8") as f:
-                self.calibration_meta[ticker] = json.load(f)
+                cal_meta = json.load(f)
+            self.calibration_meta[ticker] = cal_meta
+            og_meta = cal_meta.get("overfit_guard")
+            if isinstance(og_meta, dict) and og_meta.get("passed") is False:
+                self.overfit_blocked_tickers.add(ticker)
+                logger.warning(
+                    f"[{ticker}] Blocked by runtime overfit guard: {og_meta.get('reasons', [])}"
+                )
 
         # Also load calibrated 24/7 crypto production artifacts if present in manifest
         for c_ticker, c_meta in manifest.get("crypto_artifacts", {}).items():
@@ -147,6 +155,50 @@ class CanaryAutonomousTrader:
                 self.boosters[c_ticker] = booster
                 with open(cal_path, "r", encoding="utf-8") as f:
                     self.calibration_meta[c_ticker] = json.load(f)
+
+    @staticmethod
+    def _load_benzinga_sentiment_map() -> Dict[str, float]:
+        """Load bounded [-0.25, +0.25] per-ticker sentiment from cached Benzinga catalyst scan."""
+        scores: Dict[str, float] = {}
+        try:
+            from src.benzinga_news_trader import get_latest_benzinga_scan_report
+
+            report = get_latest_benzinga_scan_report()
+            if not isinstance(report, dict):
+                return scores
+            for item in report.get("catalysts", []) or report.get("signals", []) or []:
+                if not isinstance(item, dict):
+                    continue
+                tk = str(item.get("ticker", "")).upper().strip()
+                if not tk:
+                    continue
+                raw_s = float(item.get("sentiment_score", item.get("score", 0.0)))
+                if math.isfinite(raw_s):
+                    scores[tk] = max(-0.25, min(0.25, raw_s))
+        except Exception as exc:
+            logger.debug(f"Benzinga catalyst cache read skipped: {exc}")
+        return scores
+
+    @staticmethod
+    def _check_insider_form4_veto(ticker: str) -> Tuple[bool, float, str]:
+        """Evaluate SEC Form 4 insider cluster signal for admitted candidates."""
+        try:
+            from src.sec_form4_crawler import get_insider_cluster_radar
+
+            radar = get_insider_cluster_radar(ticker)
+            if not isinstance(radar, dict):
+                return False, 0.0, "NEUTRAL"
+            sig = str(
+                radar.get("cluster_signal", radar.get("signal", "NEUTRAL"))
+            ).upper()
+            if "SELL" in sig and "CLUSTER" in sig:
+                return True, 0.0, sig
+            if "BUY" in sig and "CLUSTER" in sig:
+                return False, 0.015, sig
+            return False, 0.0, sig or "NEUTRAL"
+        except Exception as exc:
+            logger.debug(f"Form 4 insider check skipped for {ticker}: {exc}")
+            return False, 0.0, "NEUTRAL"
 
     @staticmethod
     def _compute_sha256(filepath: Path) -> str:
@@ -386,6 +438,7 @@ class CanaryAutonomousTrader:
         current_equity = cash + holdings_val
 
         # 3. Deliberation and Candidate Evaluation for New Orders
+        benzinga_map = self._load_benzinga_sentiment_map()
         candidates = []
         for ticker in self.tickers:
             if ticker in open_positions:
@@ -399,6 +452,22 @@ class CanaryAutonomousTrader:
                         "p_up": "N/A",
                         "p_eff": "N/A",
                         "hurdle_decision": "POSITION_OPEN",
+                        "admitted": False,
+                    }
+                )
+                continue
+
+            if ticker in self.overfit_blocked_tickers:
+                diagnostic_table.append(
+                    {
+                        "ticker": ticker,
+                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                        "status": "VETO_OVERFIT_GUARD",
+                        "close": 0.0,
+                        "atr_pct": "N/A",
+                        "p_up": "N/A",
+                        "p_eff": "N/A",
+                        "hurdle_decision": "FAILED_OVERFIT_INTEGRITY_GUARD",
                         "admitted": False,
                     }
                 )
@@ -419,12 +488,12 @@ class CanaryAutonomousTrader:
             # 1. Model Inference
             p_up = self.predict_calibrated_prob(ticker, latest_ti)
 
-            # 2. Fast-Mode Committee Deliberation
+            # 2. Fast-Mode Committee Deliberation (with Benzinga cached catalyst sentiment)
             comm_decision = convene_trading_committee(
                 ticker=ticker,
                 spot_price=close_p,
                 prob_up=p_up,
-                sentiment_score=0.0,
+                sentiment_score=benzinga_map.get(ticker, 0.0),
                 rsi_14=float(latest_ti.get("rsi", 50.0)),
                 sma_200=float(latest_ti.get("sma200", close_p)),
                 return_5d_pct=float(latest_ti.get("return_5d", 0.0)) * 100.0,
@@ -495,8 +564,28 @@ class CanaryAutonomousTrader:
                 )
                 continue
 
-            priority_edge = (p_eff - 0.50) / max(atr_pct, 0.005)
-            candidates.append((priority_edge, ticker, p_eff, close_p, atr14))
+            insider_veto, insider_boost, insider_sig = self._check_insider_form4_veto(
+                ticker
+            )
+            if insider_veto:
+                diagnostic_table.append(
+                    {
+                        "ticker": ticker,
+                        "sector": self.sector_map.get(ticker, "UNKNOWN"),
+                        "status": f"VETO_{insider_sig}",
+                        "close": round(close_p, 2),
+                        "atr_pct": f"{atr_pct:.2%}",
+                        "p_up": round(p_up, 4),
+                        "p_eff": round(p_eff, 4),
+                        "hurdle_decision": insider_sig,
+                        "admitted": False,
+                    }
+                )
+                continue
+
+            p_eff_adj = min(0.99, p_eff + insider_boost)
+            priority_edge = (p_eff_adj - 0.50) / max(atr_pct, 0.005)
+            candidates.append((priority_edge, ticker, p_eff_adj, close_p, atr14))
 
             diagnostic_table.append(
                 {
@@ -506,8 +595,12 @@ class CanaryAutonomousTrader:
                     "close": round(close_p, 2),
                     "atr_pct": f"{atr_pct:.2%}",
                     "p_up": round(p_up, 4),
-                    "p_eff": round(p_eff, 4),
-                    "hurdle_decision": "CLEARED_HURDLE",
+                    "p_eff": round(p_eff_adj, 4),
+                    "hurdle_decision": (
+                        f"CLEARED_HURDLE_{insider_sig}"
+                        if insider_boost > 0
+                        else "CLEARED_HURDLE"
+                    ),
                     "admitted": True,
                 }
             )
