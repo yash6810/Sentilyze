@@ -131,6 +131,23 @@ class CanaryAutonomousTrader:
             with open(cal_path, "r", encoding="utf-8") as f:
                 self.calibration_meta[ticker] = json.load(f)
 
+        # Also load calibrated 24/7 crypto production artifacts if present in manifest
+        for c_ticker, c_meta in manifest.get("crypto_artifacts", {}).items():
+            xgb_path = self.models_dir / f"{c_ticker}_xgb.json"
+            cal_path = self.models_dir / f"{c_ticker}_calibration.json"
+            if xgb_path.exists() and cal_path.exists():
+                xgb_hash = self._compute_sha256(xgb_path)
+                expected_hash = c_meta["xgb_model"]["sha256"]
+                if xgb_hash != expected_hash:
+                    raise ValueError(
+                        f"SHA-256 mismatch for {xgb_path}: expected {expected_hash}, got {xgb_hash}"
+                    )
+                booster = xgb.Booster()
+                booster.load_model(str(xgb_path))
+                self.boosters[c_ticker] = booster
+                with open(cal_path, "r", encoding="utf-8") as f:
+                    self.calibration_meta[c_ticker] = json.load(f)
+
     @staticmethod
     def _compute_sha256(filepath: Path) -> str:
         sha = hashlib.sha256()

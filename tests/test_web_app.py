@@ -51,3 +51,12 @@ def test_web_app_figures_and_regime():
     assert sig["available"] is True
     assert 0.0 < sig["p_up"] < 1.0
     assert len(sig["top_xai"]) >= 1
+
+    crypto_sig = web_app.compute_live_ticker_signal("BTC-USD")
+    assert crypto_sig["available"] is True
+    assert 0.0 < crypto_sig["p_up"] < 1.0
+
+    brain = web_app.load_agent_brain_state()
+    assert "execution_log" in brain and "learning_memory" in brain
+    papers = web_app.list_research_papers()
+    assert len(papers) >= 15
