@@ -4,8 +4,8 @@
   "model_file": "GS_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.691859788994883,
-    "intercept_B": -0.4287114039940314,
+    "slope_A": 5.185873986356553,
+    "intercept_B": -0.399865860443939,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,18 +35,32 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1174,
+  "training_samples": 1242,
   "training_date_range": [
     "2022-01-03",
-    "2026-09-08"
+    "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25141,
-    "expected_calibration_error": 0.03279,
-    "accuracy": 0.529,
-    "roc_auc": 0.4963,
-    "precision": 0.5331,
-    "recall": 0.9393,
-    "f1": 0.6802
+    "brier_score": 0.25322,
+    "expected_calibration_error": 0.05245,
+    "accuracy": 0.4944,
+    "in_sample_accuracy": 0.7778,
+    "roc_auc": 0.5106,
+    "precision": 0.5285,
+    "recall": 0.3817,
+    "f1": 0.4433
+  },
+  "overfit_guard": {
+    "ticker": "GS",
+    "passed": false,
+    "reasons": [
+      "OVERFIT_GAP_EXCEEDED (0.2834 > 0.1500)"
+    ],
+    "warnings": [
+      "NEAR_RANDOM_OOS_ACCURACY (0.4944)"
+    ],
+    "overfit_gap": 0.28341,
+    "brier_score": 0.25322,
+    "ece": 0.05245
   }
 }

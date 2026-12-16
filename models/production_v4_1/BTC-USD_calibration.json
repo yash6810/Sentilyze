@@ -44,9 +44,21 @@
     "brier_score": 0.25164,
     "expected_calibration_error": 0.02022,
     "accuracy": 0.506,
+    "in_sample_accuracy": 0.7442,
     "roc_auc": 0.4924,
     "precision": 0.4988,
     "recall": 0.2342,
     "f1": 0.3187
+  },
+  "overfit_guard": {
+    "ticker": "BTC-USD",
+    "passed": false,
+    "reasons": [
+      "OVERFIT_GAP_EXCEEDED (0.2382 > 0.1500)"
+    ],
+    "warnings": [],
+    "overfit_gap": 0.23823,
+    "brier_score": 0.25164,
+    "ece": 0.02022
   }
 }

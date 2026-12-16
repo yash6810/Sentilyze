@@ -4,8 +4,8 @@
   "model_file": "ASX_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 4.744078189123323,
-    "intercept_B": -0.295427337109351,
+    "slope_A": 4.859251222022057,
+    "intercept_B": -0.31129533849591734,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,18 +35,30 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1174,
+  "training_samples": 1242,
   "training_date_range": [
     "2022-01-03",
-    "2026-09-08"
+    "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.26585,
-    "expected_calibration_error": 0.12428,
-    "accuracy": 0.5273,
-    "roc_auc": 0.4488,
-    "precision": 0.5273,
-    "recall": 1.0,
-    "f1": 0.6905
+    "brier_score": 0.25154,
+    "expected_calibration_error": 0.0451,
+    "accuracy": 0.5145,
+    "in_sample_accuracy": 0.785,
+    "roc_auc": 0.4999,
+    "precision": 0.5219,
+    "recall": 0.9142,
+    "f1": 0.6644
+  },
+  "overfit_guard": {
+    "ticker": "ASX",
+    "passed": false,
+    "reasons": [
+      "OVERFIT_GAP_EXCEEDED (0.2705 > 0.1500)"
+    ],
+    "warnings": [],
+    "overfit_gap": 0.27053,
+    "brier_score": 0.25154,
+    "ece": 0.0451
   }
 }
