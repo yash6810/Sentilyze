@@ -38,6 +38,7 @@ from plotly.subplots import make_subplots
 
 from src.agent_committee import convene_trading_committee
 from src.canary_trader import get_canary_telemetry
+from src.overfitting_guard import validate_agent_memory_payload
 from src.config import (
     CHAMPION_FEATURES_24,
     CHAMPION_STRATEGY_PARAMS,
@@ -957,6 +958,9 @@ def _build_watchlist_rows(
                 "brier": float(art.get("oof_brier", 0.0)),
                 "ece": float(art.get("oof_ece", 0.0)),
                 "slope_a": float(art.get("slope_A", 0.0)),
+                "overfit_ok": bool(art.get("overfit_guard_passed", True)),
+                "overfit_gap": float(art.get("overfit_gap", 0.0)),
+                "train_end": str(art.get("training_end_date", "N/A")),
                 "sha": art.get("xgb_model", {}).get("sha256", "")[:12],
                 "bt_pnl": float(bt.get("net_pnl", 0.0)),
                 "bt_wr": float(bt.get("win_rate_pct", 0.0)),
@@ -1769,7 +1773,27 @@ def index_page() -> None:
                                                 "h-full bg-[#10B981] rounded-full"
                                             ).style(f"width: {min(100, pct * 3)}%")
 
+                            overfit_ok = bool(m.get("overfit_ok", True))
+                            overfit_gap = float(m.get("overfit_gap", 0.0))
+                            og_col = (
+                                "text-[#10B981]" if overfit_ok else "text-[#EF4444]"
+                            )
+                            og_txt = (
+                                f"PASS (gap {overfit_gap:+.4f})"
+                                if overfit_ok
+                                else f"FLAGGED (gap {overfit_gap:+.4f})"
+                            )
                             for lbl, val, col in [
+                                (
+                                    "Overfit Guard",
+                                    og_txt,
+                                    og_col,
+                                ),
+                                (
+                                    "Trained Through",
+                                    str(m.get("train_end", "N/A")),
+                                    "text-[#F0F4F8]",
+                                ),
                                 (
                                     "OOF Brier Score",
                                     f"{m.get('brier', 0.0):.4f}",
@@ -2187,10 +2211,27 @@ def index_page() -> None:
                 "w-full grid grid-cols-1 lg:grid-cols-12 gap-6"
             ):
                 # Left 6 cols: Live Agent Activity, Findings & Learning Process
+                mem_audit = validate_agent_memory_payload(mem, weights=c_weights)
+                ex_ts = str(ex_log.get("timestamp", "N/A"))[:10]
+                if mem_audit.freshness == "LIVE" and mem_audit.valid:
+                    mem_badge_txt = "LIVE · GUARD PASS"
+                    mem_badge_cls = "bg-[#10B981]/15 text-[#10B981]"
+                elif mem_audit.freshness == "STALE_LEGACY":
+                    mem_ts = str(mem.get("last_updated", "N/A"))[:10]
+                    mem_badge_txt = f"STALE_LEGACY ({mem_ts})"
+                    mem_badge_cls = "bg-[#F59E0B]/15 text-[#F59E0B]"
+                else:
+                    mem_badge_txt = f"BLOCKED ({mem_audit.freshness})"
+                    mem_badge_cls = "bg-[#EF4444]/15 text-[#EF4444]"
+
                 with ui.element("div").classes("lg:col-span-6 flex flex-col gap-4"):
-                    ui.label("AGENT LIVE ACTIVITY & DISCOVERIES").classes(
-                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
-                    )
+                    with ui.row().classes("w-full items-center justify-between"):
+                        ui.label("AGENT LIVE ACTIVITY & DISCOVERIES").classes(
+                            "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                        )
+                        ui.label(f"LEGACY ENGINE · {ex_ts}").classes(
+                            "mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#F59E0B]"
+                        )
                     for lbl, val in [
                         (
                             "Last Autonomous Cycle",
@@ -2252,9 +2293,13 @@ def index_page() -> None:
                                 )
 
                     # Self-Learning Memory & Dynamic Committee Weights
-                    ui.label("SELF-LEARNING MEMORY & ADAPTIVE WEIGHTS").classes(
-                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-3"
-                    )
+                    with ui.row().classes("w-full items-center justify-between pt-3"):
+                        ui.label("SELF-LEARNING MEMORY & ADAPTIVE WEIGHTS").classes(
+                            "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                        )
+                        ui.label(mem_badge_txt).classes(
+                            f"mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full {mem_badge_cls}"
+                        )
                     for m_lbl, m_val in [
                         (
                             "Learning Cycles Completed",

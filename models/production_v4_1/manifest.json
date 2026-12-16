@@ -1,7 +1,7 @@
 {
   "version": "v4_1_production",
-  "created_at": "2026-12-16T03:34:47.872179",
-  "evaluation_window": "2022-01-03 to 2026-09-09",
+  "created_at": "2026-12-16T14:51:20.394077",
+  "evaluation_window": "2022-01-03 to latest",
   "features": [
     "ma7",
     "ma21",
@@ -98,506 +98,614 @@
     "NVDA": {
       "xgb_model": {
         "file": "NVDA_xgb.json",
-        "sha256": "e0f0b7dd165e945142c88d7187dc414fe49655c171217e0eb9bd6d5c652e5d85"
+        "sha256": "11e3b6ebaf5f67c89227789c05de7cefae6ab69ab54c8f31fe10db16efd103e3"
       },
       "calibration": {
         "file": "NVDA_calibration.json",
-        "sha256": "95420e56bf732eae4cdb92821bb45ca829cd3e92de689ba2b0f6c1dcf6c46a21"
+        "sha256": "b405a2ea2e07b4adbc33328000b75dfafafac604fd04f993c8a254d01a121822"
       },
-      "oof_brier": 0.25121,
-      "oof_ece": 0.03461,
-      "slope_A": 5.3864,
-      "intercept_B": -0.5409
+      "oof_brier": 0.25472,
+      "oof_ece": 0.0586,
+      "slope_A": 4.6448,
+      "intercept_B": -0.415,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.26731
     },
     "AAPL": {
       "xgb_model": {
         "file": "AAPL_xgb.json",
-        "sha256": "5fdadfcb25d2960a0dc20dd3ef8401e36d9acd3bffdaec80d611fea170eaf576"
+        "sha256": "9ff82dda5a46fdf3f52993b762a90c692937057d1a317fa806c65bc3f04ddc75"
       },
       "calibration": {
         "file": "AAPL_calibration.json",
-        "sha256": "27b7bf664df4852c71a9a0bb3b879bac5e264d21ab1ba8b4dab956630a3eb5c6"
+        "sha256": "3bb711067e2a0a9586e5dc93d0beb3a7f361169589c4d469416d6b60dc9ecff3"
       },
-      "oof_brier": 0.24952,
-      "oof_ece": 0.0184,
-      "slope_A": 5.9488,
-      "intercept_B": -0.4305
+      "oof_brier": 0.25291,
+      "oof_ece": 0.01809,
+      "slope_A": 6.0493,
+      "intercept_B": -0.3729,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.27053
     },
     "MSFT": {
       "xgb_model": {
         "file": "MSFT_xgb.json",
-        "sha256": "cd3b09c39bcee8ef3f649748d0f959a2903d844eb738a8ab173a07df65b4dc3a"
+        "sha256": "9f89f79b4dcbe4c0bcd2fa32d0a3864426ce057b6b3a3b62d1387489e6197af3"
       },
       "calibration": {
         "file": "MSFT_calibration.json",
-        "sha256": "fa6f4fbad6472f0453e470e93941d88bdbb30a9cac604ac2933d19c538b8c783"
+        "sha256": "2082d0f927db3e86d41993c9aae7db589c37fad97f7e853ff7f8fc0bbe1add0c"
       },
-      "oof_brier": 0.25239,
-      "oof_ece": 0.03551,
-      "slope_A": 5.042,
-      "intercept_B": -0.2485
+      "oof_brier": 0.25236,
+      "oof_ece": 0.05733,
+      "slope_A": 5.14,
+      "intercept_B": -0.2316,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.33092
     },
     "GOOGL": {
       "xgb_model": {
         "file": "GOOGL_xgb.json",
-        "sha256": "4d577d087e8843a2fd1e4efaf6b7797da81d34ffcafe9eb4520a1d2ae00bd91f"
+        "sha256": "e584e128cd1dbbc19c8bdb16fb29d675d8af530026bfbd880db95b48d5348ba0"
       },
       "calibration": {
         "file": "GOOGL_calibration.json",
-        "sha256": "60461c791817726f2e493fc2583d98991f70bb900d5919eca8fa070328807fba"
+        "sha256": "6307831049adaad3b24a7c1add56a78b503cbfbb0e5dc09c5273d97b92fc5962"
       },
-      "oof_brier": 0.25469,
-      "oof_ece": 0.06745,
-      "slope_A": 4.334,
-      "intercept_B": -0.2794
+      "oof_brier": 0.26006,
+      "oof_ece": 0.09112,
+      "slope_A": 4.5506,
+      "intercept_B": -0.2498,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.3124
     },
     "META": {
       "xgb_model": {
         "file": "META_xgb.json",
-        "sha256": "65752a176d835cbec7877fc805f336f224de0bfa5c006875cc5e23ab89027ed4"
+        "sha256": "d724df820ba0e9cfc901e79e521f897d111d35453f75743f503397707f144f10"
       },
       "calibration": {
         "file": "META_calibration.json",
-        "sha256": "a7919c9ac410ffb338108bbd383f31044984a472a35ea412a0bc2fcd358a6146"
+        "sha256": "472a9e7c5740811c5d44887705f18c4123672901f436e279e9ced3e9b4c89783"
       },
-      "oof_brier": 0.25145,
-      "oof_ece": 0.02158,
-      "slope_A": 4.5526,
-      "intercept_B": -0.2595
+      "oof_brier": 0.25227,
+      "oof_ece": 0.04854,
+      "slope_A": 4.6491,
+      "intercept_B": -0.158,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.2971
     },
     "AMD": {
       "xgb_model": {
         "file": "AMD_xgb.json",
-        "sha256": "37cd1b95114780b9c23336e612644bc1f73230d4711e9c5dc57c467f70da6b4b"
+        "sha256": "5d167e0acfc9c6c3f7438ce3a55a8cedb9c5bf8acef73c49bcc4fe6c253bc41d"
       },
       "calibration": {
         "file": "AMD_calibration.json",
-        "sha256": "be5cac33673fd0677de90f72f669243462477118cab8af66fbc65a6cb6002d66"
+        "sha256": "3eba8e65181578a09fa1e24ddade223f2fc3bf9bd8e2f11f01589a601e6e3b16"
       },
-      "oof_brier": 0.25388,
-      "oof_ece": 0.049,
-      "slope_A": 5.0643,
-      "intercept_B": 0.0133
+      "oof_brier": 0.26285,
+      "oof_ece": 0.08291,
+      "slope_A": 5.0841,
+      "intercept_B": 0.0062,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.27456
     },
     "ASX": {
       "xgb_model": {
         "file": "ASX_xgb.json",
-        "sha256": "05c31453fb7e25ae89bdb53204914138da5c7e8b26b7dd121c915ce9102094b6"
+        "sha256": "3686f1262c9697508ee5e5f92bdee7c1f6cd02e7b01b2d4736e5db74c52763ec"
       },
       "calibration": {
         "file": "ASX_calibration.json",
-        "sha256": "36f6928c95866836abed17ee3f3c45aba66e41103ee9fc239f1eb8a940bea55c"
+        "sha256": "212225c17e30dab6d59e42b8cc583b9f3ce5c738fd56dc0009a9099b4e1d50ec"
       },
-      "oof_brier": 0.26585,
-      "oof_ece": 0.12428,
-      "slope_A": 4.7441,
-      "intercept_B": -0.2954
+      "oof_brier": 0.25154,
+      "oof_ece": 0.0451,
+      "slope_A": 4.8593,
+      "intercept_B": -0.3113,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.27053
     },
     "AVGO": {
       "xgb_model": {
         "file": "AVGO_xgb.json",
-        "sha256": "c514a6a2837224800e49f5a829dddb85888f60723e6d0f07bd8fa1922252d43f"
+        "sha256": "c8ba2a920237675c220a3baccfd56760185f27789340dc9466cc8330317fb334"
       },
       "calibration": {
         "file": "AVGO_calibration.json",
-        "sha256": "f9b171d612198b43baeafb3e3a026c29946af98bd7a267cc317be155151b483b"
+        "sha256": "a48c21878c5ee45ed787a5f016b125b00a990fb62758e3549f94253a94bba6b4"
       },
-      "oof_brier": 0.25096,
-      "oof_ece": 0.01549,
-      "slope_A": 5.2196,
-      "intercept_B": -0.3123
+      "oof_brier": 0.2507,
+      "oof_ece": 0.02391,
+      "slope_A": 4.7455,
+      "intercept_B": -0.2848,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.26812
     },
     "CRM": {
       "xgb_model": {
         "file": "CRM_xgb.json",
-        "sha256": "176ffe8ad692cb3c5b105b95a61f600589801ebd4619c3aa560dfc9e1eec0703"
+        "sha256": "3ae31723a8d3c3ead692daf11b6ce0e721ba64c7b1688c037acdfb5825b9fdeb"
       },
       "calibration": {
         "file": "CRM_calibration.json",
-        "sha256": "d1187c9f290042d56a30151a9e4d9063f1727f1be285cdd56549bb3bef046731"
+        "sha256": "120068e26b5c1306f032e4d2675e093c081e030c1b896ebceb32896e9c5e1b20"
       },
-      "oof_brier": 0.25202,
-      "oof_ece": 0.03837,
-      "slope_A": 5.589,
-      "intercept_B": -0.1454
+      "oof_brier": 0.25413,
+      "oof_ece": 0.0618,
+      "slope_A": 5.1791,
+      "intercept_B": -0.0152,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28502
     },
     "SHOP": {
       "xgb_model": {
         "file": "SHOP_xgb.json",
-        "sha256": "6ffbee496611addde2efd47d55fabe55c4fb1682afaab6e1c44396a5559b00c3"
+        "sha256": "440001040c9a2834210a97efdb3d26a868211c6da5a3ea2639c57ece854e9aa5"
       },
       "calibration": {
         "file": "SHOP_calibration.json",
-        "sha256": "4ec174ab0961de50ac7c5fc0e0a41014e5d7f4d9d490753d2b17f6dc22ae3f40"
+        "sha256": "376b642eae9a80cbb6a440d52caf150c0a99f4b154078c67b2a6fac64ad53e6b"
       },
-      "oof_brier": 0.25077,
-      "oof_ece": 0.02792,
-      "slope_A": 5.304,
-      "intercept_B": -0.0134
+      "oof_brier": 0.25094,
+      "oof_ece": 0.01303,
+      "slope_A": 5.4296,
+      "intercept_B": -0.0931,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.29308
     },
     "PANW": {
       "xgb_model": {
         "file": "PANW_xgb.json",
-        "sha256": "1ac38deacdec7764a5bd3f1a5602a8e85a891465fc23490504b34817972dd9b1"
+        "sha256": "e453b60e75ff79a282e1eec70ac7359ed84472b62671d2f5d40cca56b2dc641f"
       },
       "calibration": {
         "file": "PANW_calibration.json",
-        "sha256": "7285169c11b2816b01e8f61b542eac08d5db567b00133948665de51c15969048"
+        "sha256": "d29c0a796a0fb2607ba9e57b9558bb0b7e175a65409a6e62223bc8a9c66ab1d5"
       },
-      "oof_brier": 0.24757,
-      "oof_ece": 0.01259,
-      "slope_A": 5.9981,
-      "intercept_B": -0.7902
+      "oof_brier": 0.25364,
+      "oof_ece": 0.04011,
+      "slope_A": 5.731,
+      "intercept_B": -0.7127,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.23188
     },
     "ANET": {
       "xgb_model": {
         "file": "ANET_xgb.json",
-        "sha256": "0126e2f681638048ac506f1bcb117aa37c6eba81a08cdfdd01cb006bd388a9c0"
+        "sha256": "56164bbf6d8bd07ca2381d096ba56c9d0081c05f33016fa056360bc7bf1ae4a0"
       },
       "calibration": {
         "file": "ANET_calibration.json",
-        "sha256": "4531469e35e29cd6a10860d687c7716b1e007d84393f916b6fe96d890b36d46d"
+        "sha256": "fbb30a96e44204aa5854d80dcfd1e6a9e487112d2697f8a9976941ef407610b5"
       },
-      "oof_brier": 0.25031,
-      "oof_ece": 0.02599,
-      "slope_A": 5.2865,
-      "intercept_B": -0.6763
+      "oof_brier": 0.25166,
+      "oof_ece": 0.02229,
+      "slope_A": 4.8973,
+      "intercept_B": -0.5871,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.22303
     },
     "KLAC": {
       "xgb_model": {
         "file": "KLAC_xgb.json",
-        "sha256": "c25a2b9ea00f5e64979a3f5aebf2a7c6e93307725998d584639877610bf0905f"
+        "sha256": "99eaeb4bcf72ea087d9f31a0b8b0ab12fb8bec2743323584c86fd519f648c0f4"
       },
       "calibration": {
         "file": "KLAC_calibration.json",
-        "sha256": "aad168e68cccc0a9537a1bc07762d8a9168b681ff6d39a3c7c86cb92fe8d7ee4"
+        "sha256": "5ce382ad820b48239e711cfd2af80da78ba9413c4fffbb6e8f8e18ac978a02f5"
       },
-      "oof_brier": 0.25067,
-      "oof_ece": 0.05347,
-      "slope_A": 3.8634,
-      "intercept_B": -0.3237
+      "oof_brier": 0.24971,
+      "oof_ece": 0.02797,
+      "slope_A": 3.9934,
+      "intercept_B": -0.3027,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.22222
     },
     "LRCX": {
       "xgb_model": {
         "file": "LRCX_xgb.json",
-        "sha256": "90bfc36e5fc26bdc18ef2b285d707e4679bd092500ad3f1b04fed8f6f360ac15"
+        "sha256": "74e9a4ab55ec66b95ecd64d95b1ec9a0ea9aecc198983383ed86b8186fbbc27f"
       },
       "calibration": {
         "file": "LRCX_calibration.json",
-        "sha256": "6e4460ffcc0dcb3bf0d4d12f44d9ade15f989ec232b7ec99d12441be5119b571"
+        "sha256": "7695f5e5228b7f2402c6d7b3b98d2c2f49752d48058400c271e849b74ffa29da"
       },
-      "oof_brier": 0.25163,
-      "oof_ece": 0.03703,
-      "slope_A": 5.0457,
-      "intercept_B": -0.1444
+      "oof_brier": 0.25379,
+      "oof_ece": 0.04568,
+      "slope_A": 5.2254,
+      "intercept_B": -0.1172,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28905
     },
     "MU": {
       "xgb_model": {
         "file": "MU_xgb.json",
-        "sha256": "6d360b30592522facdb77c5ebb0a810e14c9f766f6e8e067124612a555ed8faa"
+        "sha256": "a4c0d7e0e94c3e30657945f062d2a8cb1d537fd6f0181abee33cbf621a633d11"
       },
       "calibration": {
         "file": "MU_calibration.json",
-        "sha256": "f0690f82608698684e8b66c06d2c45739a7f315300c8cb4ac4525e0137255fa7"
+        "sha256": "fc0394ca744e0d53d645225cd834e2e808b5714a234d46cc8a93864220124aed"
       },
-      "oof_brier": 0.25638,
-      "oof_ece": 0.05155,
-      "slope_A": 5.3592,
-      "intercept_B": -0.2222
+      "oof_brier": 0.25377,
+      "oof_ece": 0.04128,
+      "slope_A": 5.7754,
+      "intercept_B": -0.2052,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.30435
     },
     "AMZN": {
       "xgb_model": {
         "file": "AMZN_xgb.json",
-        "sha256": "2007e9f38993d7dfc7ff769f0b50c07ff3603a8159068dc1df1937707c51152e"
+        "sha256": "33279a4ba7141926cbd6c9299e7a9f3e59155685615a24aebbd9855743f9a335"
       },
       "calibration": {
         "file": "AMZN_calibration.json",
-        "sha256": "1cb4c01e48d625ee91859962d03375b5ec7891870730d88d573df69ed32ebb83"
+        "sha256": "412e3832cae1abcf661e1f39dc56a2fe6d95e7bca7d3dd0ac1d66a885f874443"
       },
-      "oof_brier": 0.26071,
-      "oof_ece": 0.07629,
-      "slope_A": 4.4282,
-      "intercept_B": -0.1885
+      "oof_brier": 0.25091,
+      "oof_ece": 0.00655,
+      "slope_A": 4.7252,
+      "intercept_B": -0.1651,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.26006
     },
     "CAT": {
       "xgb_model": {
         "file": "CAT_xgb.json",
-        "sha256": "7c53d3e631ef66be4e4067c7749f34dc6f79596f51fc3b6854f254c2511da51a"
+        "sha256": "98f995ed06628286bb103d72c8aace93768ff3247a1261cd5700ecb949701ffb"
       },
       "calibration": {
         "file": "CAT_calibration.json",
-        "sha256": "e2295918d699800aebffc97b9e8d2ed5bcd5a98c71d9f15e9a3e5d92fabadcf8"
+        "sha256": "35b9db4e055ceec139346354d3f11ebfb06474a7a5a9ba5ef3c6385c4e7f9199"
       },
-      "oof_brier": 0.25015,
-      "oof_ece": 0.01553,
-      "slope_A": 5.1101,
-      "intercept_B": -0.4652
+      "oof_brier": 0.25077,
+      "oof_ece": 0.01884,
+      "slope_A": 5.157,
+      "intercept_B": -0.4194,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.2649
     },
     "RTX": {
       "xgb_model": {
         "file": "RTX_xgb.json",
-        "sha256": "d4cfb43c0d43afc64c64528e34fd3d41b7f1692794db900536c5f4de46ba16d1"
+        "sha256": "2876ba372d749c90cfd807234307521845ff1411fcf6b4f78065697b84fe41cb"
       },
       "calibration": {
         "file": "RTX_calibration.json",
-        "sha256": "98f1d81b142d7db13653d1a8eaf4966ee6bd70059bf81724eca4be56376767fc"
+        "sha256": "e88c00c76d018dcca2fe671491a017f036b7d8de3876c50cfdb7aaa4b3faf5a9"
       },
-      "oof_brier": 0.24942,
-      "oof_ece": 0.00743,
-      "slope_A": 5.8376,
-      "intercept_B": -0.4786
+      "oof_brier": 0.25035,
+      "oof_ece": 0.02557,
+      "slope_A": 5.5779,
+      "intercept_B": -0.5051,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.27456
     },
     "ETN": {
       "xgb_model": {
         "file": "ETN_xgb.json",
-        "sha256": "1457a3be1ebb29153ae123ec78eea23def99569253e88c251072b46124e2d4b3"
+        "sha256": "15ce12f1ad3aea15bf8d0175d0a4d5f80e2ccfd4a455aac4eb94512af3aca8ae"
       },
       "calibration": {
         "file": "ETN_calibration.json",
-        "sha256": "9f1379deb2f4462fd1189836e872e7bfa232a49a69ba31a345cbe365a625f8a0"
+        "sha256": "7fc3e6123107ba665b43cf66b4f0dc06bf8d81ec87814da39c6ec83bfa7596e1"
       },
-      "oof_brier": 0.25168,
-      "oof_ece": 0.04956,
-      "slope_A": 4.5198,
-      "intercept_B": -0.581
+      "oof_brier": 0.25362,
+      "oof_ece": 0.05442,
+      "slope_A": 4.6095,
+      "intercept_B": -0.5551,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.22142
     },
     "LLY": {
       "xgb_model": {
         "file": "LLY_xgb.json",
-        "sha256": "6fd6122aba3768889aecab091199983ef657a36d10a4113c7eb40b83271025ff"
+        "sha256": "a648e3d2756a4011488cabaacb55d21c217c916f2f5ca4e0b1c3b0d23d4dc3a8"
       },
       "calibration": {
         "file": "LLY_calibration.json",
-        "sha256": "791138a0f0b3b396d1899a2a9a9fd1ca1ce1876385bdb78192ef82c7bee35a18"
+        "sha256": "ae8bbb192a2622affb6565511c68c30794d824626b652be9b8b375eb8a692372"
       },
-      "oof_brier": 0.25259,
-      "oof_ece": 0.06491,
-      "slope_A": 4.8531,
-      "intercept_B": -0.5372
+      "oof_brier": 0.25412,
+      "oof_ece": 0.05661,
+      "slope_A": 5.022,
+      "intercept_B": -0.5363,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28502
     },
     "UNH": {
       "xgb_model": {
         "file": "UNH_xgb.json",
-        "sha256": "ad637b8a6cbef191a2442ff0f8ad1e1ef3be9779fa1fd763f3465dfc6f5ece2d"
+        "sha256": "3da4bb21d1f753e4735d6951b4a9661a888c45cea6b4e01ed5c5e8709f176f52"
       },
       "calibration": {
         "file": "UNH_calibration.json",
-        "sha256": "30ea1d869e82cf30ece07cb97fc47479957c89a1356ae198392c21bf10761f4e"
+        "sha256": "4d3f56b4dadebd711e8b8cbf5022b19ce71e03072206b48f6660e9567c4fdfad"
       },
-      "oof_brier": 0.25288,
-      "oof_ece": 0.05121,
-      "slope_A": 4.2477,
-      "intercept_B": -0.167
+      "oof_brier": 0.25057,
+      "oof_ece": 0.02343,
+      "slope_A": 4.3077,
+      "intercept_B": -0.1396,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.27536
     },
     "BBIO": {
       "xgb_model": {
         "file": "BBIO_xgb.json",
-        "sha256": "3b61339a701601b5fbd9d14afe6e721d2953dd35fba8f93bf6a710fff2dbfee3"
+        "sha256": "c88e9ed70e1d7938087f79b3e567ed03513110083a7ac40284580070a3e1c18b"
       },
       "calibration": {
         "file": "BBIO_calibration.json",
-        "sha256": "7c3dd1b9741f67da8cf7d3e971795c13f856fcdce094f7bde766373c5f0625fb"
+        "sha256": "3bdfb463cc3d7254cb16d578f936530d532139cd5e10378d4fbcf2a49fe16ab8"
       },
-      "oof_brier": 0.25104,
-      "oof_ece": 0.01855,
-      "slope_A": 4.8458,
-      "intercept_B": -0.0398
+      "oof_brier": 0.25286,
+      "oof_ece": 0.05248,
+      "slope_A": 5.1298,
+      "intercept_B": -0.0795,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.31079
     },
     "MRK": {
       "xgb_model": {
         "file": "MRK_xgb.json",
-        "sha256": "b938ce658f1831508e335420892392c85023a80b43bc4a8d6811b6caf8cee4fb"
+        "sha256": "448d75bbcd4c307d3298720fe0c61f6bac1feb2a07b9dc65ab5175e4e67689c0"
       },
       "calibration": {
         "file": "MRK_calibration.json",
-        "sha256": "023a8c748b6c1a20ad31e37341a1b679f655e3e6f31ae71e11b86387770bff52"
+        "sha256": "61ca1ecea2cf5be67719317c2db052dba3919d549c730ec35b44143c0ca926b6"
       },
-      "oof_brier": 0.25274,
-      "oof_ece": 0.03432,
-      "slope_A": 5.7126,
-      "intercept_B": -0.3741
+      "oof_brier": 0.25135,
+      "oof_ece": 0.02632,
+      "slope_A": 5.5846,
+      "intercept_B": -0.274,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28744
     },
     "TMO": {
       "xgb_model": {
         "file": "TMO_xgb.json",
-        "sha256": "bc74baa5208bfc0734d9ce67261aab580a2e742a960ce92e947a6420c8cd6487"
+        "sha256": "16c0f1eeaa23a924ad80b7fdf443d311176d3a8c6564c2d0097709da43778f80"
       },
       "calibration": {
         "file": "TMO_calibration.json",
-        "sha256": "c3852d247681f9150968fefdbd773c7e8362cfc1a9ec497820742faed8ed7f07"
+        "sha256": "0726d654265ea8fce6e8a7c057b45bcdb2bdd7115404898fbcdba81798d43296"
       },
-      "oof_brier": 0.24744,
-      "oof_ece": 0.01102,
-      "slope_A": 3.9884,
-      "intercept_B": 0.1367
+      "oof_brier": 0.25161,
+      "oof_ece": 0.04774,
+      "slope_A": 4.605,
+      "intercept_B": 0.0488,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28261
     },
     "XOM": {
       "xgb_model": {
         "file": "XOM_xgb.json",
-        "sha256": "04f64222efd52e676858ff648c6035f0c005678142eb605078a27773bdc5b3a4"
+        "sha256": "6205f00ae47e256412f58edef507b5bfad1d107735e3e288f52c24f51f998b13"
       },
       "calibration": {
         "file": "XOM_calibration.json",
-        "sha256": "dc609361d13ad38a1386712f1ba0a59f58d90ffe49f934b9e082ac3b5fe161db"
+        "sha256": "6d1b8f16e74f5c4ff2d47c39231f951705cf3ed566ee9d8cab7d265c7164e040"
       },
-      "oof_brier": 0.24916,
-      "oof_ece": 0.01997,
-      "slope_A": 5.571,
-      "intercept_B": -0.6643
+      "oof_brier": 0.24918,
+      "oof_ece": 0.01812,
+      "slope_A": 5.584,
+      "intercept_B": -0.7126,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.23833
     },
     "LEU": {
       "xgb_model": {
         "file": "LEU_xgb.json",
-        "sha256": "9f4b64fd630f61a03d4ab8057af7c78a94bfccb24f46bb7cdcde6d41d2a79a16"
+        "sha256": "5499faa3050ecfcbc88717cb5dea4a99c510328436d6f02c164a891f17bb8610"
       },
       "calibration": {
         "file": "LEU_calibration.json",
-        "sha256": "1dcc4cdf73436a52dac5e30823200764c88b950120fea1bc1712cd3067fc760b"
+        "sha256": "04991b84b1b8d3ec461fcee63a743598bdd2a4494c7e7f1a03f11bf294f1e60d"
       },
-      "oof_brier": 0.25193,
-      "oof_ece": 0.0265,
-      "slope_A": 4.8763,
-      "intercept_B": 0.2186
+      "oof_brier": 0.25566,
+      "oof_ece": 0.05191,
+      "slope_A": 4.9215,
+      "intercept_B": 0.3572,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.26651
     },
     "CVX": {
       "xgb_model": {
         "file": "CVX_xgb.json",
-        "sha256": "3c4839d4c06e0bcea5b769d8d00b0c7258c5216ccc5577cc37ce64517151a820"
+        "sha256": "200bfbb2f358fa21e9deab850cd24a8d2351d459f164e2419b4572523d4101a7"
       },
       "calibration": {
         "file": "CVX_calibration.json",
-        "sha256": "bc88589fa9a49e49365affde027f14b7f752a6055caacac68dde6d9fb9001d54"
+        "sha256": "732f9352a74fb98046d144734e8ed890b9c9009126512c5bbd8c28bb7e692f71"
       },
-      "oof_brier": 0.25278,
-      "oof_ece": 0.06901,
-      "slope_A": 5.3916,
-      "intercept_B": -0.6744
+      "oof_brier": 0.24775,
+      "oof_ece": 0.02727,
+      "slope_A": 4.9087,
+      "intercept_B": -0.6424,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.20692
     },
     "JPM": {
       "xgb_model": {
         "file": "JPM_xgb.json",
-        "sha256": "cb233cb3f013cf02d7f24d6e2d311c7bbd19f05fe2217f75a8c2f1aade5b61ef"
+        "sha256": "4237006a9ac2bf0d560f0b0312571a85204575253fbed6c55a95b05876fd84ad"
       },
       "calibration": {
         "file": "JPM_calibration.json",
-        "sha256": "131a888cc8e8135e5fa246aececc767c3b0ea016fec4a0b6ebbe659f6ee547f3"
+        "sha256": "36b32c569b97722d055a885a549405177fd590bae45323ffe190c9fbd1f69c35"
       },
-      "oof_brier": 0.24805,
-      "oof_ece": 0.02374,
-      "slope_A": 5.2007,
-      "intercept_B": -0.7156
+      "oof_brier": 0.24902,
+      "oof_ece": 0.01404,
+      "slope_A": 4.9347,
+      "intercept_B": -0.6547,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.21417
     },
     "GS": {
       "xgb_model": {
         "file": "GS_xgb.json",
-        "sha256": "dc1f734a0a3961f06beb2aeb51f511c9bcfdce4251f3542d3c55a8e40e7396aa"
+        "sha256": "dcd241b0e15257359f5bffd112d6470473539d1b356333139da712b4cae7b011"
       },
       "calibration": {
         "file": "GS_calibration.json",
-        "sha256": "0ecca1549e30c52946551d6b1acec0d90e962d13fa25570b7d15a8d4d8d10e5b"
+        "sha256": "5f61d1a88e17f8e08d535ed55973d23937a004c50c4993aad15a4f237197c7c8"
       },
-      "oof_brier": 0.25141,
-      "oof_ece": 0.03279,
-      "slope_A": 4.6919,
-      "intercept_B": -0.4287
+      "oof_brier": 0.25322,
+      "oof_ece": 0.05245,
+      "slope_A": 5.1859,
+      "intercept_B": -0.3999,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28341
     },
     "BAC": {
       "xgb_model": {
         "file": "BAC_xgb.json",
-        "sha256": "608bc126c64c74cc1365367f2442418a312397acf18e2c3f85a66e5778dd607b"
+        "sha256": "dabad292bbb8ba686761d2c27b10e65f94f07e6308224af5e5eadd820de0f154"
       },
       "calibration": {
         "file": "BAC_calibration.json",
-        "sha256": "d2c5df6b2199e295eedec24951ecb856310d2d33da99e66217699807642d27fb"
+        "sha256": "a5ffa4111c4ff25ca7aad9a1b9a4e6459464815bc967f295857dd8aafdd7fa6b"
       },
-      "oof_brier": 0.25841,
-      "oof_ece": 0.08648,
-      "slope_A": 4.9655,
-      "intercept_B": -0.1518
+      "oof_brier": 0.25068,
+      "oof_ece": 0.04324,
+      "slope_A": 5.2187,
+      "intercept_B": -0.0994,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28261
     },
     "BLK": {
       "xgb_model": {
         "file": "BLK_xgb.json",
-        "sha256": "397d668089d28579ea06bb8e734abece7911f76d9e0ab37bcc5849cf640813e3"
+        "sha256": "1510dd45f179eb3b918632303e1879226760a685530736c5f3bbd46f15c80946"
       },
       "calibration": {
         "file": "BLK_calibration.json",
-        "sha256": "fc24c7457359ec15fff6fe9506c268bc02749e9a1c2fdb14e4ecb80835dd9c74"
+        "sha256": "216dd604c0bab4e7d845207a45bca295b91fdc01a5c2582310e96e560ff4550b"
       },
-      "oof_brier": 0.25312,
-      "oof_ece": 0.04745,
-      "slope_A": 5.0899,
-      "intercept_B": -0.1077
+      "oof_brier": 0.25048,
+      "oof_ece": 0.0121,
+      "slope_A": 4.7912,
+      "intercept_B": -0.1161,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.26409
     },
     "NEE": {
       "xgb_model": {
         "file": "NEE_xgb.json",
-        "sha256": "a184809dc7309d23bb1c7f8b17ca49784df2a858a444be5f98d31fa272f38fde"
+        "sha256": "e070ae10213751af7a14e11d9c9ab2301ffe5c3a0d7949df20255a4fb996b85b"
       },
       "calibration": {
         "file": "NEE_calibration.json",
-        "sha256": "b43412daf40ca75bef04d0745927178c3039b5eac94fcf5c1d3b6cae195b9b95"
+        "sha256": "5eb2f7120e28523021a1ce7020de4d615856aca357576e15d7bc1264a0fda4bc"
       },
-      "oof_brier": 0.25304,
-      "oof_ece": 0.04794,
-      "slope_A": 4.9916,
-      "intercept_B": -0.265
+      "oof_brier": 0.25225,
+      "oof_ece": 0.03554,
+      "slope_A": 5.1844,
+      "intercept_B": -0.1441,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.2657
     },
     "LIN": {
       "xgb_model": {
         "file": "LIN_xgb.json",
-        "sha256": "0e0d360374965cd7ec76c6f14d2d8535118b5754759a1183a596d193b75f0b38"
+        "sha256": "4fea954e2e305ecd588a3011e6f5e62a0b96357bf94747d86c0b3a623251cd6f"
       },
       "calibration": {
         "file": "LIN_calibration.json",
-        "sha256": "48450e67aeca177758d3be398d372babed497248e0d2674c6ec866a197c5c606"
+        "sha256": "b2d036586d094e30e222a675e56c6d1d6b8fa3641c1db9c9a0dd4b22257cb697"
       },
-      "oof_brier": 0.25431,
-      "oof_ece": 0.0398,
-      "slope_A": 5.6257,
-      "intercept_B": -0.281
+      "oof_brier": 0.25515,
+      "oof_ece": 0.05695,
+      "slope_A": 5.5432,
+      "intercept_B": -0.2538,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.30757
     },
     "GLD": {
       "xgb_model": {
         "file": "GLD_xgb.json",
-        "sha256": "4e651f856f0cb7f6d7806bc67b34d092991b461791c2657d4337365951c790b0"
+        "sha256": "43fa5e7d12a8943a27049d781139b1f18b36356da1371ffe5afa5ca7f11cd3f0"
       },
       "calibration": {
         "file": "GLD_calibration.json",
-        "sha256": "dee61b515fb8a389352cf565eda689b9545bd0e1929e15a57a38e349471b3b9f"
+        "sha256": "b19f01a22956193199f0c083ff6ec20f1a056eb23cd4057a3b165c2d6dc4c83b"
       },
-      "oof_brier": 0.24833,
-      "oof_ece": 0.03467,
-      "slope_A": 5.9036,
-      "intercept_B": -0.8116
+      "oof_brier": 0.24995,
+      "oof_ece": 0.03018,
+      "slope_A": 6.2095,
+      "intercept_B": -0.7831,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.28019
     },
     "SLV": {
       "xgb_model": {
         "file": "SLV_xgb.json",
-        "sha256": "c65e36db082c6d77f709c786364f7781343c7c79e4a1646d97d3a65097e9cfbd"
+        "sha256": "21ea9636f3048d573ffcc3b67e1acbfea45bfff82e1efffb6348a1450b783dc1"
       },
       "calibration": {
         "file": "SLV_calibration.json",
-        "sha256": "4c006408f17e902a03a4d91a8cc32b3e3340ab2ea9a15384ed397baa881a910f"
+        "sha256": "f1f5d4b957362f7c80243add1cbb980a6a889c4c088e18256e354f21e6f8e838"
       },
-      "oof_brier": 0.25106,
-      "oof_ece": 0.04059,
-      "slope_A": 5.228,
-      "intercept_B": -0.3411
+      "oof_brier": 0.25221,
+      "oof_ece": 0.02897,
+      "slope_A": 5.4481,
+      "intercept_B": -0.316,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.25604
     },
     "EEM": {
       "xgb_model": {
         "file": "EEM_xgb.json",
-        "sha256": "88934f4657dc84a7378ec4dd3d4fb62365d9a1d19025c8b15fd7e1d16756d537"
+        "sha256": "5c9829964763db781bcd8edf091c46cd68a4cb3191e1df6f20c97e27a808dbfa"
       },
       "calibration": {
         "file": "EEM_calibration.json",
-        "sha256": "97f3897e440df133d28cadb3c9422504bbbcc72c72d5194dc004e93f4a3d4249"
+        "sha256": "9cd9cebbb2bc2e82c517b472b9d5668f3ba697f3b1de3b2f98d1678100794108"
       },
-      "oof_brier": 0.25237,
-      "oof_ece": 0.04622,
-      "slope_A": 6.1971,
-      "intercept_B": -0.2844
+      "oof_brier": 0.25193,
+      "oof_ece": 0.05261,
+      "slope_A": 6.2427,
+      "intercept_B": -0.2081,
+      "training_end_date": "2026-12-14",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.31965
     }
   },
   "crypto_tickers": [
@@ -613,12 +721,15 @@
       },
       "calibration": {
         "file": "BTC-USD_calibration.json",
-        "sha256": "7fa81f5d31632cdd444ac657ce02e04f7395038b8769d0c0494ca1311a6b7827"
+        "sha256": "bddbcbefa6d4f38f5325015f7d5fb813f8a82e3ea7450dfc1569bd0de4e45d0b"
       },
       "oof_brier": 0.25164,
       "oof_ece": 0.02022,
       "slope_A": 5.9008,
-      "intercept_B": 0.1608
+      "intercept_B": 0.1608,
+      "training_end_date": "2026-10-15",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.23823
     },
     "ETH-USD": {
       "xgb_model": {
@@ -627,12 +738,15 @@
       },
       "calibration": {
         "file": "ETH-USD_calibration.json",
-        "sha256": "0c090934adc72ba707333c75df086db0a34e1f8a1e3d60b88ec26caeb1ab2787"
+        "sha256": "7b8bc8bc5798a6350d29d9931b647c9cb5b7a8be0a38ec754e20e0c2b58c6bf7"
       },
       "oof_brier": 0.25015,
       "oof_ece": 0.01382,
       "slope_A": 5.2642,
-      "intercept_B": -0.1598
+      "intercept_B": -0.1598,
+      "training_end_date": "2026-10-15",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.18694
     },
     "SOL-USD": {
       "xgb_model": {
@@ -641,12 +755,15 @@
       },
       "calibration": {
         "file": "SOL-USD_calibration.json",
-        "sha256": "d1d1853a1d7bcde215c3a94bd80bbe033176bc031c140d72f1d4158d5f72781f"
+        "sha256": "af601757c61b79823863432a4b8f024d7cf3ab06b0548422d288309dee0d50d3"
       },
       "oof_brier": 0.25082,
       "oof_ece": 0.02672,
       "slope_A": 4.8968,
-      "intercept_B": 0.0425
+      "intercept_B": 0.0425,
+      "training_end_date": "2026-10-15",
+      "overfit_guard_passed": false,
+      "overfit_gap": 0.2
     }
   }
 }

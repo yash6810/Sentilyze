@@ -33,6 +33,7 @@ from src.conformal_calibration import (
 from src.data_ingestion import get_price_history
 from src.feature_engineering import create_technical_indicators
 from src.modeling import train_model
+from src.overfitting_guard import validate_model_integrity
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -72,7 +73,7 @@ def serialize_single_ticker(
     raw_df = raw_df.sort_index()
     raw_df = raw_df[~raw_df.index.duplicated(keep="last")]
 
-    if start_date and end_date:
+    if start_date:
         canonical_index = raw_df.loc[start_date:end_date].index
         if len(canonical_index) < 100:
             canonical_index = raw_df.index
@@ -84,31 +85,12 @@ def serialize_single_ticker(
     ti = ti[~ti.index.duplicated(keep="last")]
     ti_aligned = ti.reindex(canonical_index).ffill().bfill()
 
-    if port_path.exists() and xtest_path.exists():
-        port_df = pd.read_csv(port_path, index_col=0, parse_dates=True)
-        port_df.index = pd.to_datetime(port_df.index).tz_localize(None)
-        xtest_df = pd.read_csv(xtest_path, index_col=0, parse_dates=True)
-        xtest_df.index = pd.to_datetime(xtest_df.index).tz_localize(None)
-
-        xtest_aligned = xtest_df.reindex(canonical_index).ffill()
-        port_aligned = port_df.reindex(canonical_index).ffill()
-
-        tech_18 = CHAMPION_FEATURES_24[:18]
-        micro_6 = CHAMPION_FEATURES_24[18:]
-        micro_sub = ti_aligned[micro_6].fillna(0.0)
-        X = pd.concat([xtest_aligned[tech_18], micro_sub], axis=1)
-        X = X.loc[:, ~X.columns.duplicated()].fillna(0.0)
-        X = X[CHAMPION_FEATURES_24]
-        close = port_aligned["Close"]
-    else:
-        X = ti_aligned[
-            [c for c in CHAMPION_FEATURES_24 if c in ti_aligned.columns]
-        ].copy()
-        for col in CHAMPION_FEATURES_24:
-            if col not in X.columns:
-                X[col] = 0.0
-        X = X[CHAMPION_FEATURES_24].fillna(0.0)
-        close = raw_df.reindex(canonical_index).ffill().bfill()["Close"]
+    X = ti_aligned[[c for c in CHAMPION_FEATURES_24 if c in ti_aligned.columns]].copy()
+    for col in CHAMPION_FEATURES_24:
+        if col not in X.columns:
+            X[col] = 0.0
+    X = X[CHAMPION_FEATURES_24].fillna(0.0)
+    close = raw_df.reindex(canonical_index).ffill().bfill()["Close"]
 
     target = (close.shift(-1) > close).astype(int)
 
@@ -132,12 +114,29 @@ def serialize_single_ticker(
     slope_a = float(calibrator.model.coef_[0][0])
     intercept_b = float(calibrator.model.intercept_[0])
 
-    # Compute out-of-fold calibration diagnostics
+    # Compute out-of-fold & in-sample calibration diagnostics + Anti-Overfitting Guard
     y_true_oos = y_train.loc[oos_preds.index].values
     brier = float(calculate_brier_score(oos_preds.values, y_true_oos))
     ece = float(
         calculate_expected_calibration_error(oos_preds.values, y_true_oos, n_bins=10)
     )
+    in_sample_acc = float(
+        ((raw_in_sample_probs >= 0.5).astype(int) == y_train.values).mean()
+    )
+    oof_acc = float(metrics.get("accuracy", 0.0))
+    guard = validate_model_integrity(
+        ticker=ticker,
+        features=list(X_train.columns),
+        training_samples=len(X_train),
+        oof_brier=brier,
+        oof_ece=ece,
+        oof_accuracy=oof_acc,
+        in_sample_accuracy=in_sample_acc,
+        slope_a=slope_a,
+        intercept_b=intercept_b,
+    )
+    if not guard.passed:
+        logger.warning(f"[OVERFIT GUARD] {ticker} flagged: {guard.reasons}")
 
     # File paths
     xgb_path = ARTIFACTS_DIR / f"{ticker}_xgb.json"
@@ -167,12 +166,14 @@ def serialize_single_ticker(
         "oof_metrics": {
             "brier_score": round(brier, 5),
             "expected_calibration_error": round(ece, 5),
-            "accuracy": round(metrics.get("accuracy", 0.0), 4),
+            "accuracy": round(oof_acc, 4),
+            "in_sample_accuracy": round(in_sample_acc, 4),
             "roc_auc": round(metrics.get("roc_auc", 0.0), 4),
             "precision": round(metrics.get("precision", 0.0), 4),
             "recall": round(metrics.get("recall", 0.0), 4),
             "f1": round(metrics.get("f1", 0.0), 4),
         },
+        "overfit_guard": guard.to_dict(),
     }
 
     with open(cal_path, "w", encoding="utf-8", newline="\n") as f:
@@ -188,6 +189,9 @@ def serialize_single_ticker(
         "oof_ece": round(ece, 5),
         "slope_A": round(slope_a, 4),
         "intercept_B": round(intercept_b, 4),
+        "training_end_date": str(X_train.index[-1].date()),
+        "overfit_guard_passed": guard.passed,
+        "overfit_gap": guard.overfit_gap,
     }
     summary_row = {
         "ticker": ticker,
@@ -213,11 +217,11 @@ def train_and_serialize_all():
     )
 
     start_date = "2022-01-03"
-    end_date = "2026-09-09"
+    end_date = None
     manifest: Dict[str, Any] = {
         "version": "v4_1_production",
         "created_at": pd.Timestamp.now().isoformat(),
-        "evaluation_window": f"{start_date} to {end_date}",
+        "evaluation_window": f"{start_date} to latest",
         "features": CHAMPION_FEATURES_24,
         "parameters": CHAMPION_STRATEGY_PARAMS,
         "tickers": tickers,

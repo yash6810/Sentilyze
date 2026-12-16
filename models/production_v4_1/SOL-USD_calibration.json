@@ -44,9 +44,23 @@
     "brier_score": 0.25082,
     "expected_calibration_error": 0.02672,
     "accuracy": 0.5038,
+    "in_sample_accuracy": 0.7038,
     "roc_auc": 0.4872,
     "precision": 0.5026,
     "recall": 0.0821,
     "f1": 0.1411
+  },
+  "overfit_guard": {
+    "ticker": "SOL-USD",
+    "passed": false,
+    "reasons": [
+      "OVERFIT_GAP_EXCEEDED (0.2000 > 0.1500)"
+    ],
+    "warnings": [
+      "NEAR_RANDOM_OOS_ACCURACY (0.5038)"
+    ],
+    "overfit_gap": 0.2,
+    "brier_score": 0.25082,
+    "ece": 0.02672
   }
 }

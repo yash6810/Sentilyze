@@ -4,8 +4,8 @@
   "model_file": "CRM_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 5.589032626816843,
-    "intercept_B": -0.14544415555203866,
+    "slope_A": 5.179116659447518,
+    "intercept_B": -0.015240333773330934,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,18 +35,32 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1174,
+  "training_samples": 1242,
   "training_date_range": [
     "2022-01-03",
-    "2026-09-08"
+    "2026-12-14"
   ],
   "oof_metrics": {
-    "brier_score": 0.25202,
-    "expected_calibration_error": 0.03837,
-    "accuracy": 0.5102,
-    "roc_auc": 0.5176,
-    "precision": 0.5309,
-    "recall": 0.2891,
-    "f1": 0.3743
+    "brier_score": 0.25413,
+    "expected_calibration_error": 0.0618,
+    "accuracy": 0.5024,
+    "in_sample_accuracy": 0.7874,
+    "roc_auc": 0.5166,
+    "precision": 0.5037,
+    "recall": 0.2194,
+    "f1": 0.3056
+  },
+  "overfit_guard": {
+    "ticker": "CRM",
+    "passed": false,
+    "reasons": [
+      "OVERFIT_GAP_EXCEEDED (0.2850 > 0.1500)"
+    ],
+    "warnings": [
+      "NEAR_RANDOM_OOS_ACCURACY (0.5024)"
+    ],
+    "overfit_gap": 0.28502,
+    "brier_score": 0.25413,
+    "ece": 0.0618
   }
 }

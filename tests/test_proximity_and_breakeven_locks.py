@@ -148,9 +148,29 @@ def test_high_cash_deployment_valve_cro_approval():
         },
     ]
 
-    with patch(
-        "src.finjepa_engine.evaluate_finjepa_physics_gate",
-        return_value={"cro_veto": False, "regime": "NORMAL"},
+    import numpy as np
+    import pandas as pd
+
+    dates = pd.date_range("2026-01-01", periods=250, freq="B")
+    close = np.linspace(180.0, 220.0, 250)
+    bull_df = pd.DataFrame(
+        {
+            "Open": close * 0.995,
+            "High": close * 1.01,
+            "Low": close * 0.99,
+            "Close": close,
+            "Volume": np.full(250, 5_000_000.0),
+        },
+        index=dates,
+    )
+
+    with (
+        patch(
+            "src.finjepa_engine.evaluate_finjepa_physics_gate",
+            return_value={"cro_veto": False, "regime": "NORMAL"},
+        ),
+        patch("src.agent_committee.get_price_history", return_value=bull_df),
+        patch("src.data_ingestion.get_price_history", return_value=bull_df),
     ):
         signoff = cro.evaluate_and_sign_off("AAPL", 220.0, mock_reports, vix_level=16.0)
 
