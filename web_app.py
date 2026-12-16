@@ -3,11 +3,14 @@ Sentilyze — Pure-Python Fluid Fintech Workstation (NiceGUI).
 
 Editorial, non-blocky financial workspace inspired by Perplexity Finance,
 Griffin, and Robinhood Legend — built in 100% Python:
-- Seamless full-bleed dark canvas (#090B10) with soft ambient radial wash & 1px ruled hairlines (zero nested card boxes)
-- Continuous hover-pausing benchmark marquee + live 1s ET clock
-- Left Rail: Pill-filtered 39-asset watchlist (36 Equities + 3 Crypto)
-- Center Canvas: Oversized hero price header, Area/Candles toggle & 1M/3M/6M/1Y/MAX pill bar, fluid Plotly chart, and ruled Expansion Benchmark
-- Right Rail: Unified pill-tabbed Intelligence Dock (Desk & Gates | Model Alpha | Alpaca & Catalysts)
+- Seamless full-bleed dark canvas (#090B10) with ambient radial wash & 1px ruled hairlines
+- Continuous hover-pausing benchmark marquee + live 1s ET clock + keyboard shortcuts (/ to search)
+- Left Rail: Pill-filtered 39-asset watchlist with 14-day SVG mini-sparklines
+- Center Canvas: Oversized hero price header, Area/Candles toggle, BB/RSI/VWAP indicator pills,
+  1M/3M/6M/1Y/MAX timeframe pills, fluid Plotly chart, and ruled Expansion Benchmark
+- Right Rail: Unified pill-tabbed Intelligence Dock (Desk & Gates | Alpha & XAI | Catalysts)
+  with 4-Agent Committee live scan, CostAwareTradeFilter verdict, XGBoost XAI drivers, & GICS exposure
+- Execution View: Live Alpaca Paper Desk (PA3NFG0UWP3R), 36-Asset Canary Dry-Run Scanner, & Trade Blotter
 
 Run locally with:
     python web_app.py
@@ -17,23 +20,30 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any, Dict, List
 
 import pandas as pd
 import plotly.graph_objects as go
+import xgboost as xgb
 from dotenv import load_dotenv
 from nicegui import run, ui
 from plotly.subplots import make_subplots
 
+from src.agent_committee import convene_trading_committee
 from src.canary_trader import get_canary_telemetry
 from src.config import (
+    CHAMPION_FEATURES_24,
+    CHAMPION_STRATEGY_PARAMS,
     COMPANY_NAMES,
     CRYPTO_PRODUCTION_TICKERS,
     GICS_SECTOR_MAP,
     UNIFIED_PORTFOLIO_TICKERS,
 )
+from src.cost_filter import CostAwareTradeFilter
+from src.feature_engineering import create_technical_indicators
 from src.market_session import get_us_market_session
 
 load_dotenv()
@@ -41,6 +51,8 @@ load_dotenv()
 MANIFEST_PATH = Path("models/production_v4_1/manifest.json")
 BENCHMARK_PATH = Path("results/sp100_expansion_benchmark.json")
 CRYPTO_PORTFOLIO_PATH = Path("results/pilot_crypto_portfolio.json")
+CANARY_TRADES_PATH = Path("results/canary_executed_trades.csv")
+MODELS_DIR = Path("models/production_v4_1")
 
 TERMINAL_CSS = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,8 +241,29 @@ def load_spy_regime_status() -> Dict[str, Any]:
     }
 
 
+def _build_sparkline_svg(closes: List[float]) -> str:
+    """Render a lightweight 44x16 inline SVG sparkline for watchlist rows."""
+    if len(closes) < 2:
+        return '<svg width="44" height="16"></svg>'
+    lo, hi = min(closes), max(closes)
+    span = (hi - lo) if hi > lo else 1.0
+    pts = []
+    n = len(closes) - 1
+    for i, val in enumerate(closes):
+        x = round((i / n) * 42 + 1, 1)
+        y = round(14 - ((val - lo) / span) * 12, 1)
+        pts.append(f"{x},{y}")
+    color = "#10B981" if closes[-1] >= closes[0] else "#EF4444"
+    return (
+        '<svg width="44" height="16" viewBox="0 0 44 16" fill="none">'
+        f'<polyline points="{" ".join(pts)}" stroke="{color}" '
+        'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />'
+        "</svg>"
+    )
+
+
 def load_ticker_snapshot(ticker: str) -> Dict[str, Any]:
-    """Return latest OHLCV, 1D % change, and bar date for a ticker."""
+    """Return latest OHLCV, 1D % change, bar date, and 14-day SVG sparkline."""
     csv_path = Path(f"data/raw/{ticker}_price_history.csv")
     if not csv_path.exists():
         return {
@@ -241,6 +274,7 @@ def load_ticker_snapshot(ticker: str) -> Dict[str, Any]:
             "volume": 0.0,
             "pct_1d": 0.0,
             "date": "N/A",
+            "spark_svg": _build_sparkline_svg([]),
         }
     df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index()
     if df.empty or "Close" not in df.columns:
@@ -252,11 +286,13 @@ def load_ticker_snapshot(ticker: str) -> Dict[str, Any]:
             "volume": 0.0,
             "pct_1d": 0.0,
             "date": "N/A",
+            "spark_svg": _build_sparkline_svg([]),
         }
     last = df.iloc[-1]
     close = float(last["Close"])
     prev = float(df["Close"].iloc[-2]) if len(df) >= 2 else close
     pct_1d = ((close / prev) - 1.0) * 100.0 if prev > 0 else 0.0
+    tail_closes = df["Close"].tail(14).astype(float).tolist()
     return {
         "open": float(last.get("Open", close)),
         "high": float(last.get("High", close)),
@@ -265,25 +301,58 @@ def load_ticker_snapshot(ticker: str) -> Dict[str, Any]:
         "volume": float(last.get("Volume", 0.0)),
         "pct_1d": pct_1d,
         "date": str(df.index[-1].date()),
+        "spark_svg": _build_sparkline_svg(tail_closes),
     }
 
 
+def _compute_rsi_series(closes: pd.Series, period: int = 14) -> pd.Series:
+    """Compute standard Wilder/EMA-free 14-day RSI series."""
+    delta = closes.diff()
+    gain = delta.clip(lower=0.0).rolling(period).mean()
+    loss = (-delta.clip(upper=0.0)).rolling(period).mean()
+    rs = gain / loss.replace(0.0, float("nan"))
+    return 100.0 - (100.0 / (1.0 + rs))
+
+
 def load_price_chart_figure(
-    ticker: str, lookback_days: int = 180, chart_mode: str = "area"
+    ticker: str,
+    lookback_days: int = 180,
+    chart_mode: str = "area",
+    show_bb: bool = False,
+    show_rsi: bool = False,
+    show_vwap: bool = False,
 ) -> go.Figure:
-    """Build a fluid Area-Gradient or Candlestick Plotly figure without boxy borders."""
+    """Build a fluid Area/Candles Plotly chart with optional BB, VWAP, and RSI-14 pane."""
     csv_path = Path(f"data/raw/{ticker}_price_history.csv")
-    fig = make_subplots(
-        rows=2,
-        cols=1,
-        shared_xaxes=True,
-        vertical_spacing=0.04,
-        row_heights=[0.80, 0.20],
-    )
+    if show_rsi:
+        fig = make_subplots(
+            rows=3,
+            cols=1,
+            shared_xaxes=True,
+            vertical_spacing=0.035,
+            row_heights=[0.64, 0.16, 0.20],
+        )
+    else:
+        fig = make_subplots(
+            rows=2,
+            cols=1,
+            shared_xaxes=True,
+            vertical_spacing=0.04,
+            row_heights=[0.80, 0.20],
+        )
+
     if csv_path.exists():
-        df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index()
-        if lookback_days > 0:
-            df = df.tail(lookback_days)
+        full_df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index()
+        # Compute indicators before slicing lookback window
+        full_df["SMA20"] = full_df["Close"].rolling(20).mean()
+        full_df["STD20"] = full_df["Close"].rolling(20).std()
+        full_df["SMA50"] = full_df["Close"].rolling(50).mean()
+        full_df["RSI14"] = _compute_rsi_series(full_df["Close"], 14)
+        tp = (full_df["High"] + full_df["Low"] + full_df["Close"]) / 3.0
+        vol_sum = full_df["Volume"].rolling(20).sum().replace(0.0, float("nan"))
+        full_df["VWAP20"] = (tp * full_df["Volume"]).rolling(20).sum() / vol_sum
+
+        df = full_df.tail(lookback_days) if lookback_days > 0 else full_df
         x_dates = df.index.strftime("%Y-%m-%d").tolist()
         opens = df["Open"].astype(float).tolist()
         highs = df["High"].astype(float).tolist()
@@ -326,31 +395,68 @@ def load_price_chart_figure(
                 col=1,
             )
 
-        if len(df) >= 20:
-            sma20 = df["Close"].rolling(20).mean()
+        fig.add_trace(
+            go.Scatter(
+                x=x_dates,
+                y=df["SMA20"].astype(float).tolist(),
+                mode="lines",
+                name="SMA 20",
+                line={"color": "#38BDF8", "width": 1.3, "dash": "dot"},
+            ),
+            row=1,
+            col=1,
+        )
+        fig.add_trace(
+            go.Scatter(
+                x=x_dates,
+                y=df["SMA50"].astype(float).tolist(),
+                mode="lines",
+                name="SMA 50",
+                line={"color": "#F59E0B", "width": 1.3, "dash": "dot"},
+            ),
+            row=1,
+            col=1,
+        )
+
+        if show_bb:
             fig.add_trace(
                 go.Scatter(
                     x=x_dates,
-                    y=sma20.tolist(),
+                    y=(df["SMA20"] + 2 * df["STD20"]).astype(float).tolist(),
                     mode="lines",
-                    name="SMA 20",
-                    line={"color": "#38BDF8", "width": 1.3, "dash": "dot"},
+                    name="BB Upper",
+                    line={"color": "rgba(167, 139, 250, 0.55)", "width": 1.0},
                 ),
                 row=1,
                 col=1,
             )
-        if len(df) >= 50:
             fig.add_trace(
                 go.Scatter(
                     x=x_dates,
-                    y=df["Close"].rolling(50).mean().tolist(),
+                    y=(df["SMA20"] - 2 * df["STD20"]).astype(float).tolist(),
                     mode="lines",
-                    name="SMA 50",
-                    line={"color": "#F59E0B", "width": 1.3, "dash": "dot"},
+                    name="BB Lower",
+                    line={"color": "rgba(167, 139, 250, 0.55)", "width": 1.0},
+                    fill="tonexty",
+                    fillcolor="rgba(167, 139, 250, 0.06)",
                 ),
                 row=1,
                 col=1,
             )
+
+        if show_vwap:
+            fig.add_trace(
+                go.Scatter(
+                    x=x_dates,
+                    y=df["VWAP20"].astype(float).tolist(),
+                    mode="lines",
+                    name="VWAP 20",
+                    line={"color": "#E879F9", "width": 1.4},
+                ),
+                row=1,
+                col=1,
+            )
+
         if "Volume" in df.columns:
             vol_colors = [
                 "rgba(16, 185, 129, 0.35)" if c >= o else "rgba(239, 68, 68, 0.35)"
@@ -368,12 +474,39 @@ def load_price_chart_figure(
                 col=1,
             )
 
+        if show_rsi:
+            fig.add_trace(
+                go.Scatter(
+                    x=x_dates,
+                    y=df["RSI14"].astype(float).tolist(),
+                    mode="lines",
+                    name="RSI 14",
+                    line={"color": "#A78BFA", "width": 1.5},
+                ),
+                row=3,
+                col=1,
+            )
+            fig.add_hline(
+                y=70,
+                line_dash="dot",
+                line_color="rgba(239, 68, 68, 0.4)",
+                row=3,
+                col=1,
+            )
+            fig.add_hline(
+                y=30,
+                line_dash="dot",
+                line_color="rgba(16, 185, 129, 0.4)",
+                row=3,
+                col=1,
+            )
+
     fig.update_layout(
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         margin={"l": 4, "r": 4, "t": 12, "b": 4},
-        height=400,
+        height=430 if show_rsi else 390,
         xaxis_rangeslider_visible=False,
         legend={
             "orientation": "h",
@@ -442,6 +575,131 @@ def load_benchmark_figure(bench: Dict[str, Any]) -> go.Figure:
         yaxis_showgrid=False,
     )
     return fig
+
+
+def compute_live_ticker_signal(ticker: str) -> Dict[str, Any]:
+    """Run live Platt-XGBoost inference, 4-Agent Committee, Cost Hurdle & XAI importance."""
+    xgb_path = MODELS_DIR / f"{ticker}_xgb.json"
+    cal_path = MODELS_DIR / f"{ticker}_calibration.json"
+    csv_path = Path(f"data/raw/{ticker}_price_history.csv")
+    if not (xgb_path.exists() and cal_path.exists() and csv_path.exists()):
+        return {"available": False, "error": f"Artifacts or bars missing for {ticker}"}
+
+    raw_df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index()
+    raw_df.index = pd.to_datetime(raw_df.index).tz_localize(None)
+    raw_df = raw_df[~raw_df.index.duplicated(keep="last")]
+    ti = create_technical_indicators(raw_df)
+    if ti.empty:
+        return {"available": False, "error": "Insufficient bar history"}
+
+    X_row = pd.DataFrame(index=[ti.index[-1]])
+    for col in CHAMPION_FEATURES_24:
+        X_row[col] = float(ti[col].iloc[-1]) if col in ti.columns else 0.0
+    X_row = X_row[CHAMPION_FEATURES_24].fillna(0.0)
+
+    booster = xgb.Booster()
+    booster.load_model(str(xgb_path))
+    with open(cal_path, "r", encoding="utf-8") as f:
+        cal_meta = json.load(f)
+
+    dmat = xgb.DMatrix(X_row)
+    p_raw = float(booster.predict(dmat)[0])
+    p_raw_clipped = max(1e-6, min(1.0 - 1e-6, p_raw))
+    logit = math.log(p_raw_clipped / (1.0 - p_raw_clipped))
+    slope_a = float(cal_meta["platt_parameters"]["slope_A"])
+    intercept_b = float(cal_meta["platt_parameters"]["intercept_B"])
+    p_up = 1.0 / (1.0 + math.exp(-(slope_a * logit + intercept_b)))
+
+    latest_close = float(raw_df["Close"].iloc[-1])
+    atr14 = float(ti["atr"].iloc[-1]) if "atr" in ti.columns else latest_close * 0.02
+
+    # 4-Agent Fast Committee
+    verdict = convene_trading_committee(
+        ticker=ticker,
+        xgboost_prob=p_up,
+        technical_data={
+            "rsi": float(ti["rsi"].iloc[-1]) if "rsi" in ti.columns else 50.0,
+            "macd": float(ti["macd"].iloc[-1]) if "macd" in ti.columns else 0.0,
+            "ma_spread": (
+                float(ti["ma_spread"].iloc[-1]) if "ma_spread" in ti.columns else 0.0
+            ),
+        },
+        sentiment_data={"mean_sentiment_score": 0.0},
+        fast_mode=True,
+    )
+    p_eff = float(verdict.get("effective_prob", p_up))
+
+    # CostAwareTradeFilter
+    cfilter = CostAwareTradeFilter(
+        hurdle_multiplier=CHAMPION_STRATEGY_PARAMS["cost_filter_hurdle"],
+        slippage_base_bps=CHAMPION_STRATEGY_PARAMS["slippage_bps"],
+        min_atr_pct=CHAMPION_STRATEGY_PARAMS["min_atr_pct"],
+    )
+    regime = load_spy_regime_status()
+    is_bull = bool(regime.get("bull", True)) or (ticker in CRYPTO_PRODUCTION_TICKERS)
+    res = cfilter.evaluate(
+        ticker=ticker,
+        p_up=p_eff,
+        entry_price=latest_close,
+        atr14=atr14,
+        half_spread_cs=0.0002,
+    )
+    if not is_bull:
+        decision = "VETO_MACRO_REGIME"
+    elif p_eff < CHAMPION_STRATEGY_PARAMS["prob_threshold"]:
+        decision = "BELOW_CONVICTION_0.62"
+    elif not res.admitted:
+        decision = res.reason
+    else:
+        decision = "ADMITTED"
+
+    # XAI Top Feature Importances (Gain)
+    raw_scores = booster.get_score(importance_type="gain")
+    total_gain = sum(raw_scores.values()) or 1.0
+    top_xai = sorted(
+        [(k, round((v / total_gain) * 100.0, 1)) for k, v in raw_scores.items()],
+        key=lambda x: x[1],
+        reverse=True,
+    )[:6]
+
+    return {
+        "available": True,
+        "ticker": ticker,
+        "p_raw": p_raw,
+        "p_up": p_up,
+        "p_eff": p_eff,
+        "decision": decision,
+        "expected_return_bps": res.expected_return * 10000.0,
+        "hurdle_bps": res.hurdle_threshold * 10000.0,
+        "atr_pct": (atr14 / latest_close) * 100.0 if latest_close > 0 else 0.0,
+        "votes": verdict.get("specialist_convictions", verdict.get("votes", {})),
+        "microstructure": {
+            "vpin_proxy": float(X_row["vpin_proxy"].iloc[0]),
+            "vwap_dist_pct": float(X_row["vwap_distance_pct"].iloc[0]) * 100.0,
+            "poc_dist_pct": float(X_row["poc_distance_pct"].iloc[0]) * 100.0,
+            "rsi": float(X_row["rsi"].iloc[0]),
+        },
+        "top_xai": top_xai,
+    }
+
+
+def load_canary_trade_blotter() -> List[Dict[str, Any]]:
+    """Load executed trades from results/canary_executed_trades.csv."""
+    if not CANARY_TRADES_PATH.exists():
+        return []
+    df = pd.read_csv(CANARY_TRADES_PATH)
+    if df.empty:
+        return []
+    return df.tail(50).iloc[::-1].fillna("").to_dict(orient="records")
+
+
+def run_canary_dry_run_scan() -> List[Dict[str, Any]]:
+    """Execute CanaryAutonomousTrader(dry_run=True) across all 36 equities."""
+    from src.canary_trader import CanaryAutonomousTrader
+
+    trader = CanaryAutonomousTrader(dry_run=True)
+    result = trader.run_daily_session()
+    return result.get("decisions", [])
 
 
 def fetch_alpaca_snapshot() -> Dict[str, Any]:
@@ -541,7 +799,7 @@ def fetch_live_news_sync(ticker: str) -> List[Dict[str, Any]]:
 def _build_watchlist_rows(
     manifest: Dict[str, Any], bench: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
-    """Build enriched 36-equity + 3-crypto watchlist metadata with backtest stats."""
+    """Build enriched 36-equity + 3-crypto watchlist metadata with sparklines & backtest stats."""
     per_ticker_bt = bench.get("canary_plus_winners", {}).get("per_ticker", {})
     rows: List[Dict[str, Any]] = []
     for t in list(UNIFIED_PORTFOLIO_TICKERS) + list(CRYPTO_PRODUCTION_TICKERS):
@@ -565,6 +823,7 @@ def _build_watchlist_rows(
                 "volume": snap["volume"],
                 "pct_1d": snap["pct_1d"],
                 "date": snap["date"],
+                "spark_svg": snap["spark_svg"],
                 "brier": float(art.get("oof_brier", 0.0)),
                 "ece": float(art.get("oof_ece", 0.0)),
                 "slope_a": float(art.get("slope_A", 0.0)),
@@ -607,7 +866,12 @@ def index_page() -> None:
         "query": "",
         "lookback": 180,
         "chart_mode": "area",
+        "show_bb": False,
+        "show_rsi": False,
+        "show_vwap": False,
         "dock_tab": "desk",
+        "search_ref": None,
+        "signal_cache": {},
     }
 
     # --- 1. SEAMLESS TOP NAVIGATION BAR ---
@@ -712,7 +976,19 @@ def index_page() -> None:
                             f"mono-num text-[11px] font-medium {c_cls}"
                         )
 
-    # --- 3. FLUID VIEW CONTAINER ---
+    # --- 3. KEYBOARD SHORTCUTS (/ TO SEARCH, ESC TO CLEAR) ---
+    def handle_key(e: Any) -> None:
+        if not e.action.keydown:
+            return
+        if e.key == "/" and state["search_ref"] is not None:
+            state["search_ref"].run_method("focus")
+        elif e.key == "Escape" and state["search_ref"] is not None:
+            state["search_ref"].set_value("")
+            state["query"] = ""
+
+    ui.keyboard(on_key=handle_key)
+
+    # --- 4. FLUID VIEW CONTAINER ---
     main_views = ui.column().classes("w-full")
 
     def switch_view(target: str) -> None:
@@ -742,18 +1018,19 @@ def index_page() -> None:
         with ui.element("div").classes(
             "w-full grid grid-cols-1 lg:grid-cols-12 min-h-[760px]"
         ):
-            # === LEFT RAIL (3 cols): BORDERLESS SEARCHABLE WATCHLIST ===
+            # === LEFT RAIL (3 cols): BORDERLESS WATCHLIST + SPARKLINES ===
             with ui.element("div").classes(
                 "lg:col-span-3 border-r border-white/[0.07] flex flex-col px-3 py-3 gap-2.5"
             ):
                 with ui.row().classes("w-full items-center gap-2 flex-nowrap"):
                     search_inp = (
-                        ui.input(placeholder="Filter assets...")
+                        ui.input(placeholder="Filter assets...  (/)")
                         .props("dense borderless")
                         .classes(
                             "text-xs flex-1 bg-white/[0.04] border border-white/[0.07] rounded-full px-3 py-0.5"
                         )
                     )
+                    state["search_ref"] = search_inp
                     sectors = ["ALL"] + sorted({r["sector"] for r in watchlist_rows})
                     sector_sel = (
                         ui.select(
@@ -792,11 +1069,11 @@ def index_page() -> None:
                             with (
                                 ui.row()
                                 .classes(
-                                    f"w-full items-center justify-between px-3 py-2 cursor-pointer transition-colors {row_cls}"
+                                    f"w-full items-center justify-between px-2.5 py-2 cursor-pointer transition-colors {row_cls}"
                                 )
                                 .on("click", lambda t=r["ticker"]: select_ticker(t))
                             ):
-                                with ui.row().classes("items-center gap-2.5"):
+                                with ui.row().classes("items-center gap-2"):
                                     ui.element("span").classes(
                                         f"w-1.5 h-1.5 rounded-full {dot_cls}"
                                     )
@@ -805,15 +1082,17 @@ def index_page() -> None:
                                             "mono-num text-xs font-semibold text-[#F0F4F8]"
                                         )
                                         ui.label(r["name"]).classes(
-                                            "text-[11px] text-[#8B949E] truncate max-w-[135px]"
+                                            "text-[10px] text-[#8B949E] truncate max-w-[105px]"
                                         )
-                                with ui.column().classes("items-end gap-0"):
-                                    ui.label(f"${r['close']:,.2f}").classes(
-                                        "mono-num text-xs font-medium text-[#F0F4F8]"
-                                    )
-                                    ui.label(f"{r['pct_1d']:+.2f}%").classes(
-                                        f"mono-num text-[10px] font-medium {pct_cls}"
-                                    )
+                                with ui.row().classes("items-center gap-2"):
+                                    ui.html(r["spark_svg"], sanitize=False)
+                                    with ui.column().classes("items-end gap-0"):
+                                        ui.label(f"${r['close']:,.2f}").classes(
+                                            "mono-num text-xs font-medium text-[#F0F4F8]"
+                                        )
+                                        ui.label(f"{r['pct_1d']:+.2f}%").classes(
+                                            f"mono-num text-[10px] font-medium {pct_cls}"
+                                        )
 
                 search_inp.on_value_change(
                     lambda e: (
@@ -828,7 +1107,7 @@ def index_page() -> None:
                     )
                 )
 
-            # === CENTER CANVAS (6 cols): EDITORIAL HERO + FLUID CHART + RULED BENCHMARK ===
+            # === CENTER CANVAS (6 cols): EDITORIAL HERO + CHART + INDICATORS + BENCHMARK ===
             with ui.element("div").classes(
                 "lg:col-span-6 border-r border-white/[0.07] flex flex-col px-6 py-4 gap-4"
             ):
@@ -840,6 +1119,10 @@ def index_page() -> None:
 
                 def set_chart_mode(mode: str) -> None:
                     state["chart_mode"] = mode
+                    render_center_chart()
+
+                def toggle_indicator(key: str) -> None:
+                    state[key] = not state[key]
                     render_center_chart()
 
                 def render_center_chart() -> None:
@@ -854,7 +1137,6 @@ def index_page() -> None:
                         else "bg-[#EF4444]/15 text-[#EF4444]"
                     )
                     with chart_stage:
-                        # Editorial Hero Header
                         with ui.row().classes(
                             "w-full items-start justify-between flex-nowrap"
                         ):
@@ -875,23 +1157,49 @@ def index_page() -> None:
                                     )
 
                             with ui.column().classes("items-end gap-1.5"):
-                                with ui.row().classes(
-                                    "pill-track p-0.5 items-center gap-0.5"
-                                ):
-                                    for m_key, m_lbl in [
-                                        ("area", "Area"),
-                                        ("candles", "Candles"),
-                                    ]:
-                                        active_m = state["chart_mode"] == m_key
-                                        m_cls = (
-                                            "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.12] text-[#F0F4F8] font-medium"
-                                            if active_m
-                                            else "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
-                                        )
-                                        ui.button(
-                                            m_lbl,
-                                            on_click=lambda m=m_key: set_chart_mode(m),
-                                        ).props("flat dense no-caps").classes(m_cls)
+                                with ui.row().classes("items-center gap-1.5"):
+                                    # Indicator Pills (BB, VWAP, RSI 14)
+                                    with ui.row().classes(
+                                        "pill-track p-0.5 items-center gap-0.5"
+                                    ):
+                                        for ind_key, ind_lbl in [
+                                            ("show_bb", "BB"),
+                                            ("show_vwap", "VWAP"),
+                                            ("show_rsi", "RSI"),
+                                        ]:
+                                            active_i = state[ind_key]
+                                            i_cls = (
+                                                "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#38BDF8] font-medium"
+                                                if active_i
+                                                else "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
+                                            )
+                                            ui.button(
+                                                ind_lbl,
+                                                on_click=lambda k=ind_key: toggle_indicator(
+                                                    k
+                                                ),
+                                            ).props("flat dense no-caps").classes(i_cls)
+
+                                    # Area / Candles Switcher
+                                    with ui.row().classes(
+                                        "pill-track p-0.5 items-center gap-0.5"
+                                    ):
+                                        for m_key, m_lbl in [
+                                            ("area", "Area"),
+                                            ("candles", "Candles"),
+                                        ]:
+                                            active_m = state["chart_mode"] == m_key
+                                            m_cls = (
+                                                "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.12] text-[#F0F4F8] font-medium"
+                                                if active_m
+                                                else "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
+                                            )
+                                            ui.button(
+                                                m_lbl,
+                                                on_click=lambda m=m_key: set_chart_mode(
+                                                    m
+                                                ),
+                                            ).props("flat dense no-caps").classes(m_cls)
 
                                 with ui.row().classes(
                                     "pill-track p-0.5 items-center gap-0.5"
@@ -926,11 +1234,13 @@ def index_page() -> None:
                             t,
                             lookback_days=state["lookback"],
                             chart_mode=state["chart_mode"],
+                            show_bb=state["show_bb"],
+                            show_rsi=state["show_rsi"],
+                            show_vwap=state["show_vwap"],
                         )
                         plot = ui.plotly(fig).classes("w-full")
                         plot._props["options"]["config"] = {"displayModeBar": False}
 
-                # Ruled Benchmark Footer (No Box)
                 with ui.column().classes(
                     "w-full pt-3 border-t border-white/[0.07] gap-1"
                 ):
@@ -948,7 +1258,7 @@ def index_page() -> None:
                     b_plot = ui.plotly(load_benchmark_figure(bench)).classes("w-full")
                     b_plot._props["options"]["config"] = {"displayModeBar": False}
 
-            # === RIGHT RAIL (3 cols): UNIFIED INTELLIGENCE DOCK (PILL-SWITCHED, ZERO BOX CLUTTER) ===
+            # === RIGHT RAIL (3 cols): UNIFIED INTELLIGENCE DOCK ===
             with ui.element("div").classes(
                 "lg:col-span-3 flex flex-col px-4 py-4 gap-3"
             ):
@@ -961,7 +1271,7 @@ def index_page() -> None:
                 ):
                     for d_key, d_lbl in [
                         ("desk", "Desk & Gates"),
-                        ("alpha", "Model Alpha"),
+                        ("alpha", "Alpha & XAI"),
                         ("news", "Catalysts"),
                     ]:
                         dbtn = ui.button(
@@ -985,6 +1295,12 @@ def index_page() -> None:
                 async def sync_live_news() -> None:
                     t = state["ticker"]
                     await run.io_bound(fetch_live_news_sync, t)
+                    render_dock()
+
+                async def scan_live_signal() -> None:
+                    t = state["ticker"]
+                    sig = await run.io_bound(compute_live_ticker_signal, t)
+                    state["signal_cache"][t] = sig
                     render_dock()
 
                 async def refresh_alpaca_cache() -> None:
@@ -1034,8 +1350,35 @@ def index_page() -> None:
                                         f"mono-num text-xs font-semibold {col}"
                                     )
 
+                            # GICS Sector Exposure Bar
+                            sec_exp = telemetry.get("sector_exposures", {})
+                            ui.label("GICS SECTOR CAP (50% MAX)").classes(
+                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                            )
+                            if not sec_exp:
+                                ui.label("0.0% deployed (All sectors clear)").classes(
+                                    "mono-num text-[11px] text-[#8B949E] py-1"
+                                )
+                            else:
+                                for sec_name, pct in sec_exp.items():
+                                    w_pct = min(100, int((float(pct) / 50.0) * 100))
+                                    with ui.column().classes("w-full gap-0.5 py-1"):
+                                        with ui.row().classes("w-full justify-between"):
+                                            ui.label(sec_name).classes(
+                                                "mono-num text-[10px] text-[#8B949E]"
+                                            )
+                                            ui.label(f"{float(pct):.1f}%").classes(
+                                                "mono-num text-[10px] text-[#F0F4F8]"
+                                            )
+                                        with ui.element("div").classes(
+                                            "w-full h-1 rounded-full bg-white/[0.06] overflow-hidden"
+                                        ):
+                                            ui.element("div").classes(
+                                                "h-full bg-[#38BDF8] rounded-full"
+                                            ).style(f"width: {w_pct}%")
+
                             ui.label("120-DAY GRADUATION GATES").classes(
-                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-3"
+                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
                             )
                             for g_lbl, g_ok in [
                                 ("Net P&L > $0", gates.get("net_pnl_positive", False)),
@@ -1110,9 +1453,92 @@ def index_page() -> None:
                             pnl_col = (
                                 "text-[#10B981]" if bt_pnl >= 0 else "text-[#EF4444]"
                             )
-                            ui.label(f"MODEL & BACKTEST — {t}").classes(
-                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-1"
-                            )
+                            with ui.row().classes(
+                                "w-full items-center justify-between pt-1"
+                            ):
+                                ui.label(f"ALPHA & COMMITTEE — {t}").classes(
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E]"
+                                )
+                                ui.button(
+                                    "Scan Signal", on_click=scan_live_signal
+                                ).props("flat dense no-caps").classes(
+                                    "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981]"
+                                )
+
+                            sig = state["signal_cache"].get(t)
+                            if sig and sig.get("available"):
+                                dec = sig["decision"]
+                                dec_cls = (
+                                    "bg-[#10B981]/15 text-[#10B981]"
+                                    if dec == "ADMITTED"
+                                    else "bg-[#F59E0B]/15 text-[#F59E0B]"
+                                )
+                                with ui.row().classes(
+                                    "w-full items-center justify-between py-2 ruled-row"
+                                ):
+                                    ui.label("Live Verdict").classes(
+                                        "text-xs text-[#8B949E]"
+                                    )
+                                    ui.label(dec).classes(
+                                        f"mono-num text-[10px] px-2 py-0.5 rounded-full {dec_cls}"
+                                    )
+                                for s_lbl, s_val in [
+                                    (
+                                        "Platt P(up) / Eff",
+                                        f"{sig['p_up']:.3f} / {sig['p_eff']:.3f}",
+                                    ),
+                                    (
+                                        "E[R] vs 2.5x Hurdle",
+                                        f"{sig['expected_return_bps']:.1f} vs {sig['hurdle_bps']:.1f} bps",
+                                    ),
+                                    (
+                                        "VPIN / VWAP Dist",
+                                        f"{sig['microstructure']['vpin_proxy']:.2f} / {sig['microstructure']['vwap_dist_pct']:+.2f}%",
+                                    ),
+                                ]:
+                                    with ui.row().classes(
+                                        "w-full items-center justify-between py-1.5 ruled-row"
+                                    ):
+                                        ui.label(s_lbl).classes(
+                                            "text-xs text-[#8B949E]"
+                                        )
+                                        ui.label(s_val).classes(
+                                            "mono-num text-xs text-[#F0F4F8]"
+                                        )
+
+                                ui.label("4-AGENT COMMITTEE VOTES").classes(
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                                )
+                                for ag_name, ag_val in sig.get("votes", {}).items():
+                                    with ui.row().classes(
+                                        "w-full items-center justify-between py-1 ruled-row"
+                                    ):
+                                        ui.label(ag_name.title()).classes(
+                                            "text-[11px] text-[#8B949E]"
+                                        )
+                                        ui.label(f"{float(ag_val):.3f}").classes(
+                                            "mono-num text-[11px] text-[#38BDF8]"
+                                        )
+
+                                ui.label("TOP XAI FEATURE DRIVERS (GAIN)").classes(
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                                )
+                                for feat, pct in sig.get("top_xai", []):
+                                    with ui.column().classes("w-full gap-0.5 py-1"):
+                                        with ui.row().classes("w-full justify-between"):
+                                            ui.label(feat).classes(
+                                                "mono-num text-[10px] text-[#F0F4F8]"
+                                            )
+                                            ui.label(f"{pct:.1f}%").classes(
+                                                "mono-num text-[10px] text-[#10B981]"
+                                            )
+                                        with ui.element("div").classes(
+                                            "w-full h-1 rounded-full bg-white/[0.06] overflow-hidden"
+                                        ):
+                                            ui.element("div").classes(
+                                                "h-full bg-[#10B981] rounded-full"
+                                            ).style(f"width: {min(100, pct * 3)}%")
+
                             for lbl, val, col in [
                                 (
                                     "OOF Brier Score",
@@ -1131,23 +1557,13 @@ def index_page() -> None:
                                 ),
                                 ("Backtest Net P&L", f"${bt_pnl:+,.2f}", pnl_col),
                                 (
-                                    "Win Rate",
-                                    f"{m.get('bt_wr', 0.0):.1f}%",
+                                    "Win Rate / Trades",
+                                    f"{m.get('bt_wr', 0.0):.1f}% / {m.get('bt_trades', 0)}",
                                     "text-[#F0F4F8]",
-                                ),
-                                (
-                                    "Closed Trades",
-                                    str(m.get("bt_trades", 0)),
-                                    "text-[#8B949E]",
-                                ),
-                                (
-                                    "Artifact SHA-256",
-                                    m.get("sha", "N/A"),
-                                    "text-[#8B949E]",
                                 ),
                             ]:
                                 with ui.row().classes(
-                                    "w-full items-center justify-between py-2.5 ruled-row"
+                                    "w-full items-center justify-between py-2 ruled-row"
                                 ):
                                     ui.label(lbl).classes("text-xs text-[#8B949E]")
                                     ui.label(val).classes(
@@ -1272,12 +1688,85 @@ def index_page() -> None:
             ).classes("w-full")
 
     def _render_broker_view() -> None:
-        with ui.column().classes("w-full max-w-5xl mx-auto p-6 gap-6 animate-enter"):
+        with ui.column().classes("w-full max-w-6xl mx-auto p-6 gap-6 animate-enter"):
             snap = fetch_alpaca_snapshot()
             crypto_snap = load_crypto_pilot_snapshot()
-            ui.label("ALPACA PAPER EXECUTION DESK (PA3NFG0UWP3R)").classes(
-                "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
-            )
+            blotter = load_canary_trade_blotter()
+            scan_box_holder: Dict[str, Any] = {"el": None}
+
+            with ui.row().classes("w-full items-center justify-between"):
+                ui.label("ALPACA PAPER EXECUTION DESK (PA3NFG0UWP3R)").classes(
+                    "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                )
+
+                async def run_live_36_scan() -> None:
+                    sb = scan_box_holder["el"]
+                    if sb is None:
+                        return
+                    sb.clear()
+                    with sb:
+                        ui.label(
+                            "Running 36-asset Canary dry-run across live Alpaca bars..."
+                        ).classes("mono-num text-xs text-[#38BDF8]")
+                    decisions = await run.io_bound(run_canary_dry_run_scan)
+                    sb.clear()
+                    with sb:
+                        ui.label(
+                            f"LIVE 36-ASSET SCAN RESULTS ({len(decisions)} ASSETS)"
+                        ).classes(
+                            "mono-num text-xs font-semibold tracking-wider text-[#10B981]"
+                        )
+                        if decisions:
+                            ui.table(
+                                columns=[
+                                    {
+                                        "name": "ticker",
+                                        "label": "Ticker",
+                                        "field": "ticker",
+                                        "sortable": True,
+                                    },
+                                    {
+                                        "name": "close",
+                                        "label": "Close",
+                                        "field": "close",
+                                    },
+                                    {
+                                        "name": "p_eff",
+                                        "label": "P_eff",
+                                        "field": "p_eff",
+                                        "sortable": True,
+                                    },
+                                    {
+                                        "name": "decision",
+                                        "label": "Decision",
+                                        "field": "decision",
+                                        "sortable": True,
+                                    },
+                                    {
+                                        "name": "reason",
+                                        "label": "Reason",
+                                        "field": "reason",
+                                    },
+                                ],
+                                rows=[
+                                    {
+                                        "ticker": d.get("ticker", ""),
+                                        "close": f"${float(d.get('close', 0.0)):,.2f}",
+                                        "p_eff": f"{float(d.get('p_eff', 0.0)):.3f}",
+                                        "decision": d.get("decision", ""),
+                                        "reason": d.get("reason", ""),
+                                    }
+                                    for d in decisions
+                                ],
+                                pagination=12,
+                            ).classes("w-full")
+
+                ui.button("Run 36-Asset Scan", on_click=run_live_36_scan).props(
+                    "flat dense no-caps"
+                ).classes(
+                    "btn-tactile text-xs px-3 py-1 rounded-full bg-[#10B981]/15 text-[#10B981]"
+                )
+
             if snap.get("connected"):
                 with ui.row().classes(
                     "w-full items-center justify-between py-4 border-y border-white/[0.07]"
@@ -1316,6 +1805,8 @@ def index_page() -> None:
                     "mono-num text-xs text-[#F59E0B]"
                 )
 
+            scan_box_holder["el"] = ui.column().classes("w-full gap-2")
+
             ui.label("24/7 CRYPTO PILOT LEDGER (BTC-USD, ETH-USD, SOL-USD)").classes(
                 "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-2"
             )
@@ -1327,6 +1818,20 @@ def index_page() -> None:
                 ).classes("mono-num text-sm text-[#F0F4F8]")
             else:
                 ui.label("No crypto pilot ledger initialized yet.").classes(
+                    "text-xs text-[#8B949E]"
+                )
+
+            ui.label(f"CANARY EXECUTED TRADE BLOTTER ({len(blotter)} TRADES)").classes(
+                "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-2"
+            )
+            if blotter:
+                cols = [
+                    {"name": k, "label": k.replace("_", " ").title(), "field": k}
+                    for k in list(blotter[0].keys())[:7]
+                ]
+                ui.table(columns=cols, rows=blotter, pagination=10).classes("w-full")
+            else:
+                ui.label("No Canary trades executed yet (Bear Shield active).").classes(
                     "text-xs text-[#8B949E]"
                 )
 
