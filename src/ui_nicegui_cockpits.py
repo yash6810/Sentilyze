@@ -24,13 +24,11 @@ def _kv_row(label: str, value: str, value_cls: str = "text-[#E6EDF3]") -> None:
         )
 
 
-def _kpi_card(label: str, value: str, value_cls: str = "text-[#E6EDF3]") -> None:
-    with ui.column().classes(
-        "bg-[#0F131C] border border-[#1E2430] rounded px-4 py-3 gap-0.5 min-w-0 overflow-hidden"
-    ):
-        ui.label(label).classes("text-[11px] text-[#8B949E] truncate w-full")
+def _kpi_card(label: str, value: str, value_cls: str = "text-[#EAECEF]") -> None:
+    with ui.row().classes("items-center gap-1.5 min-w-0"):
+        ui.label(label).classes("text-[11px] text-[#848E9C] shrink-0")
         ui.label(value).classes(
-            f"mono-num text-sm font-semibold {value_cls} truncate w-full"
+            f"mono-num text-[11px] font-semibold {value_cls} truncate"
         )
 
 
@@ -113,29 +111,33 @@ def _build_volatility_corridor_echart(ticker: str) -> Dict[str, Any]:
 
 
 def render_smart_money_view(selected_ticker: str) -> None:
-    """Render Cockpit 2 in a 3-column Koyfin-style bento grid."""
-    with ui.column().classes("w-full max-w-7xl mx-auto p-5 gap-4 animate-enter"):
-        with ui.row().classes("w-full items-center justify-between"):
+    """Render Cockpit 2 in a full-bleed 3-column institutional terminal split."""
+    with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
+        with ui.row().classes(
+            "w-full items-center justify-between border-b border-[#1E2430] bg-[#0B0E11] px-4 py-1.5"
+        ):
             ui.label(f"Smart Money & Catalysts — {selected_ticker}").classes(
-                "text-base font-semibold text-[#E6EDF3]"
+                "text-xs font-semibold text-[#EAECEF]"
             )
             ui.label("Options GEX · SEC Form 4 · Anomaly Screener · Benzinga").classes(
-                "mono-num text-xs text-[#8B949E]"
+                "mono-num text-[11px] text-[#848E9C]"
             )
 
         kpi_strip = ui.element("div").classes(
-            "w-full grid grid-cols-2 lg:grid-cols-4 gap-3"
+            "w-full border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5 flex flex-wrap items-center gap-6"
         )
         with kpi_strip:
             _kpi_card("Active Ticker", selected_ticker, "text-[#38BDF8]")
-            _kpi_card("Insider Score", "Loading...", "text-[#E6EDF3]")
-            _kpi_card("Insider Signal", "Loading...", "text-[#10B981]")
-            _kpi_card("Pre-IPO S-1", "Loading...", "text-[#E6EDF3]")
+            _kpi_card("Insider Score", "Loading...", "text-[#EAECEF]")
+            _kpi_card("Insider Signal", "Loading...", "text-[#0ECB81]")
+            _kpi_card("Pre-IPO S-1", "Loading...", "text-[#EAECEF]")
 
-        with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-4"):
+        with ui.element("div").classes(
+            "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
+        ):
             # Col 1 (4 cols): Options GEX / Volatility Corridor + SEC Form 4
             with ui.element("div").classes(
-                "lg:col-span-4 flex flex-col gap-3 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4"
             ):
                 _section_header("GEX & Volatility Corridor", selected_ticker)
                 gex_box = ui.column().classes("w-full gap-1")
@@ -346,7 +348,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
 
             # Col 2 (4 cols): Universe Anomaly Screener
             with ui.element("div").classes(
-                "lg:col-span-4 flex flex-col gap-3 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4"
             ):
                 _section_header("Universe Anomaly Screener", "RVOL")
                 anomaly_box = ui.column().classes("w-full gap-1")
@@ -409,7 +411,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
 
             # Col 3 (4 cols): Live Benzinga Wire & Sentiment Chart
             with ui.element("div").classes(
-                "lg:col-span-4 flex flex-col gap-3 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#0B0E11] p-4"
             ):
                 _section_header("Live Benzinga Catalyst Wire", "RSS")
                 bz_box = ui.column().classes("w-full gap-2")
@@ -526,14 +528,16 @@ def render_smart_money_view(selected_ticker: str) -> None:
 
 
 def render_risk_quant_view(selected_ticker: str) -> None:
-    """Render Cockpits 3, 4 & 5: WFO Equity, Feature Importance, Macro/Credit & Audio."""
-    with ui.column().classes("w-full max-w-7xl mx-auto p-5 gap-4 animate-enter"):
-        with ui.row().classes("w-full items-center justify-between"):
+    """Render Cockpits 3, 4 & 5 in a full-bleed institutional terminal split."""
+    with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
+        with ui.row().classes(
+            "w-full items-center justify-between border-b border-[#1E2430] bg-[#0B0E11] px-4 py-1.5"
+        ):
             ui.label(
                 f"Portfolio Risk, Backtest & Deep Quant — {selected_ticker}"
-            ).classes("text-base font-semibold text-[#E6EDF3]")
+            ).classes("text-xs font-semibold text-[#EAECEF]")
             ui.label("WFO Equity · Feature Drivers · Macro · Merton · Audio").classes(
-                "mono-num text-xs text-[#8B949E]"
+                "mono-num text-[11px] text-[#848E9C]"
             )
 
         metrics_path = Path(f"results/{selected_ticker}_metrics.json")
@@ -545,26 +549,28 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                 mdata = {}
 
         kpi_strip = ui.element("div").classes(
-            "w-full grid grid-cols-2 lg:grid-cols-4 gap-3"
+            "w-full border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5 flex flex-wrap items-center gap-6"
         )
         with kpi_strip:
             _kpi_card(
                 "WFO Sharpe",
                 f"{float(mdata.get('sharpe_ratio', 0.0)):.2f}",
-                "text-[#10B981]",
+                "text-[#0ECB81]",
             )
             _kpi_card(
                 "WFO Return",
                 f"{float(mdata.get('strategy_return', mdata.get('total_return', 0.0))):.2%}",
                 "text-[#38BDF8]",
             )
-            _kpi_card("Merton Solvency", "Evaluating...", "text-[#E6EDF3]")
-            _kpi_card("Macro Liquidity", "Evaluating...", "text-[#E6EDF3]")
+            _kpi_card("Merton Solvency", "Evaluating...", "text-[#EAECEF]")
+            _kpi_card("Macro Liquidity", "Evaluating...", "text-[#EAECEF]")
 
-        with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-4"):
+        with ui.element("div").classes(
+            "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
+        ):
             # Left 7 cols: WFO Equity Curve + Top Feature Importances EChart
             with ui.element("div").classes(
-                "lg:col-span-7 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-7 flex flex-col gap-4 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4"
             ):
                 _section_header("Walk-Forward Equity vs. Buy & Hold", selected_ticker)
                 port_csv = Path(f"results/{selected_ticker}_portfolio.csv")
@@ -694,7 +700,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
 
             # Right 5 cols: Macro, Merton, Fundamentals & Audio Briefing
             with ui.element("div").classes(
-                "lg:col-span-5 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-5 flex flex-col gap-4 bg-[#0B0E11] p-4"
             ):
                 _section_header("Macro Liquidity, Credit & Fundamentals")
                 risk_box = ui.column().classes("w-full gap-1")
