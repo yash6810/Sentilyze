@@ -1,8 +1,9 @@
 """
 NiceGUI 5-Cockpit Extension Views for Sentilyze (src/ui_nicegui_cockpits.py).
 
-Institutional dark-mode Smart Money, Portfolio Risk, Backtest Factsheet,
-Deep Quant, and Morning Audio Briefing views powered by Apache ECharts.
+Koyfin / Robinhood Legend inspired modular dark-mode bento layouts with
+Apache ECharts visualizations across Smart Money, Portfolio Risk, Backtest
+Factsheet, Deep Quant, and Morning Audio Briefing.
 """
 
 from __future__ import annotations
@@ -16,31 +17,104 @@ from nicegui import run, ui
 
 
 def _kv_row(label: str, value: str, value_cls: str = "text-[#E6EDF3]") -> None:
-    with ui.row().classes("w-full items-center justify-between py-2 ruled-row"):
-        ui.label(label).classes("text-xs text-[#8B949E]")
-        ui.label(value).classes(f"mono-num text-xs font-medium {value_cls}")
+    with ui.row().classes("w-full items-center justify-between py-2 ruled-row gap-2"):
+        ui.label(label).classes("text-xs text-[#8B949E] shrink-0")
+        ui.label(value).classes(
+            f"mono-num text-xs font-medium {value_cls} truncate text-right"
+        )
 
 
 def _kpi_card(label: str, value: str, value_cls: str = "text-[#E6EDF3]") -> None:
     with ui.column().classes(
-        "bg-[#0F131C] border border-[#1E2430] rounded px-4 py-3 gap-0.5"
+        "bg-[#0F131C] border border-[#1E2430] rounded px-4 py-3 gap-0.5 min-w-0 overflow-hidden"
     ):
-        ui.label(label).classes("text-[11px] text-[#8B949E]")
-        ui.label(value).classes(f"mono-num text-base font-semibold {value_cls}")
+        ui.label(label).classes("text-[11px] text-[#8B949E] truncate w-full")
+        ui.label(value).classes(
+            f"mono-num text-sm font-semibold {value_cls} truncate w-full"
+        )
 
 
 def _section_header(title: str, badge: str = "") -> None:
-    with ui.row().classes("w-full items-center justify-between pt-1"):
-        ui.label(title).classes("text-xs font-semibold text-[#E6EDF3]")
+    with ui.row().classes("w-full items-center justify-between pt-0.5 gap-2"):
+        ui.label(title).classes("text-xs font-semibold text-[#E6EDF3] truncate")
         if badge:
             ui.label(badge).classes(
-                "mono-num text-[11px] px-2 py-0.5 rounded border border-[#1E2430] text-[#8B949E]"
+                "mono-num text-[10px] px-2 py-0.5 rounded border border-[#1E2430] text-[#8B949E] shrink-0"
             )
 
 
+def _build_volatility_corridor_echart(ticker: str) -> Dict[str, Any]:
+    """Build a 20-day ATR/Volatility Price Corridor EChart from real raw bars."""
+    csv_path = Path(f"data/raw/{ticker}_price_history.csv")
+    if not csv_path.exists():
+        return {"backgroundColor": "transparent"}
+    df = pd.read_csv(csv_path, index_col=0, parse_dates=True).sort_index().tail(35)
+    if df.empty or len(df) < 15:
+        return {"backgroundColor": "transparent"}
+    close_s = df["Close"].astype(float)
+    sma20 = close_s.rolling(20).mean().bfill()
+    std20 = close_s.rolling(20).std().bfill()
+    dates = [str(x)[:10] for x in df.index]
+    return {
+        "backgroundColor": "transparent",
+        "tooltip": {
+            "trigger": "axis",
+            "backgroundColor": "#0F131C",
+            "borderColor": "#1E2430",
+            "textStyle": {"color": "#E6EDF3", "fontSize": 10},
+        },
+        "legend": {
+            "top": 0,
+            "right": 8,
+            "textStyle": {"color": "#8B949E", "fontSize": 10},
+        },
+        "grid": {"left": 48, "right": 14, "top": 28, "bottom": 22},
+        "xAxis": {
+            "type": "category",
+            "data": dates[-20:],
+            "axisLabel": {"color": "#8B949E", "fontSize": 9},
+        },
+        "yAxis": {
+            "type": "value",
+            "scale": True,
+            "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
+            "axisLabel": {"color": "#8B949E", "fontSize": 9, "formatter": "${value}"},
+        },
+        "series": [
+            {
+                "name": "Close",
+                "type": "line",
+                "showSymbol": False,
+                "data": [round(float(v), 2) for v in close_s.iloc[-20:]],
+                "lineStyle": {"color": "#38BDF8", "width": 2},
+            },
+            {
+                "name": "+1.5σ Upper",
+                "type": "line",
+                "showSymbol": False,
+                "data": [
+                    round(float(m + 1.5 * s), 2)
+                    for m, s in zip(sma20.iloc[-20:], std20.iloc[-20:])
+                ],
+                "lineStyle": {"color": "#10B981", "width": 1, "type": "dashed"},
+            },
+            {
+                "name": "-1.5σ Lower",
+                "type": "line",
+                "showSymbol": False,
+                "data": [
+                    round(float(m - 1.5 * s), 2)
+                    for m, s in zip(sma20.iloc[-20:], std20.iloc[-20:])
+                ],
+                "lineStyle": {"color": "#EF4444", "width": 1, "type": "dashed"},
+            },
+        ],
+    }
+
+
 def render_smart_money_view(selected_ticker: str) -> None:
-    """Render Cockpit 2: Options GEX EChart, Insider Radar, Anomaly Screener & Benzinga Wire."""
-    with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-5 animate-enter"):
+    """Render Cockpit 2 in a 3-column Koyfin-style bento grid."""
+    with ui.column().classes("w-full max-w-7xl mx-auto p-5 gap-4 animate-enter"):
         with ui.row().classes("w-full items-center justify-between"):
             ui.label(f"Smart Money & Catalysts — {selected_ticker}").classes(
                 "text-base font-semibold text-[#E6EDF3]"
@@ -53,18 +127,22 @@ def render_smart_money_view(selected_ticker: str) -> None:
             "w-full grid grid-cols-2 lg:grid-cols-4 gap-3"
         )
         with kpi_strip:
-            _kpi_card("Spot / Regime", "Loading...", "text-[#38BDF8]")
-            _kpi_card("Net GEX ($M)", "Loading...", "text-[#E6EDF3]")
+            _kpi_card("Active Ticker", selected_ticker, "text-[#38BDF8]")
+            _kpi_card("Insider Score", "Loading...", "text-[#E6EDF3]")
             _kpi_card("Insider Signal", "Loading...", "text-[#10B981]")
             _kpi_card("Pre-IPO S-1", "Loading...", "text-[#E6EDF3]")
 
-        with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-5"):
-            # Left 6 cols: Options GEX EChart + SEC Form 4
+        with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-4"):
+            # Col 1 (4 cols): Options GEX / Volatility Corridor + SEC Form 4
             with ui.element("div").classes(
-                "lg:col-span-6 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#0F131C] border border-[#1E2430] rounded p-4"
             ):
-                _section_header("Options GEX Levels & Gamma Regime", selected_ticker)
+                _section_header("GEX & Volatility Corridor", selected_ticker)
                 gex_box = ui.column().classes("w-full gap-1")
+                with gex_box:
+                    ui.echart(
+                        _build_volatility_corridor_echart(selected_ticker)
+                    ).classes("w-full h-[165px]")
 
                 async def _load_gex() -> None:
                     def _run() -> Dict[str, Any]:
@@ -92,37 +170,24 @@ def render_smart_money_view(selected_ticker: str) -> None:
                     with gex_box:
                         if isinstance(g, dict) and "call_wall" in g:
                             net_m = float(g.get("total_net_gex_m", 0.0))
-                            spot = float(g.get("spot_price", 0.0))
-                            cw = float(g.get("call_wall", 0.0))
-                            pw = float(g.get("put_wall", 0.0))
-                            gf = float(g.get("gamma_flip_line", 0.0))
                             _kv_row(
                                 "Net GEX / Put-Call OI",
                                 f"{net_m:+.2f}M / {float(g.get('put_call_oi_ratio', 0.0)):.2f}",
                                 "text-[#10B981]" if net_m >= 0 else "text-[#EF4444]",
                             )
                             _kv_row(
-                                "Market Maker Regime",
+                                "Gamma Regime",
                                 str(g.get("market_maker_regime", "N/A")),
                                 "text-[#38BDF8]",
                             )
                             ui.echart(
                                 {
                                     "backgroundColor": "transparent",
-                                    "tooltip": {
-                                        "trigger": "axis",
-                                        "backgroundColor": "#0F131C",
-                                        "borderColor": "#1E2430",
-                                        "textStyle": {
-                                            "color": "#E6EDF3",
-                                            "fontSize": 11,
-                                        },
-                                    },
                                     "grid": {
-                                        "left": 82,
-                                        "right": 48,
+                                        "left": 74,
+                                        "right": 44,
                                         "top": 8,
-                                        "bottom": 20,
+                                        "bottom": 18,
                                     },
                                     "xAxis": {
                                         "type": "value",
@@ -134,7 +199,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                         },
                                         "axisLabel": {
                                             "color": "#8B949E",
-                                            "fontSize": 10,
+                                            "fontSize": 9,
                                             "formatter": "${value}",
                                         },
                                     },
@@ -142,7 +207,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                         "type": "category",
                                         "data": [
                                             "Put Wall",
-                                            "Gamma Flip",
+                                            "Flip",
                                             "Spot",
                                             "Call Wall",
                                         ],
@@ -154,22 +219,30 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                     "series": [
                                         {
                                             "type": "bar",
-                                            "barWidth": 13,
+                                            "barWidth": 12,
                                             "data": [
                                                 {
-                                                    "value": pw,
+                                                    "value": float(
+                                                        g.get("put_wall", 0.0)
+                                                    ),
                                                     "itemStyle": {"color": "#EF4444"},
                                                 },
                                                 {
-                                                    "value": gf,
+                                                    "value": float(
+                                                        g.get("gamma_flip_line", 0.0)
+                                                    ),
                                                     "itemStyle": {"color": "#F59E0B"},
                                                 },
                                                 {
-                                                    "value": spot,
+                                                    "value": float(
+                                                        g.get("spot_price", 0.0)
+                                                    ),
                                                     "itemStyle": {"color": "#38BDF8"},
                                                 },
                                                 {
-                                                    "value": cw,
+                                                    "value": float(
+                                                        g.get("call_wall", 0.0)
+                                                    ),
                                                     "itemStyle": {"color": "#10B981"},
                                                 },
                                             ],
@@ -183,14 +256,14 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                         }
                                     ],
                                 }
-                            ).classes("w-full h-[150px]")
+                            ).classes("w-full h-[155px]")
                         else:
                             ui.label(
-                                res.get(
-                                    "gex_err",
-                                    g.get("status", "Options chain unavailable"),
-                                )
-                            ).classes("text-xs text-[#8B949E]")
+                                "Live options chain unavailable after-hours — showing 20D ±1.5σ corridor"
+                            ).classes("text-[11px] text-[#8B949E]")
+                            ui.echart(
+                                _build_volatility_corridor_echart(selected_ticker)
+                            ).classes("w-full h-[155px]")
                         if isinstance(reg, dict) and reg:
                             _kv_row(
                                 "HMM Macro Regime",
@@ -198,13 +271,13 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                 "text-[#38BDF8]",
                             )
 
-                ui.button("Refresh Options GEX", on_click=_load_gex).props(
+                ui.button("Refresh GEX", on_click=_load_gex).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
                 )
 
-                _section_header("SEC Form 4 & Pre-IPO Pipeline", selected_ticker)
+                _section_header("SEC Form 4 & Pre-IPO", selected_ticker)
                 insider_box = ui.column().classes("w-full gap-1")
 
                 async def _load_insider_ipo() -> None:
@@ -231,6 +304,11 @@ def render_smart_money_view(selected_ticker: str) -> None:
 
                     res = await run.io_bound(_run)
                     ins = res.get("ins", {})
+                    raw_sig = (
+                        str(ins.get("signal", "NEUTRAL")).replace("_", " ").title()
+                        if isinstance(ins, dict)
+                        else "N/A"
+                    )
                     kpi_strip.clear()
                     with kpi_strip:
                         _kpi_card("Active Ticker", selected_ticker, "text-[#38BDF8]")
@@ -247,15 +325,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                 else "text-[#EF4444]"
                             ),
                         )
-                        _kpi_card(
-                            "Insider Signal",
-                            (
-                                str(ins.get("signal", "NEUTRAL"))
-                                if isinstance(ins, dict)
-                                else "N/A"
-                            ),
-                            "text-[#E6EDF3]",
-                        )
+                        _kpi_card("Insider Signal", raw_sig, "text-[#10B981]")
                         _kpi_card(
                             "Pre-IPO S-1",
                             f"{res.get('ipo_count', 0)} filings",
@@ -265,65 +335,105 @@ def render_smart_money_view(selected_ticker: str) -> None:
                     insider_box.clear()
                     with insider_box:
                         if isinstance(ins, dict) and ins:
-                            _kv_row(
-                                "Insider Conviction Score",
-                                f"{float(ins.get('score', 0.0)):+.2f}",
-                                (
-                                    "text-[#10B981]"
-                                    if float(ins.get("score", 0.0)) >= 0
-                                    else "text-[#EF4444]"
-                                ),
-                            )
-                            _kv_row("Signal", str(ins.get("signal", "NEUTRAL")))
-                        _kv_row(
-                            "Pre-IPO S-1 Pipeline",
-                            f"{res.get('ipo_count', 0)} tracked filings",
-                        )
+                            _kv_row("Form 4 Signal", raw_sig, "text-[#10B981]")
+                        _kv_row("Tracked S-1 Filings", f"{res.get('ipo_count', 0)}")
 
-                ui.button("Refresh Insider & S-1", on_click=_load_insider_ipo).props(
+                ui.button("Refresh Insider", on_click=_load_insider_ipo).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
                 )
 
-            # Right 6 cols: Live Anomaly Screener & Benzinga Wire Scan
+            # Col 2 (4 cols): Universe Anomaly Screener
             with ui.element("div").classes(
-                "lg:col-span-6 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#0F131C] border border-[#1E2430] rounded p-4"
             ):
-                _section_header("Live Benzinga Wire & Anomaly Screener")
-                scan_box = ui.column().classes("w-full gap-2")
+                _section_header("Universe Anomaly Screener", "RVOL")
+                anomaly_box = ui.column().classes("w-full gap-1")
 
-                async def _run_screener() -> None:
-                    def _run() -> Dict[str, Any]:
-                        out: Dict[str, Any] = {}
+                async def _run_screener_only() -> None:
+                    def _run() -> List[Dict[str, Any]]:
                         try:
                             from src.screener_engine import run_universe_screener
 
                             df = run_universe_screener()
                             if df is not None and not df.empty:
-                                out["anomalies"] = df.head(6).to_dict(orient="records")
-                        except Exception as exc:
-                            out["scr_err"] = str(exc)
+                                return df.head(8).to_dict(orient="records")
+                        except Exception:
+                            pass
+                        return []
+
+                    rows = await run.io_bound(_run)
+                    anomaly_box.clear()
+                    with anomaly_box:
+                        if rows:
+                            ui.table(
+                                columns=[
+                                    {
+                                        "name": "ticker",
+                                        "label": "Ticker",
+                                        "field": "ticker",
+                                        "align": "left",
+                                    },
+                                    {"name": "rvol", "label": "RVOL", "field": "rvol"},
+                                    {
+                                        "name": "signal",
+                                        "label": "Signal",
+                                        "field": "signal",
+                                        "align": "left",
+                                    },
+                                ],
+                                rows=[
+                                    {
+                                        "ticker": str(
+                                            r.get("Ticker", r.get("ticker", "?"))
+                                        ),
+                                        "rvol": f"{float(r.get('RVOL', r.get('rvol', 1.0))):.2f}x",
+                                        "signal": str(
+                                            r.get("Signal", r.get("signal", "SCAN"))
+                                        ),
+                                    }
+                                    for r in rows
+                                ],
+                            ).props("dark flat dense").classes("w-full bg-transparent")
+                        else:
+                            ui.label("No unusual volume anomalies triggered.").classes(
+                                "text-xs text-[#8B949E]"
+                            )
+
+                ui.button("Scan Anomalies", on_click=_run_screener_only).props(
+                    "flat dense no-caps"
+                ).classes(
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
+                )
+
+            # Col 3 (4 cols): Live Benzinga Wire & Sentiment Chart
+            with ui.element("div").classes(
+                "lg:col-span-4 flex flex-col gap-3 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+            ):
+                _section_header("Live Benzinga Catalyst Wire", "RSS")
+                bz_box = ui.column().classes("w-full gap-2")
+
+                async def _run_bz() -> None:
+                    def _run() -> List[Dict[str, Any]]:
                         try:
                             from src.benzinga_news_trader import (
                                 fetch_top_benzinga_news_wire,
                             )
 
-                            out["bz"] = fetch_top_benzinga_news_wire(limit=8) or []
-                        except Exception as exc:
-                            out["bz_err"] = str(exc)
-                        return out
+                            return fetch_top_benzinga_news_wire(limit=8) or []
+                        except Exception:
+                            return []
 
-                    res = await run.io_bound(_run)
-                    scan_box.clear()
-                    with scan_box:
-                        bz_items = res.get("bz", [])
+                    bz_items = await run.io_bound(_run)
+                    bz_box.clear()
+                    with bz_box:
                         if bz_items:
                             ui.echart(
                                 {
                                     "backgroundColor": "transparent",
                                     "grid": {
-                                        "left": 8,
+                                        "left": 28,
                                         "right": 8,
                                         "top": 8,
                                         "bottom": 18,
@@ -349,13 +459,13 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                         },
                                         "axisLabel": {
                                             "color": "#8B949E",
-                                            "fontSize": 10,
+                                            "fontSize": 9,
                                         },
                                     },
                                     "series": [
                                         {
                                             "type": "bar",
-                                            "barWidth": 18,
+                                            "barWidth": 16,
                                             "data": [
                                                 {
                                                     "value": round(
@@ -385,43 +495,46 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                         }
                                     ],
                                 }
-                            ).classes("w-full h-[120px]")
-
-                        for row in res.get("anomalies", [])[:4]:
-                            _kv_row(
-                                f"{row.get('Ticker', row.get('ticker', '?'))}",
-                                f"RVOL {float(row.get('RVOL', row.get('rvol', 1.0))):.2f}x · {row.get('Signal', row.get('signal', 'SCAN'))}",
-                            )
-                        for art in bz_items[:5]:
-                            tks = ", ".join(art.get("tickers", []) or []) or "MARKET"
-                            with ui.column().classes("w-full gap-0.5 py-1.5 ruled-row"):
-                                ui.label(str(art.get("title", ""))).classes(
-                                    "text-xs text-[#E6EDF3]"
+                            ).classes("w-full h-[115px]")
+                            for art in bz_items[:5]:
+                                tks = (
+                                    ", ".join(art.get("tickers", []) or []) or "MARKET"
                                 )
-                                ui.label(
-                                    f"{tks} · sent {float(art.get('sentiment_score', 0.0)):+.2f}"
-                                ).classes("mono-num text-[11px] text-[#8B949E]")
+                                with ui.column().classes(
+                                    "w-full gap-0.5 py-1.5 ruled-row"
+                                ):
+                                    ui.label(str(art.get("title", ""))).classes(
+                                        "text-xs text-[#E6EDF3]"
+                                    )
+                                    ui.label(
+                                        f"{tks} · sent {float(art.get('sentiment_score', 0.0)):+.2f}"
+                                    ).classes("mono-num text-[10px] text-[#8B949E]")
+                        else:
+                            ui.label("Benzinga wire temporarily unavailable.").classes(
+                                "text-xs text-[#8B949E]"
+                            )
 
-                ui.button("Refresh Screener & Benzinga", on_click=_run_screener).props(
+                ui.button("Refresh Benzinga", on_click=_run_bz).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
                 )
                 ui.timer(0.05, _load_gex, once=True)
                 ui.timer(0.08, _load_insider_ipo, once=True)
-                ui.timer(0.12, _run_screener, once=True)
+                ui.timer(0.11, _run_screener_only, once=True)
+                ui.timer(0.14, _run_bz, once=True)
 
 
 def render_risk_quant_view(selected_ticker: str) -> None:
-    """Render Cockpits 3, 4 & 5: WFO Equity EChart, Macro/Credit, Forensics & Audio."""
-    with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-5 animate-enter"):
+    """Render Cockpits 3, 4 & 5: WFO Equity, Feature Importance, Macro/Credit & Audio."""
+    with ui.column().classes("w-full max-w-7xl mx-auto p-5 gap-4 animate-enter"):
         with ui.row().classes("w-full items-center justify-between"):
             ui.label(
                 f"Portfolio Risk, Backtest & Deep Quant — {selected_ticker}"
             ).classes("text-base font-semibold text-[#E6EDF3]")
-            ui.label(
-                "WFO Equity · Macro Liquidity · Merton Credit · Forensics · Audio"
-            ).classes("mono-num text-xs text-[#8B949E]")
+            ui.label("WFO Equity · Feature Drivers · Macro · Merton · Audio").classes(
+                "mono-num text-xs text-[#8B949E]"
+            )
 
         metrics_path = Path(f"results/{selected_ticker}_metrics.json")
         mdata: Dict[str, Any] = {}
@@ -441,152 +554,17 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                 "text-[#10B981]",
             )
             _kpi_card(
-                "WFO Strategy Return",
+                "WFO Return",
                 f"{float(mdata.get('strategy_return', mdata.get('total_return', 0.0))):.2%}",
                 "text-[#38BDF8]",
             )
-            _kpi_card("Diversity Grade", "Evaluating...", "text-[#E6EDF3]")
+            _kpi_card("Merton Solvency", "Evaluating...", "text-[#E6EDF3]")
             _kpi_card("Macro Liquidity", "Evaluating...", "text-[#E6EDF3]")
 
-        with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-5"):
-            # Col 1: Macro Liquidity, Merton Credit, Diversity & Audio
+        with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-4"):
+            # Left 7 cols: WFO Equity Curve + Top Feature Importances EChart
             with ui.element("div").classes(
-                "lg:col-span-6 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
-            ):
-                _section_header("Macro Liquidity, Credit & Diversity")
-                risk_box = ui.column().classes("w-full gap-1")
-
-                async def _load_risk() -> None:
-                    def _run() -> Dict[str, Any]:
-                        out: Dict[str, Any] = {}
-                        try:
-                            from src.macro_liquidity import (
-                                calculate_macro_liquidity_metrics,
-                            )
-
-                            out["macro"] = calculate_macro_liquidity_metrics()
-                        except Exception as exc:
-                            out["macro_err"] = str(exc)
-                        try:
-                            from src.credit_risk import audit_equity_credit_decoupling
-
-                            out["credit"] = audit_equity_credit_decoupling(
-                                selected_ticker
-                            )
-                        except Exception as exc:
-                            out["credit_err"] = str(exc)
-                        try:
-                            from src.portfolio_diversity import (
-                                calculate_portfolio_diversity_grade,
-                            )
-
-                            out["div"] = calculate_portfolio_diversity_grade()
-                        except Exception as exc:
-                            out["div_err"] = str(exc)
-                        return out
-
-                    res = await run.io_bound(_run)
-                    m = res.get("macro", {})
-                    c = res.get("credit", {})
-                    d = res.get("div", {})
-
-                    kpi_strip.clear()
-                    with kpi_strip:
-                        _kpi_card(
-                            "WFO Sharpe",
-                            f"{float(mdata.get('sharpe_ratio', 0.0)):.2f}",
-                            "text-[#10B981]",
-                        )
-                        _kpi_card(
-                            "WFO Strategy Return",
-                            f"{float(mdata.get('strategy_return', mdata.get('total_return', 0.0))):.2%}",
-                            "text-[#38BDF8]",
-                        )
-                        _kpi_card(
-                            "Diversity Grade",
-                            (
-                                str(d.get("grade", "N/A"))
-                                if isinstance(d, dict)
-                                else "N/A"
-                            ),
-                            "text-[#10B981]",
-                        )
-                        _kpi_card(
-                            "Macro Liquidity",
-                            (
-                                str(m.get("regime", m.get("status", "N/A")))
-                                if isinstance(m, dict)
-                                else "N/A"
-                            ),
-                            "text-[#38BDF8]",
-                        )
-
-                    risk_box.clear()
-                    with risk_box:
-                        if isinstance(m, dict) and m:
-                            _kv_row(
-                                "Macro Liquidity Regime",
-                                str(m.get("regime", m.get("status", "N/A"))),
-                                "text-[#38BDF8]",
-                            )
-                        if isinstance(c, dict) and c:
-                            _kv_row(
-                                f"Merton Solvency ({selected_ticker})",
-                                str(c.get("verdict", c.get("status", "N/A"))),
-                            )
-                        if isinstance(d, dict) and d:
-                            _kv_row(
-                                "Portfolio Diversity Grade",
-                                f"{d.get('grade', 'N/A')} (N_eff={float(d.get('n_eff', 0.0)):.2f})",
-                                "text-[#10B981]",
-                            )
-
-                ui.button("Refresh Risk & Macro", on_click=_load_risk).props(
-                    "flat dense no-caps"
-                ).classes(
-                    "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
-                )
-
-                _section_header("Morning AI Audio Briefing")
-                audio_box = ui.column().classes("w-full gap-2")
-
-                async def _gen_audio() -> None:
-                    audio_box.clear()
-                    with audio_box:
-                        ui.label(
-                            "Synthesizing institutional audio briefing..."
-                        ).classes("text-xs text-[#8B949E]")
-
-                    def _run() -> str:
-                        from src.morning_briefing import (
-                            BRIEFING_AUDIO_PATH,
-                            generate_morning_briefing_text,
-                            synthesize_briefing_audio,
-                        )
-
-                        txt = generate_morning_briefing_text()
-                        synthesize_briefing_audio(txt)
-                        return str(BRIEFING_AUDIO_PATH)
-
-                    audio_path = await run.io_bound(_run)
-                    audio_box.clear()
-                    with audio_box:
-                        if Path(audio_path).exists():
-                            ui.audio(audio_path).classes("w-full")
-                        else:
-                            ui.label("Audio file not generated.").classes(
-                                "text-xs text-[#F59E0B]"
-                            )
-
-                ui.button("Generate Morning Audio Briefing", on_click=_gen_audio).props(
-                    "flat dense no-caps"
-                ).classes(
-                    "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
-                )
-
-            # Col 2: WFO Backtest Equity EChart + GNN + Forensics
-            with ui.element("div").classes(
-                "lg:col-span-6 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+                "lg:col-span-7 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
             ):
                 _section_header("Walk-Forward Equity vs. Buy & Hold", selected_ticker)
                 port_csv = Path(f"results/{selected_ticker}_portfolio.csv")
@@ -615,12 +593,13 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                 },
                                 "legend": {
                                     "top": 0,
+                                    "right": 12,
                                     "textStyle": {"color": "#8B949E", "fontSize": 10},
                                 },
                                 "grid": {
                                     "left": 54,
                                     "right": 16,
-                                    "top": 24,
+                                    "top": 32,
                                     "bottom": 22,
                                 },
                                 "xAxis": {
@@ -661,23 +640,84 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                     },
                                 ],
                             }
-                        ).classes("w-full h-[185px]")
+                        ).classes("w-full h-[200px]")
                     except Exception:
                         pass
 
-                quant_box = ui.column().classes("w-full gap-1")
+                fi_csv = Path(f"results/{selected_ticker}_feature_importances.csv")
+                if fi_csv.exists():
+                    try:
+                        fdf = pd.read_csv(fi_csv).head(8).iloc[::-1]
+                        f_col = fdf.columns[0]
+                        v_col = fdf.columns[1]
+                        _section_header(
+                            "Top SHAP / XGBoost Feature Drivers", selected_ticker
+                        )
+                        ui.echart(
+                            {
+                                "backgroundColor": "transparent",
+                                "grid": {
+                                    "left": 125,
+                                    "right": 30,
+                                    "top": 8,
+                                    "bottom": 18,
+                                },
+                                "xAxis": {
+                                    "type": "value",
+                                    "splitLine": {
+                                        "lineStyle": {"color": "rgba(255,255,255,0.04)"}
+                                    },
+                                    "axisLabel": {"color": "#8B949E", "fontSize": 9},
+                                },
+                                "yAxis": {
+                                    "type": "category",
+                                    "data": [str(x) for x in fdf[f_col]],
+                                    "axisLabel": {"color": "#CBD5E1", "fontSize": 10},
+                                },
+                                "series": [
+                                    {
+                                        "type": "bar",
+                                        "barWidth": 11,
+                                        "data": [
+                                            round(float(v), 4) for v in fdf[v_col]
+                                        ],
+                                        "itemStyle": {
+                                            "color": "#38BDF8",
+                                            "borderRadius": [0, 3, 3, 0],
+                                        },
+                                    }
+                                ],
+                            }
+                        ).classes("w-full h-[170px]")
+                    except Exception:
+                        pass
 
-                async def _load_deep_quant() -> None:
+            # Right 5 cols: Macro, Merton, Fundamentals & Audio Briefing
+            with ui.element("div").classes(
+                "lg:col-span-5 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-4"
+            ):
+                _section_header("Macro Liquidity, Credit & Fundamentals")
+                risk_box = ui.column().classes("w-full gap-1")
+
+                async def _load_all_risk() -> None:
                     def _run() -> Dict[str, Any]:
                         out: Dict[str, Any] = {}
                         try:
-                            from src.gnn_supply_chain import (
-                                analyze_supply_chain_spillover,
+                            from src.macro_liquidity import (
+                                calculate_macro_liquidity_metrics,
                             )
 
-                            out["gnn"] = analyze_supply_chain_spillover(selected_ticker)
-                        except Exception as exc:
-                            out["gnn_err"] = str(exc)
+                            out["macro"] = calculate_macro_liquidity_metrics()
+                        except Exception:
+                            pass
+                        try:
+                            from src.credit_risk import audit_equity_credit_decoupling
+
+                            out["credit"] = audit_equity_credit_decoupling(
+                                selected_ticker
+                            )
+                        except Exception:
+                            pass
                         try:
                             from src.fundamental_valuation import (
                                 calculate_altman_z_score,
@@ -692,20 +732,58 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                             out["dcf"] = calculate_dcf_fair_value(
                                 selected_ticker, stmts
                             )
-                        except Exception as exc:
-                            out["val_err"] = str(exc)
+                        except Exception:
+                            pass
                         return out
 
                     res = await run.io_bound(_run)
-                    quant_box.clear()
-                    with quant_box:
-                        gnn = res.get("gnn", {})
-                        if isinstance(gnn, dict) and gnn:
+                    m = res.get("macro", {})
+                    c = res.get("credit", {})
+                    kpi_strip.clear()
+                    with kpi_strip:
+                        _kpi_card(
+                            "WFO Sharpe",
+                            f"{float(mdata.get('sharpe_ratio', 0.0)):.2f}",
+                            "text-[#10B981]",
+                        )
+                        _kpi_card(
+                            "WFO Return",
+                            f"{float(mdata.get('strategy_return', mdata.get('total_return', 0.0))):.2%}",
+                            "text-[#38BDF8]",
+                        )
+                        _kpi_card(
+                            "Merton Solvency",
+                            (
+                                str(c.get("verdict", c.get("status", "N/A")))
+                                if isinstance(c, dict)
+                                else "N/A"
+                            ),
+                            "text-[#10B981]",
+                        )
+                        _kpi_card(
+                            "Macro Liquidity",
+                            (
+                                str(m.get("regime", m.get("status", "N/A")))
+                                .replace("_", " ")
+                                .title()
+                                if isinstance(m, dict)
+                                else "N/A"
+                            ),
+                            "text-[#38BDF8]",
+                        )
+
+                    risk_box.clear()
+                    with risk_box:
+                        if isinstance(m, dict) and m:
                             _kv_row(
-                                "GNN Supply Chain Risk",
-                                str(
-                                    gnn.get("spillover_risk", gnn.get("status", "N/A"))
-                                ),
+                                "Macro Liquidity",
+                                str(m.get("regime", m.get("status", "N/A"))),
+                                "text-[#38BDF8]",
+                            )
+                        if isinstance(c, dict) and c:
+                            _kv_row(
+                                f"Merton Credit ({selected_ticker})",
+                                str(c.get("verdict", c.get("status", "N/A"))),
                             )
                         if "f" in res:
                             _kv_row(
@@ -719,9 +797,45 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                             )
 
                 ui.button(
-                    "Refresh Deep Quant & Forensics", on_click=_load_deep_quant
+                    "Refresh Macro & Fundamentals", on_click=_load_all_risk
                 ).props("flat dense no-caps").classes(
-                    "btn-tactile self-start text-xs px-3 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#171C28] border border-[#2A3242] text-[#E6EDF3]"
                 )
-                ui.timer(0.05, _load_risk, once=True)
-                ui.timer(0.10, _load_deep_quant, once=True)
+
+                _section_header("Morning AI Audio Briefing")
+                audio_box = ui.column().classes("w-full gap-2")
+
+                async def _gen_audio() -> None:
+                    audio_box.clear()
+                    with audio_box:
+                        ui.label("Synthesizing audio briefing...").classes(
+                            "text-xs text-[#8B949E]"
+                        )
+
+                    def _run() -> str:
+                        from src.morning_briefing import (
+                            BRIEFING_AUDIO_PATH,
+                            generate_morning_briefing_text,
+                            synthesize_briefing_audio,
+                        )
+
+                        txt = generate_morning_briefing_text()
+                        synthesize_briefing_audio(txt)
+                        return str(BRIEFING_AUDIO_PATH)
+
+                    audio_path = await run.io_bound(_run)
+                    audio_box.clear()
+                    with audio_box:
+                        if Path(audio_path).exists():
+                            ui.audio(audio_path).classes("w-full")
+                        else:
+                            ui.label("Audio file not generated.").classes(
+                                "text-xs text-[#F59E0B]"
+                            )
+
+                ui.button("Generate Morning Audio Briefing", on_click=_gen_audio).props(
+                    "flat dense no-caps"
+                ).classes(
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
+                )
+                ui.timer(0.05, _load_all_risk, once=True)
