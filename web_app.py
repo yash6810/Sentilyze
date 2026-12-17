@@ -2798,10 +2798,9 @@ def index_page() -> None:
             tbl.on("rowClick", _on_tbl_click)
 
     def _render_broker_view() -> None:
-        with ui.column().classes("w-full max-w-6xl mx-auto p-6 gap-5 animate-enter"):
+        with ui.column().classes("w-full max-w-7xl mx-auto p-5 gap-4 animate-enter"):
             crypto_snap = load_crypto_pilot_snapshot()
             blotter = load_canary_trade_blotter()
-            alpaca_box = ui.column().classes("w-full gap-3")
             scan_box_holder: Dict[str, Any] = {"el": None}
 
             with ui.element("div").classes(
@@ -2816,7 +2815,7 @@ def index_page() -> None:
                     ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
                     (
                         "Crypto Pilot Cash",
-                        f"${float(crypto_snap.get('cash', 25000.0)):,.2f}",
+                        f"${float(crypto_snap.get('data', {}).get('cash', 25000.0)):,.2f}",
                         "text-[#E6EDF3]",
                     ),
                     (
@@ -2828,25 +2827,92 @@ def index_page() -> None:
                     with ui.column().classes(
                         "bg-[#0F131C] border border-[#1E2430] rounded px-4 py-3 gap-0.5"
                     ):
-                        ui.label(k_lbl).classes("text-xs text-[#8B949E]")
+                        ui.label(k_lbl).classes("text-[11px] text-[#8B949E]")
                         ui.label(k_val).classes(
                             f"mono-num text-base font-semibold {k_col}"
                         )
 
-            with ui.column().classes(
-                "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+            with ui.element("div").classes(
+                "w-full grid grid-cols-1 lg:grid-cols-12 gap-4"
             ):
-                ui.label("Canary v4.1 Equity Curve").classes(
-                    "text-xs font-semibold text-[#E6EDF3]"
-                )
-                ui.echart(build_echart_equity_options(telemetry)).classes(
-                    "w-full h-[175px]"
-                )
+                with ui.column().classes(
+                    "lg:col-span-8 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                ):
+                    ui.label("Canary v4.1 Equity Curve").classes(
+                        "text-xs font-semibold text-[#E6EDF3]"
+                    )
+                    ui.echart(build_echart_equity_options(telemetry)).classes(
+                        "w-full h-[185px]"
+                    )
+                with ui.column().classes(
+                    "lg:col-span-4 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                ):
+                    ui.label("Capital Sleeve Allocation").classes(
+                        "text-xs font-semibold text-[#E6EDF3]"
+                    )
+                    ui.echart(
+                        {
+                            "backgroundColor": "transparent",
+                            "tooltip": {
+                                "trigger": "item",
+                                "backgroundColor": "#0F131C",
+                                "borderColor": "#1E2430",
+                                "textStyle": {"color": "#E6EDF3", "fontSize": 11},
+                            },
+                            "series": [
+                                {
+                                    "type": "pie",
+                                    "radius": ["48%", "74%"],
+                                    "label": {"color": "#CBD5E1", "fontSize": 10},
+                                    "data": [
+                                        {
+                                            "name": "Canary Cash",
+                                            "value": round(
+                                                float(telemetry.get("cash", 70000.0)), 2
+                                            ),
+                                            "itemStyle": {"color": "#10B981"},
+                                        },
+                                        {
+                                            "name": "Canary Holdings",
+                                            "value": round(
+                                                float(
+                                                    telemetry.get("holdings_value", 0.0)
+                                                ),
+                                                2,
+                                            ),
+                                            "itemStyle": {"color": "#38BDF8"},
+                                        },
+                                        {
+                                            "name": "Crypto Pilot",
+                                            "value": round(
+                                                float(
+                                                    crypto_snap.get("data", {}).get(
+                                                        "cash", 25000.0
+                                                    )
+                                                ),
+                                                2,
+                                            ),
+                                            "itemStyle": {"color": "#6366F1"},
+                                        },
+                                    ],
+                                }
+                            ],
+                        }
+                    ).classes("w-full h-[185px]")
 
-            with ui.row().classes("w-full items-center justify-between"):
-                ui.label("Alpaca Paper Execution Desk (PA3NFG0UWP3R)").classes(
-                    "text-sm font-semibold text-[#E6EDF3]"
-                )
+            with ui.column().classes(
+                "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-3"
+            ):
+                with ui.row().classes("w-full items-center justify-between"):
+                    ui.label("Alpaca Paper Execution Desk (PA3NFG0UWP3R)").classes(
+                        "text-xs font-semibold text-[#E6EDF3]"
+                    )
+                    ui.button(
+                        "Run 45-Asset Scan", on_click=lambda: run_live_36_scan()
+                    ).props("flat dense no-caps").classes(
+                        "btn-tactile text-xs px-3 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
+                    )
+                alpaca_box = ui.column().classes("w-full gap-3")
 
                 async def run_live_36_scan() -> None:
                     sb = scan_box_holder["el"]
@@ -2910,12 +2976,6 @@ def index_page() -> None:
                                 pagination=12,
                             ).classes("w-full")
 
-                ui.button("Run 36-Asset Scan", on_click=run_live_36_scan).props(
-                    "flat dense no-caps"
-                ).classes(
-                    "btn-tactile text-xs px-3 py-1 rounded-full bg-[#10B981]/15 text-[#10B981]"
-                )
-
             async def load_alpaca_async() -> None:
                 alpaca_box.clear()
                 with alpaca_box:
@@ -2971,37 +3031,52 @@ def index_page() -> None:
 
             scan_box_holder["el"] = ui.column().classes("w-full gap-2")
 
-            ui.label("24/7 CRYPTO PILOT LEDGER (BTC-USD, ETH-USD, SOL-USD)").classes(
-                "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-2"
-            )
-            if crypto_snap.get("available"):
-                cdata = crypto_snap["data"]
-                ui.label(
-                    f"Cash: ${float(cdata.get('cash', 0.0)):,.2f}  ·  "
-                    f"Open Positions: {len(cdata.get('positions', {}))}"
-                ).classes("mono-num text-sm text-[#F0F4F8]")
-            else:
-                ui.label("No crypto pilot ledger initialized yet.").classes(
-                    "text-xs text-[#8B949E]"
-                )
+            with ui.element("div").classes(
+                "w-full grid grid-cols-1 lg:grid-cols-12 gap-4"
+            ):
+                with ui.column().classes(
+                    "lg:col-span-5 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                ):
+                    ui.label("24/7 Crypto Pilot Ledger (5 Assets)").classes(
+                        "text-xs font-semibold text-[#E6EDF3]"
+                    )
+                    if crypto_snap.get("available"):
+                        cdata = crypto_snap["data"]
+                        ui.label(
+                            f"Cash: ${float(cdata.get('cash', 0.0)):,.2f}  ·  "
+                            f"Open Positions: {len(cdata.get('open_positions', cdata.get('positions', {})))}"
+                        ).classes("mono-num text-xs text-[#38BDF8]")
+                    else:
+                        ui.label("No crypto pilot ledger initialized yet.").classes(
+                            "text-xs text-[#8B949E]"
+                        )
 
-            ui.label(f"CANARY EXECUTED TRADE BLOTTER ({len(blotter)} TRADES)").classes(
-                "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-2"
-            )
-            if blotter:
-                cols = [
-                    {"name": k, "label": k.replace("_", " ").title(), "field": k}
-                    for k in list(blotter[0].keys())[:7]
-                ]
-                ui.table(columns=cols, rows=blotter, pagination=10).classes("w-full")
-            else:
-                ui.label("No Canary trades executed yet (Bear Shield active).").classes(
-                    "text-xs text-[#8B949E]"
-                )
+                with ui.column().classes(
+                    "lg:col-span-7 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                ):
+                    ui.label(
+                        f"Canary Executed Trade Blotter ({len(blotter)} Trades)"
+                    ).classes("text-xs font-semibold text-[#E6EDF3]")
+                    if blotter:
+                        cols = [
+                            {
+                                "name": k,
+                                "label": k.replace("_", " ").title(),
+                                "field": k,
+                            }
+                            for k in list(blotter[0].keys())[:7]
+                        ]
+                        ui.table(columns=cols, rows=blotter, pagination=10).classes(
+                            "w-full"
+                        )
+                    else:
+                        ui.label(
+                            "No Canary trades executed yet (Adaptive Bear / SGOV active)."
+                        ).classes("text-xs text-[#8B949E]")
 
             # 24/7 Crypto Production Signals + Crisis Stress Test
             stress_box = ui.column().classes(
-                "w-full gap-2 pt-3 border-t border-white/[0.07]"
+                "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
             )
             with stress_box:
                 with ui.row().classes("w-full items-center justify-between"):
@@ -3120,7 +3195,9 @@ def index_page() -> None:
                     mem_badge_txt = f"Blocked ({mem_audit.freshness})"
                     mem_badge_cls = "border border-[#EF4444]/40 text-[#EF4444]"
 
-                with ui.element("div").classes("lg:col-span-6 flex flex-col gap-4"):
+                with ui.element("div").classes(
+                    "lg:col-span-6 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-5"
+                ):
                     if cb:
                         with ui.row().classes("w-full items-center justify-between"):
                             ui.label("Canary v4.1 Live Telemetry").classes(
