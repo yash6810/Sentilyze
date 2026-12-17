@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-17T19:16:40.274251+00:00",
+  "timestamp": "2026-12-17T20:56:08.412186+00:00",
   "latest_bar_date": "2026-12-17",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,18 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "Bitcoin Down 64% as Report Cites US Military Experimenting With Node",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Mark Yusko Says Bitcoin in 'Screaming Buy' Zone, Eyes 2027 Fund",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
     {
       "title": "XRP Won't 'Retire Your Bloodline' If Nobody Uses It, Flare CEO Warns",
       "tickers": [],
@@ -44,18 +56,6 @@
       "title": "Bitcoin Hits $45,000 as Dollar Hovers Near 21-Month High",
       "tickers": [],
       "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "What's Going on with Arm Holdings Stock Thursday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Apple Gets \u2018Long-Term Supply Answer\u2019 with Micron Deal: Dan Ives Says \u2018Another Building Block\u2019 for Tech Giant",
-      "tickers": [],
-      "sentiment_score": 0.6,
       "pub_date": ""
     }
   ]
