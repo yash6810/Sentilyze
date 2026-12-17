@@ -112,8 +112,8 @@ def test_production_universe_negative_control_evicted():
         "PG" not in UNIFIED_PORTFOLIO_TICKERS
     ), "'PG' must be evicted from production universe!"
     assert (
-        len(UNIFIED_PORTFOLIO_TICKERS) == 36
-    ), "Production universe must contain exactly 36 assets"
+        len(UNIFIED_PORTFOLIO_TICKERS) == 40
+    ), "Production universe must contain exactly 40 equities"
 
     expected_tickers = [
         "NVDA",
@@ -131,10 +131,12 @@ def test_production_universe_negative_control_evicted():
         "KLAC",
         "LRCX",
         "MU",
+        "TSM",
         "AMZN",
         "CAT",
         "RTX",
         "ETN",
+        "GE",
         "LLY",
         "UNH",
         "BBIO",
@@ -143,6 +145,7 @@ def test_production_universe_negative_control_evicted():
         "XOM",
         "LEU",
         "CVX",
+        "CCJ",
         "JPM",
         "GS",
         "BAC",
@@ -152,19 +155,17 @@ def test_production_universe_negative_control_evicted():
         "GLD",
         "SLV",
         "EEM",
+        "COST",
     ]
     assert sorted(UNIFIED_PORTFOLIO_TICKERS) == sorted(expected_tickers)
 
-    # Verify sector mappings exist for all 36 assets
+    # Verify sector mappings exist for all 40 equities
     for ticker in UNIFIED_PORTFOLIO_TICKERS:
         assert (
             ticker in GICS_SECTOR_MAP
         ), f"Ticker {ticker} missing from GICS_SECTOR_MAP"
 
     active_sectors = {GICS_SECTOR_MAP[t] for t in UNIFIED_PORTFOLIO_TICKERS}
-    assert (
-        "STAPLES" not in active_sectors
-    ), "STAPLES sector should be absent after PG eviction"
     assert active_sectors == {
         "TECH",
         "CONSUMER_DISC",
@@ -176,6 +177,7 @@ def test_production_universe_negative_control_evicted():
         "MATERIALS",
         "COMMODITIES",
         "INTL_EM",
+        "STAPLES",
     }
 
 

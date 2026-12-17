@@ -85,13 +85,51 @@ def test_catalyst_lane_dcf_bypass():
         },
     ]
 
-    signoff = cro.evaluate_and_sign_off(
-        ticker="TEST",
-        spot_price=spot_price,
-        agent_reports=agent_reports,
-        vix_level=16.0,
-        vix_change_pct=-0.5,
-    )
+    with (
+        patch(
+            "src.reddit_comment_miner.RedditCommentMiner.analyze_market_cashflow_and_shifts",
+            return_value={
+                "market_shift_verdict": "NEUTRAL",
+                "metrics": {"double_crash_probability_pct": 10.0},
+            },
+        ),
+        patch(
+            "src.vpin_toxicity.evaluate_ticker_toxicity",
+            return_value={
+                "vpin": 0.25,
+                "toxicity_regime": "NORMAL_LIQUIDITY",
+                "cro_veto_recommended": False,
+            },
+        ),
+        patch(
+            "src.risk_guardian.evaluate_mahalanobis_sentinel",
+            return_value={
+                "is_anomaly": False,
+                "mahalanobis_distance": 0.8,
+                "p_value": 0.9,
+            },
+        ),
+        patch(
+            "src.finjepa_engine.evaluate_finjepa_physics_gate",
+            return_value={
+                "regime": "NORMAL_EQUILIBRIUM",
+                "latent_displacement": 0.5,
+                "physics_confidence": 0.75,
+                "cro_veto": False,
+            },
+        ),
+        patch(
+            "src.meta_labeling_filter.evaluate_meta_labeling_barrier_probability",
+            return_value={"approved": True, "barrier_touch_prob": 0.72},
+        ),
+    ):
+        signoff = cro.evaluate_and_sign_off(
+            ticker="TEST",
+            spot_price=spot_price,
+            agent_reports=agent_reports,
+            vix_level=16.0,
+            vix_change_pct=-0.5,
+        )
     # The catalyst lane ensures that with 3 buy votes (Technical, Sentiment, Scout)
     # and material catalyst, action_code is EXECUTE_BUY
     assert signoff["action_code"] in ["EXECUTE_BUY", "SCALE_IN"]
