@@ -1597,10 +1597,10 @@ def index_page() -> None:
     ui.dark_mode().enable()
     ui.add_head_html(TERMINAL_CSS)
     ui.colors(
-        primary="#00C076",
-        secondary="#4C82FB",
-        accent="#6366F1",
-        dark="#090B10",
+        primary="#4C82FB",
+        secondary="#94A3B8",
+        accent="#4C82FB",
+        dark="#0D1017",
         positive="#00C076",
         negative="#F23645",
         warning="#F59E0B",
@@ -1627,6 +1627,7 @@ def index_page() -> None:
         "show_rsi": False,
         "show_vwap": False,
         "dock_tab": "desk",
+        "drawer_tab": "edge",
         "search_ref": None,
         "signal_cache": {},
         "fund_cache": {},
@@ -1710,9 +1711,9 @@ def index_page() -> None:
                     ("risk_quant", "Risk & Quant"),
                     ("brain", "Research"),
                 ]:
-                    btn = ui.button(label, on_click=lambda k=key: switch_view(k)).props(
-                        "flat dense no-caps"
-                    )
+                    btn = ui.button(
+                        label, on_click=lambda k=key: switch_view(k), color=None
+                    ).props("flat dense no-caps")
                     nav_buttons[key] = btn
 
             ui.button(icon="refresh", on_click=lambda: ui.navigate.reload()).props(
@@ -2089,6 +2090,7 @@ def index_page() -> None:
                                     ui.button(
                                         d_lbl,
                                         on_click=lambda d=d_val: set_lookback(d),
+                                        color=None,
                                     ).props("flat dense no-caps").classes(tf_cls)
 
                             with ui.row().classes("items-center gap-1"):
@@ -2105,6 +2107,7 @@ def index_page() -> None:
                                     ui.button(
                                         m_lbl,
                                         on_click=lambda m=m_key: set_chart_mode(m),
+                                        color=None,
                                     ).props("flat dense no-caps").classes(m_cls)
                                 ui.element("span").classes(
                                     "w-[1px] h-3.5 bg-[#242A38] mx-1 inline-block"
@@ -2123,6 +2126,7 @@ def index_page() -> None:
                                     ui.button(
                                         ind_lbl,
                                         on_click=lambda k=ind_key: toggle_indicator(k),
+                                        color=None,
                                     ).props("flat dense no-caps").classes(i_cls)
 
                         # Compact inline telemetry strip (replaces 4 bulky rounded boxes)
@@ -2182,23 +2186,132 @@ def index_page() -> None:
                             show_rsi=state["show_rsi"],
                             show_vwap=state["show_vwap"],
                         )
-                        ui.echart(e_opts).classes("w-full h-[430px]")
+                        ui.echart(e_opts).classes("w-full h-[455px]")
 
-                with ui.column().classes("w-full pt-3 border-t border-[#242A38] gap-1"):
-                    champ = bench.get("canary_plus_winners", {})
-                    with ui.row().classes("w-full items-center justify-between"):
-                        ui.label("Expansion Benchmark (2022–2026)").classes(
-                            "text-xs font-semibold text-[#E2E8F0]"
-                        )
-                        ui.label(
-                            f"36-Asset Champion  +${champ.get('net_pnl', 0.0):,.2f} "
-                            f"({champ.get('total_return_pct', 0.0):+.2f}%)  ·  "
-                            f"Sharpe {champ.get('sharpe_ratio', 0.0):.2f}  ·  "
-                            f"MaxDD {champ.get('max_drawdown_pct', 0.0):.2f}%"
-                        ).classes("mono-num text-[11px] font-medium text-[#00C076]")
-                    ui.echart(build_echart_benchmark_options(bench)).classes(
-                        "w-full h-[145px]"
-                    )
+                        # Hyperliquid-style Interactive Bottom Drawer
+                        def _set_drawer(tab_k: str) -> None:
+                            state["drawer_tab"] = tab_k
+                            render_center_chart()
+
+                        with ui.column().classes(
+                            "w-full pt-2 border-t border-[#242A38] gap-2"
+                        ):
+                            with ui.row().classes(
+                                "w-full items-center justify-between border-b border-[#242A38]"
+                            ):
+                                with ui.row().classes("items-center gap-3"):
+                                    for dr_k, dr_lbl in [
+                                        ("edge", f"{t} Model Telemetry"),
+                                        ("bench", "Expansion Benchmark (2022–2026)"),
+                                        ("blotter", "Canary Blotter"),
+                                    ]:
+                                        is_dr = state.get("drawer_tab", "edge") == dr_k
+                                        dr_cls = (
+                                            "btn-tactile text-[11px] py-1 px-2 rounded-none border-b-2 border-[#4C82FB] text-[#E2E8F0] font-semibold"
+                                            if is_dr
+                                            else "btn-tactile text-[11px] py-1 px-2 rounded-none border-b-2 border-transparent text-[#94A3B8] hover:text-[#E2E8F0]"
+                                        )
+                                        ui.button(
+                                            dr_lbl,
+                                            on_click=lambda k=dr_k: _set_drawer(k),
+                                            color=None,
+                                        ).props("flat dense no-caps").classes(dr_cls)
+
+                                champ = bench.get("canary_plus_winners", {})
+                                ui.label(
+                                    f"36-Asset Champion: +${champ.get('net_pnl', 0.0):,.0f} ({champ.get('total_return_pct', 0.0):+.1f}% · SR {champ.get('sharpe_ratio', 0.0):.2f})"
+                                ).classes(
+                                    "mono-num text-[10px] text-[#00C076] hidden md:block"
+                                )
+
+                            active_dr = state.get("drawer_tab", "edge")
+                            if active_dr == "bench":
+                                ui.echart(
+                                    build_echart_benchmark_options(bench)
+                                ).classes("w-full h-[145px]")
+                            elif active_dr == "blotter":
+                                b_rows = load_canary_trade_blotter()
+                                if b_rows:
+                                    ui.table(
+                                        columns=[
+                                            {
+                                                "name": "timestamp",
+                                                "label": "Time",
+                                                "field": "timestamp",
+                                                "align": "left",
+                                            },
+                                            {
+                                                "name": "ticker",
+                                                "label": "Ticker",
+                                                "field": "ticker",
+                                                "align": "left",
+                                            },
+                                            {
+                                                "name": "action",
+                                                "label": "Side",
+                                                "field": "action",
+                                                "align": "left",
+                                            },
+                                            {
+                                                "name": "qty",
+                                                "label": "Qty",
+                                                "field": "qty",
+                                            },
+                                            {
+                                                "name": "price",
+                                                "label": "Price",
+                                                "field": "price",
+                                            },
+                                        ],
+                                        rows=b_rows[:6],
+                                    ).props("dark flat dense").classes(
+                                        "w-full bg-transparent"
+                                    )
+                                else:
+                                    ui.label(
+                                        "0 executed Canary trades yet · Bear Shield active (cash 100% preserved)"
+                                    ).classes(
+                                        "mono-num text-[11px] text-[#94A3B8] py-3"
+                                    )
+                            else:
+                                with ui.element("div").classes(
+                                    "w-full grid grid-cols-2 sm:grid-cols-4 gap-3 py-1"
+                                ):
+                                    for d_lbl, d_val, d_col in [
+                                        (
+                                            "Model SHA-256",
+                                            str(meta.get("sha", "N/A")),
+                                            "text-[#4C82FB]",
+                                        ),
+                                        (
+                                            "Backtest Win Rate",
+                                            f"{float(meta.get('bt_wr', 0.0)):.1f}%",
+                                            "text-[#E2E8F0]",
+                                        ),
+                                        (
+                                            "OOF ECE Calibration",
+                                            f"{float(meta.get('ece', 0.0)):.4f}",
+                                            "text-[#00C076]",
+                                        ),
+                                        (
+                                            "Regime Position Cap",
+                                            (
+                                                "80% Bull"
+                                                if regime.get("bull")
+                                                else "30% Adaptive Bear"
+                                            ),
+                                            "text-[#F59E0B]",
+                                        ),
+                                    ]:
+                                        with ui.row().classes(
+                                            "items-center justify-between border-b border-[#242A38] pb-1"
+                                        ):
+                                            ui.label(d_lbl).classes(
+                                                "text-[11px] text-[#94A3B8]"
+                                            )
+                                            ui.label(d_val).classes(
+                                                f"mono-num text-[11px] font-semibold {d_col}"
+                                            )
 
             # === RIGHT RAIL (3 cols): UNIFIED INTELLIGENCE DOCK ===
             with ui.element("div").classes(
@@ -2217,7 +2330,7 @@ def index_page() -> None:
                         ("news", "Catalysts"),
                     ]:
                         dbtn = ui.button(
-                            d_lbl, on_click=lambda k=d_key: switch_dock(k)
+                            d_lbl, on_click=lambda k=d_key: switch_dock(k), color=None
                         ).props("flat dense no-caps")
                         dock_buttons[d_key] = dbtn
 
@@ -2658,19 +2771,19 @@ def index_page() -> None:
                 sector_pcts.setdefault(sec, []).append(pct1d)
                 pnl_abs = max(1200.0, abs(float(r.get("bt_pnl", 0.0))))
                 if pct1d >= 3.0:
-                    tile_col = "#00E676"
+                    tile_col = "#15803D"
                 elif pct1d >= 1.5:
-                    tile_col = "#00C076"
+                    tile_col = "#166534"
                 elif pct1d >= 0.25:
-                    tile_col = "#0D7A52"
+                    tile_col = "#14532D"
                 elif pct1d > -0.25:
                     tile_col = "#31394D"
                 elif pct1d > -1.5:
-                    tile_col = "#8A2836"
+                    tile_col = "#7F1D1D"
                 elif pct1d > -3.0:
-                    tile_col = "#D93048"
+                    tile_col = "#991B1B"
                 else:
-                    tile_col = "#FF3B5C"
+                    tile_col = "#B91C1C"
                 sector_groups.setdefault(sec, []).append(
                     {
                         "name": f"{r['ticker']}\n{pct1d:+.2f}%",
@@ -2706,11 +2819,11 @@ def index_page() -> None:
                         )
                         with ui.row().classes("items-center gap-1.5"):
                             for _leg_lbl, _leg_col in [
-                                ("-3%", "#FF3B5C"),
-                                ("-1.5%", "#D93048"),
+                                ("-3%", "#B91C1C"),
+                                ("-1.5%", "#991B1B"),
                                 ("0%", "#31394D"),
-                                ("+1.5%", "#0D7A52"),
-                                ("+3%+", "#00E676"),
+                                ("+1.5%", "#166534"),
+                                ("+3%+", "#15803D"),
                             ]:
                                 ui.element("span").classes(
                                     "w-2.5 h-2.5 rounded-sm inline-block"
@@ -2981,7 +3094,7 @@ def index_page() -> None:
                                         "symbol": "none",
                                         "label": {
                                             "show": True,
-                                            "position": "insideEndTop",
+                                            "position": "insideStartTop",
                                             "formatter": "$0 Break-Even",
                                             "color": "#94A3B8",
                                             "fontSize": 10,
