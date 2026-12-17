@@ -2622,14 +2622,16 @@ def index_page() -> None:
                 ui.timer(0.05, refresh_alpaca_cache, once=True)
 
     def _render_models_view() -> None:
-        with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-5 animate-enter"):
-            with ui.row().classes("w-full items-center justify-between"):
+        with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
+            with ui.row().classes(
+                "w-full items-center justify-between border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5"
+            ):
                 ui.label(
                     f"Certified Production Universe ({len(watchlist_rows)} Models · 40 Equities + 5 Crypto)"
-                ).classes("text-base font-semibold text-[#E6EDF3]")
+                ).classes("text-xs font-semibold text-[#EAECEF]")
                 ui.label(
                     "44/45 Overfit-Guard Certified · Click any row to open chart"
-                ).classes("mono-num text-xs text-[#8B949E]")
+                ).classes("mono-num text-[11px] text-[#848E9C]")
 
             # Finviz-style Interactive Treemap (7-stop heatmap) + Top Gainers / Losers
             sector_groups: Dict[str, List[Dict[str, Any]]] = {}
@@ -2677,10 +2679,10 @@ def index_page() -> None:
             top_losers = list(reversed(sorted_by_1d[-5:]))
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 gap-3"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
             ):
                 with ui.column().classes(
-                    "lg:col-span-8 bg-[#141820] border border-[#1E2430] rounded p-3 gap-1"
+                    "lg:col-span-8 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-3 gap-1"
                 ):
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("Universe 1D% Market Map (GICS Sectors)").classes(
@@ -2749,9 +2751,7 @@ def index_page() -> None:
                         }
                     ).classes("w-full h-[260px]")
 
-                with ui.column().classes(
-                    "lg:col-span-4 bg-[#141820] border border-[#1E2430] rounded p-3 gap-2"
-                ):
+                with ui.column().classes("lg:col-span-4 bg-[#0B0E11] p-3 gap-2"):
                     ui.label("Top Gainers").classes(
                         "text-[11px] font-semibold uppercase tracking-wider text-[#0ECB81]"
                     )
@@ -2838,10 +2838,10 @@ def index_page() -> None:
             )
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 gap-3"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
             ):
                 with ui.column().classes(
-                    "lg:col-span-5 bg-[#141820] border border-[#1E2430] rounded p-3 gap-1"
+                    "lg:col-span-5 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-3 gap-1"
                 ):
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("GICS Sector 1D% Breadth").classes(
@@ -2915,9 +2915,7 @@ def index_page() -> None:
                         }
                     ).classes("w-full h-[220px]")
 
-                with ui.column().classes(
-                    "lg:col-span-7 bg-[#141820] border border-[#1E2430] rounded p-3 gap-1"
-                ):
+                with ui.column().classes("lg:col-span-7 bg-[#0B0E11] p-3 gap-1"):
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("OOF Brier Score vs. Backtest Net P&L ($)").classes(
                             "text-xs font-semibold text-[#EAECEF]"
@@ -2965,10 +2963,17 @@ def index_page() -> None:
                                     "markLine": {
                                         "silent": True,
                                         "symbol": "none",
+                                        "label": {
+                                            "show": True,
+                                            "position": "insideEndTop",
+                                            "formatter": "$0 Break-Even",
+                                            "color": "#94A3B8",
+                                            "fontSize": 10,
+                                        },
                                         "lineStyle": {
-                                            "color": "#475569",
-                                            "type": "dashed",
-                                            "width": 1,
+                                            "color": "#94A3B8",
+                                            "type": [4, 4],
+                                            "width": 1.5,
                                         },
                                         "data": [{"yAxis": 0}],
                                     },
@@ -3072,57 +3077,57 @@ def index_page() -> None:
             tbl.on("rowClick", _on_tbl_click)
 
     def _render_broker_view() -> None:
-        with ui.column().classes("w-full max-w-7xl mx-auto p-5 gap-4 animate-enter"):
+        with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
             crypto_snap = load_crypto_pilot_snapshot()
             blotter = load_canary_trade_blotter()
             scan_box_holder: Dict[str, Any] = {"el": None}
 
-            with ui.element("div").classes(
-                "w-full grid grid-cols-2 lg:grid-cols-4 gap-3"
+            with ui.row().classes(
+                "w-full items-center justify-between border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5"
             ):
-                for k_lbl, k_val, k_col in [
-                    (
-                        "Canary Equity",
-                        f"${telemetry['total_equity']:,.2f}",
-                        "text-[#E6EDF3]",
-                    ),
-                    ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
-                    (
-                        "Crypto Pilot Cash",
-                        f"${float(crypto_snap.get('data', {}).get('cash', 25000.0)):,.2f}",
-                        "text-[#E6EDF3]",
-                    ),
-                    (
-                        "Closed Trades",
-                        str(telemetry.get("closed_trades_count", 0)),
-                        "text-[#10B981]",
-                    ),
-                ]:
-                    with ui.column().classes(
-                        "bg-[#0F131C] border border-[#1E2430] rounded px-4 py-3 gap-0.5"
-                    ):
-                        ui.label(k_lbl).classes("text-[11px] text-[#8B949E]")
-                        ui.label(k_val).classes(
-                            f"mono-num text-base font-semibold {k_col}"
-                        )
+                with ui.row().classes("items-center gap-6 flex-wrap"):
+                    for k_lbl, k_val, k_col in [
+                        (
+                            "Canary Equity",
+                            f"${telemetry['total_equity']:,.2f}",
+                            "text-[#EAECEF]",
+                        ),
+                        ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
+                        (
+                            "Crypto Pilot Cash",
+                            f"${float(crypto_snap.get('data', {}).get('cash', 25000.0)):,.2f}",
+                            "text-[#EAECEF]",
+                        ),
+                        (
+                            "Closed Trades",
+                            str(telemetry.get("closed_trades_count", 0)),
+                            "text-[#0ECB81]",
+                        ),
+                    ]:
+                        with ui.row().classes("items-center gap-1.5"):
+                            ui.label(k_lbl).classes("text-[11px] text-[#848E9C]")
+                            ui.label(k_val).classes(
+                                f"mono-num text-[11px] font-semibold {k_col}"
+                            )
+                ui.label("Alpaca Paper PA3NFG0UWP3R · 24/5 + 24/7 Crypto").classes(
+                    "mono-num text-[10px] text-[#64748B] hidden md:block"
+                )
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 gap-4"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
             ):
                 with ui.column().classes(
-                    "lg:col-span-8 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                    "lg:col-span-8 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4 gap-2"
                 ):
                     ui.label("Canary v4.1 Equity Curve").classes(
-                        "text-xs font-semibold text-[#E6EDF3]"
+                        "text-xs font-semibold text-[#EAECEF]"
                     )
                     ui.echart(build_echart_equity_options(telemetry)).classes(
                         "w-full h-[185px]"
                     )
-                with ui.column().classes(
-                    "lg:col-span-4 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
-                ):
+                with ui.column().classes("lg:col-span-4 bg-[#0B0E11] p-4 gap-2"):
                     ui.label("Capital Sleeve Allocation").classes(
-                        "text-xs font-semibold text-[#E6EDF3]"
+                        "text-xs font-semibold text-[#EAECEF]"
                     )
                     ui.echart(
                         {
@@ -3451,9 +3456,18 @@ def index_page() -> None:
         reddit = brain.get("reddit_signals", {})
         papers = list_research_papers()
 
-        with ui.column().classes("w-full max-w-7xl mx-auto p-6 gap-6 animate-enter"):
+        with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
+            with ui.row().classes(
+                "w-full items-center justify-between border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5"
+            ):
+                ui.label("Autonomous Research & Self-Learning Memory").classes(
+                    "text-xs font-semibold text-[#EAECEF]"
+                )
+                ui.label(f"{len(papers)} Internal Quant Reports · Live arXiv").classes(
+                    "mono-num text-[11px] text-[#848E9C]"
+                )
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 gap-6"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
             ):
                 # Left 6 cols: Live Canary Brain, News Wire & Learning Memory
                 mem_audit = validate_agent_memory_payload(mem, weights=c_weights)
