@@ -1,7 +1,7 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-17T01:39:20.334632+00:00",
-  "latest_bar_date": "2026-12-16",
+  "timestamp": "2026-12-17T19:16:40.274251+00:00",
+  "latest_bar_date": "2026-12-17",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
   "gross_exposure": 0.0,
@@ -11,51 +11,51 @@
   "closed_exits": [],
   "benzinga_headlines": [
     {
-      "title": "Strategy Drops Nearly 50% in a Month but StoneX Analyst Stays Bullish",
+      "title": "XRP Won't 'Retire Your Bloodline' If Nobody Uses It, Flare CEO Warns",
       "tickers": [],
       "sentiment_score": -0.6,
       "pub_date": ""
     },
     {
-      "title": "Tokenized NVDA, TSLA, ANT Are the Rage, but Aren't Stocks Better?",
+      "title": "EXCLUSIVE: $100,000 Profit per Robot and $50,000 in Annual Revenue? CEO Sees a Robotics Gold Rush",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Homebuilder Lennar Misses Q4 Estimates: CEO Says Housing Market 'Continued to Materially Deteriorate'",
+      "title": "Cintas Boosts Profit Forecast on Strong Demand, Stands Firm on UniFirst Acquisition",
       "tickers": [],
-      "sentiment_score": -0.8,
+      "sentiment_score": 1.0,
       "pub_date": ""
     },
     {
-      "title": "Lyn Alden Backs Bitcoin Over Gold, but Says It's 'Not a Free Lunch'",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Forget the Earnings Beat: Oracle Bonds Are Still Flashing a 9% Warning",
+      "title": "Nvidia Jumps 10% on Trump's China Chip Comments, S&P 500 Rallies 2.9%: Stock Market Today",
       "tickers": [],
       "sentiment_score": 0.6,
       "pub_date": ""
     },
     {
-      "title": "Jensen Huang Gets \u2018Credible Framework to Defend\u2019 from Howard Lutnick: Dan Ives on What Could Happen Next",
+      "title": "Applied Digital Stock Is Gaining Thursday: What's Going On?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "No V-Shaped Bitcoin Recovery Soon, VanEck's Sigel Cautions",
+      "title": "Bitcoin Hits $45,000 as Dollar Hovers Near 21-Month High",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "AI Stocks Without Dividends? Direxion\u2019s New Amazon, Apple, Microsoft ETFs Target 20% Income",
+      "title": "What's Going on with Arm Holdings Stock Thursday?",
       "tickers": [],
       "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Apple Gets \u2018Long-Term Supply Answer\u2019 with Micron Deal: Dan Ives Says \u2018Another Building Block\u2019 for Tech Giant",
+      "tickers": [],
+      "sentiment_score": 0.6,
       "pub_date": ""
     }
   ]
