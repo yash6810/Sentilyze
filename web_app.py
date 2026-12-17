@@ -3484,7 +3484,7 @@ def index_page() -> None:
                     mem_badge_cls = "border border-[#EF4444]/40 text-[#EF4444]"
 
                 with ui.element("div").classes(
-                    "lg:col-span-6 flex flex-col gap-4 bg-[#0F131C] border border-[#1E2430] rounded p-5"
+                    "lg:col-span-6 flex flex-col gap-4 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4"
                 ):
                     if cb:
                         with ui.row().classes("w-full items-center justify-between"):
@@ -3656,7 +3656,9 @@ def index_page() -> None:
                                 ).style(f"width: {min(100, int(w_val * 100))}%")
 
                 # Right 6 cols: Internal Research Library + Live arXiv Search
-                with ui.element("div").classes("lg:col-span-6 flex flex-col gap-3"):
+                with ui.element("div").classes(
+                    "lg:col-span-6 flex flex-col gap-3 bg-[#0B0E11] p-4"
+                ):
                     ui.label(
                         f"QUANT RESEARCH LIBRARY ({len(papers)} INTERNAL REPORTS)"
                     ).classes(
