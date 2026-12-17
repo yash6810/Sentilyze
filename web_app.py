@@ -80,20 +80,21 @@ TERMINAL_CSS = """
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-canvas: #0B0E14;
-    --bg-elevated: #12161F;
-    --bg-hover: #171C28;
+    --bg-canvas: #0B0E11;
+    --bg-elevated: #141820;
+    --bg-hover: #1B202A;
     --hairline: #1E2430;
-    --hairline-strong: #2A3242;
-    --text-primary: #E6EDF3;
-    --text-muted: #8B949E;
-    --accent-bull: #10B981;
-    --accent-bear: #EF4444;
-    --accent-warn: #F59E0B;
+    --hairline-strong: #2B3139;
+    --text-primary: #EAECEF;
+    --text-muted: #848E9C;
+    --accent-bull: #0ECB81;
+    --accent-bear: #F6465D;
+    --accent-warn: #F0B90B;
     --accent-info: #38BDF8;
   }
   body, .q-page, .nicegui-content {
-    background: #0B0E14 !important;
+    background: #0B0E11 !important;
+    padding-bottom: 28px !important;
     color: var(--text-primary) !important;
     font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
   }
@@ -1852,10 +1853,32 @@ def index_page() -> None:
                     ),
                 ]:
                     with ui.row().classes("items-center gap-1.5"):
-                        ui.label(p_lbl).classes("text-[11px] text-[#8B949E]")
+                        ui.label(p_lbl).classes("text-[11px] text-[#848E9C]")
                         ui.label(p_val).classes(
                             f"mono-num text-[11px] font-semibold {p_col}"
                         )
+            # Finviz-style Market Breadth Bar
+            _adv_cnt = sum(
+                1 for r in watchlist_rows if float(r.get("pct_1d", 0.0)) >= 0
+            )
+            _dec_cnt = max(0, len(watchlist_rows) - _adv_cnt)
+            _adv_w = round((_adv_cnt / max(1, len(watchlist_rows))) * 100.0, 1)
+            with ui.row().classes("items-center gap-2 shrink-0"):
+                ui.label("Breadth").classes(
+                    "text-[10px] uppercase tracking-wider text-[#848E9C]"
+                )
+                ui.label(f"{_adv_cnt} UP").classes(
+                    "mono-num text-[10px] font-semibold text-[#0ECB81]"
+                )
+                with ui.element("div").classes(
+                    "w-20 h-1.5 rounded-full bg-[#F6465D]/70 overflow-hidden flex"
+                ):
+                    ui.element("div").classes("h-full bg-[#0ECB81]").style(
+                        f"width: {_adv_w}%"
+                    )
+                ui.label(f"{_dec_cnt} DN").classes(
+                    "mono-num text-[10px] font-semibold text-[#F6465D]"
+                )
             ui.label("/ Search · C Candles · 1–6 Views").classes(
                 "mono-num text-[10px] text-[#64748B] hidden md:block"
             )
@@ -2607,6 +2630,161 @@ def index_page() -> None:
                 ui.label(
                     "44/45 Overfit-Guard Certified · Click any row to open chart"
                 ).classes("mono-num text-xs text-[#8B949E]")
+
+            # Finviz-style Interactive Treemap + Top Gainers / Losers
+            sector_groups: Dict[str, List[Dict[str, Any]]] = {}
+            for r in watchlist_rows:
+                sec = str(r.get("sector", "OTHER"))
+                pct1d = float(r.get("pct_1d", 0.0))
+                pnl_abs = max(1200.0, abs(float(r.get("bt_pnl", 0.0))))
+                if pct1d >= 2.0:
+                    tile_col = "#0ECB81"
+                elif pct1d >= 0.0:
+                    tile_col = "#0B7A4E"
+                elif pct1d > -2.0:
+                    tile_col = "#8C2B3B"
+                else:
+                    tile_col = "#F6465D"
+                sector_groups.setdefault(sec, []).append(
+                    {
+                        "name": f"{r['ticker']}\n{pct1d:+.2f}%",
+                        "value": round(pnl_abs, 2),
+                        "itemStyle": {
+                            "color": tile_col,
+                            "borderColor": "#0B0E11",
+                            "borderWidth": 1,
+                        },
+                    }
+                )
+            treemap_data = [
+                {"name": sec, "children": items}
+                for sec, items in sorted(sector_groups.items())
+            ]
+            sorted_by_1d = sorted(
+                watchlist_rows,
+                key=lambda x: float(x.get("pct_1d", 0.0)),
+                reverse=True,
+            )
+            top_gainers = sorted_by_1d[:5]
+            top_losers = list(reversed(sorted_by_1d[-5:]))
+
+            with ui.element("div").classes(
+                "w-full grid grid-cols-1 lg:grid-cols-12 gap-3"
+            ):
+                with ui.column().classes(
+                    "lg:col-span-8 bg-[#141820] border border-[#1E2430] rounded p-3 gap-1"
+                ):
+                    with ui.row().classes("w-full items-center justify-between"):
+                        ui.label("Universe 1D% Market Map (GICS Sectors)").classes(
+                            "text-xs font-semibold text-[#EAECEF]"
+                        )
+                        ui.label("Finviz-style Sector Treemap").classes(
+                            "mono-num text-[10px] text-[#848E9C]"
+                        )
+                    ui.echart(
+                        {
+                            "backgroundColor": "transparent",
+                            "tooltip": {
+                                "backgroundColor": "#141820",
+                                "borderColor": "#2B3139",
+                                "textStyle": {"color": "#EAECEF", "fontSize": 11},
+                            },
+                            "series": [
+                                {
+                                    "type": "treemap",
+                                    "left": 4,
+                                    "right": 4,
+                                    "top": 6,
+                                    "bottom": 4,
+                                    "roam": False,
+                                    "nodeClick": False,
+                                    "breadcrumb": {"show": False},
+                                    "label": {
+                                        "show": True,
+                                        "color": "#FFFFFF",
+                                        "fontSize": 10,
+                                        "fontFamily": "JetBrains Mono",
+                                    },
+                                    "upperLabel": {
+                                        "show": True,
+                                        "height": 18,
+                                        "color": "#EAECEF",
+                                        "backgroundColor": "#0B0E11",
+                                        "fontSize": 10,
+                                        "fontWeight": "bold",
+                                    },
+                                    "levels": [
+                                        {
+                                            "itemStyle": {
+                                                "borderColor": "#0B0E11",
+                                                "borderWidth": 2,
+                                                "gapWidth": 2,
+                                            }
+                                        }
+                                    ],
+                                    "data": treemap_data,
+                                }
+                            ],
+                        }
+                    ).classes("w-full h-[240px]")
+
+                with ui.column().classes(
+                    "lg:col-span-4 bg-[#141820] border border-[#1E2430] rounded p-3 gap-2"
+                ):
+                    ui.label("Top Gainers").classes(
+                        "text-[11px] font-semibold uppercase tracking-wider text-[#0ECB81]"
+                    )
+                    for g in top_gainers:
+                        gt = g["ticker"]
+                        with (
+                            ui.row()
+                            .classes(
+                                "w-full items-center justify-between py-0.5 px-1.5 rounded hover:bg-[#1B202A] cursor-pointer ruled-row"
+                            )
+                            .on(
+                                "click",
+                                lambda _, tk=gt: (
+                                    state.__setitem__("ticker", tk),
+                                    switch_view("terminal"),
+                                ),
+                            )
+                        ):
+                            ui.label(gt).classes(
+                                "mono-num text-[11px] font-semibold text-[#EAECEF]"
+                            )
+                            ui.label(f"${float(g['close']):,.2f}").classes(
+                                "mono-num text-[11px] text-[#848E9C]"
+                            )
+                            ui.label(f"{float(g['pct_1d']):+.2f}%").classes(
+                                "mono-num text-[11px] font-semibold text-[#0ECB81]"
+                            )
+                    ui.label("Top Losers").classes(
+                        "text-[11px] font-semibold uppercase tracking-wider text-[#F6465D] pt-1"
+                    )
+                    for l_row in top_losers:
+                        lt = l_row["ticker"]
+                        with (
+                            ui.row()
+                            .classes(
+                                "w-full items-center justify-between py-0.5 px-1.5 rounded hover:bg-[#1B202A] cursor-pointer ruled-row"
+                            )
+                            .on(
+                                "click",
+                                lambda _, tk=lt: (
+                                    state.__setitem__("ticker", tk),
+                                    switch_view("terminal"),
+                                ),
+                            )
+                        ):
+                            ui.label(lt).classes(
+                                "mono-num text-[11px] font-semibold text-[#EAECEF]"
+                            )
+                            ui.label(f"${float(l_row['close']):,.2f}").classes(
+                                "mono-num text-[11px] text-[#848E9C]"
+                            )
+                            ui.label(f"{float(l_row['pct_1d']):+.2f}%").classes(
+                                "mono-num text-[11px] font-semibold text-[#F6465D]"
+                            )
 
             # Top visual analytics row: Sector Allocation Donut + Brier vs BT Return Scatter
             sector_counts: Dict[str, int] = {}
@@ -3463,6 +3641,30 @@ def index_page() -> None:
                             )
 
     switch_view("terminal")
+
+    # --- PERSISTENT BINANCE-STYLE 26PX BOTTOM STATUS DOCK ---
+    with ui.element("div").classes(
+        "fixed bottom-0 left-0 right-0 h-[26px] bg-[#0B0E11] border-t border-[#1E2430] "
+        "z-40 px-4 flex items-center justify-between select-none"
+    ):
+        with ui.row().classes("items-center gap-3"):
+            with ui.row().classes("items-center gap-1.5"):
+                ui.element("span").classes(
+                    "w-1.5 h-1.5 rounded-full bg-[#0ECB81] inline-block"
+                )
+                ui.label("Stable connection").classes(
+                    "mono-num text-[10px] font-medium text-[#0ECB81]"
+                )
+            ui.label(f"Universe: {len(watchlist_rows)} Certified Models").classes(
+                "mono-num text-[10px] text-[#848E9C] hidden sm:block"
+            )
+        with ui.row().classes("items-center gap-3"):
+            ui.label("Alpaca Paper PA3NFG0UWP3R · Canary v4.1").classes(
+                "mono-num text-[10px] text-[#848E9C]"
+            )
+            ui.label("24/5 Equities + 24/7 Crypto").classes(
+                "mono-num text-[10px] text-[#64748B] hidden md:block"
+            )
 
 
 if __name__ in {"__main__", "__mp_main__"}:
