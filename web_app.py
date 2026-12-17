@@ -2631,20 +2631,28 @@ def index_page() -> None:
                     "44/45 Overfit-Guard Certified · Click any row to open chart"
                 ).classes("mono-num text-xs text-[#8B949E]")
 
-            # Finviz-style Interactive Treemap + Top Gainers / Losers
+            # Finviz-style Interactive Treemap (7-stop heatmap) + Top Gainers / Losers
             sector_groups: Dict[str, List[Dict[str, Any]]] = {}
+            sector_pcts: Dict[str, List[float]] = {}
             for r in watchlist_rows:
                 sec = str(r.get("sector", "OTHER"))
                 pct1d = float(r.get("pct_1d", 0.0))
+                sector_pcts.setdefault(sec, []).append(pct1d)
                 pnl_abs = max(1200.0, abs(float(r.get("bt_pnl", 0.0))))
-                if pct1d >= 2.0:
+                if pct1d >= 3.0:
+                    tile_col = "#00E676"
+                elif pct1d >= 1.5:
                     tile_col = "#0ECB81"
-                elif pct1d >= 0.0:
-                    tile_col = "#0B7A4E"
-                elif pct1d > -2.0:
-                    tile_col = "#8C2B3B"
+                elif pct1d >= 0.25:
+                    tile_col = "#0D7A52"
+                elif pct1d > -0.25:
+                    tile_col = "#2B3139"
+                elif pct1d > -1.5:
+                    tile_col = "#8A2836"
+                elif pct1d > -3.0:
+                    tile_col = "#D93048"
                 else:
-                    tile_col = "#F6465D"
+                    tile_col = "#FF3B5C"
                 sector_groups.setdefault(sec, []).append(
                     {
                         "name": f"{r['ticker']}\n{pct1d:+.2f}%",
@@ -2678,9 +2686,20 @@ def index_page() -> None:
                         ui.label("Universe 1D% Market Map (GICS Sectors)").classes(
                             "text-xs font-semibold text-[#EAECEF]"
                         )
-                        ui.label("Finviz-style Sector Treemap").classes(
-                            "mono-num text-[10px] text-[#848E9C]"
-                        )
+                        with ui.row().classes("items-center gap-1.5"):
+                            for _leg_lbl, _leg_col in [
+                                ("-3%", "#FF3B5C"),
+                                ("-1.5%", "#D93048"),
+                                ("0%", "#2B3139"),
+                                ("+1.5%", "#0D7A52"),
+                                ("+3%+", "#00E676"),
+                            ]:
+                                ui.element("span").classes(
+                                    "w-2.5 h-2.5 rounded-sm inline-block"
+                                ).style(f"background:{_leg_col}")
+                                ui.label(_leg_lbl).classes(
+                                    "mono-num text-[9px] text-[#848E9C]"
+                                )
                     ui.echart(
                         {
                             "backgroundColor": "transparent",
@@ -2692,10 +2711,10 @@ def index_page() -> None:
                             "series": [
                                 {
                                     "type": "treemap",
-                                    "left": 4,
-                                    "right": 4,
-                                    "top": 6,
-                                    "bottom": 4,
+                                    "left": 2,
+                                    "right": 2,
+                                    "top": 4,
+                                    "bottom": 2,
                                     "roam": False,
                                     "nodeClick": False,
                                     "breadcrumb": {"show": False},
@@ -2704,6 +2723,8 @@ def index_page() -> None:
                                         "color": "#FFFFFF",
                                         "fontSize": 10,
                                         "fontFamily": "JetBrains Mono",
+                                        "textShadowBlur": 2,
+                                        "textShadowColor": "#000000",
                                     },
                                     "upperLabel": {
                                         "show": True,
@@ -2726,7 +2747,7 @@ def index_page() -> None:
                                 }
                             ],
                         }
-                    ).classes("w-full h-[240px]")
+                    ).classes("w-full h-[260px]")
 
                 with ui.column().classes(
                     "lg:col-span-4 bg-[#141820] border border-[#1E2430] rounded p-3 gap-2"
@@ -2786,7 +2807,7 @@ def index_page() -> None:
                                 "mono-num text-[11px] font-semibold text-[#F6465D]"
                             )
 
-            # Top visual analytics row: Sector Allocation Donut + Brier vs BT Return Scatter
+            # Institutional Sector 1D% Performance Bar + Brier vs BT Return Scatter
             sector_counts: Dict[str, int] = {}
             scatter_pts: List[Dict[str, Any]] = []
             for r in watchlist_rows:
@@ -2797,57 +2818,122 @@ def index_page() -> None:
                     {
                         "name": r["ticker"],
                         "value": [round(float(r.get("brier", 0.25)), 4), pnl],
-                        "itemStyle": {"color": "#10B981" if pnl >= 0 else "#EF4444"},
+                        "itemStyle": {
+                            "color": "#0ECB81" if pnl >= 0 else "#F6465D",
+                            "borderColor": "#0B0E11",
+                            "borderWidth": 1,
+                        },
                     }
                 )
+            sector_perf = sorted(
+                [
+                    (
+                        sec,
+                        round(sum(vals) / max(1, len(vals)), 2),
+                        len(vals),
+                    )
+                    for sec, vals in sector_pcts.items()
+                ],
+                key=lambda x: x[1],
+            )
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 gap-4"
+                "w-full grid grid-cols-1 lg:grid-cols-12 gap-3"
             ):
                 with ui.column().classes(
-                    "lg:col-span-5 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-1"
+                    "lg:col-span-5 bg-[#141820] border border-[#1E2430] rounded p-3 gap-1"
                 ):
-                    ui.label("Universe Sector Mix").classes(
-                        "text-xs font-semibold text-[#E6EDF3]"
-                    )
+                    with ui.row().classes("w-full items-center justify-between"):
+                        ui.label("GICS Sector 1D% Breadth").classes(
+                            "text-xs font-semibold text-[#EAECEF]"
+                        )
+                        ui.label("Avg 1D% · (Model Count)").classes(
+                            "mono-num text-[10px] text-[#848E9C]"
+                        )
                     ui.echart(
                         {
                             "backgroundColor": "transparent",
                             "tooltip": {
-                                "trigger": "item",
-                                "backgroundColor": "#0F131C",
-                                "borderColor": "#1E2430",
-                                "textStyle": {"color": "#E6EDF3", "fontSize": 11},
+                                "trigger": "axis",
+                                "axisPointer": {"type": "shadow"},
+                                "backgroundColor": "#141820",
+                                "borderColor": "#2B3139",
+                                "textStyle": {"color": "#EAECEF", "fontSize": 11},
+                            },
+                            "grid": {"left": 105, "right": 38, "top": 8, "bottom": 18},
+                            "xAxis": {
+                                "type": "value",
+                                "splitLine": {
+                                    "lineStyle": {"color": "rgba(255,255,255,0.04)"}
+                                },
+                                "axisLabel": {
+                                    "color": "#848E9C",
+                                    "fontSize": 9,
+                                    "formatter": "{value}%",
+                                },
+                            },
+                            "yAxis": {
+                                "type": "category",
+                                "data": [
+                                    f"{sec} ({cnt})" for sec, _, cnt in sector_perf
+                                ],
+                                "axisLine": {"lineStyle": {"color": "#2B3139"}},
+                                "axisLabel": {
+                                    "color": "#EAECEF",
+                                    "fontSize": 10,
+                                    "fontFamily": "JetBrains Mono",
+                                },
                             },
                             "series": [
                                 {
-                                    "type": "pie",
-                                    "radius": ["48%", "74%"],
-                                    "label": {"color": "#CBD5E1", "fontSize": 10},
+                                    "type": "bar",
+                                    "barWidth": 11,
+                                    "label": {
+                                        "show": True,
+                                        "position": "right",
+                                        "color": "#EAECEF",
+                                        "fontSize": 9,
+                                        "fontFamily": "JetBrains Mono",
+                                        "formatter": "{c}%",
+                                    },
                                     "data": [
-                                        {"name": k, "value": v}
-                                        for k, v in sorted(sector_counts.items())
+                                        {
+                                            "value": avg_p,
+                                            "itemStyle": {
+                                                "color": (
+                                                    "#0ECB81"
+                                                    if avg_p >= 0
+                                                    else "#F6465D"
+                                                ),
+                                                "borderRadius": 2,
+                                            },
+                                        }
+                                        for _, avg_p, _ in sector_perf
                                     ],
                                 }
                             ],
                         }
-                    ).classes("w-full h-[210px]")
+                    ).classes("w-full h-[220px]")
 
                 with ui.column().classes(
-                    "lg:col-span-7 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-1"
+                    "lg:col-span-7 bg-[#141820] border border-[#1E2430] rounded p-3 gap-1"
                 ):
-                    ui.label("OOF Brier Score vs. Backtest Net P&L ($)").classes(
-                        "text-xs font-semibold text-[#E6EDF3]"
-                    )
+                    with ui.row().classes("w-full items-center justify-between"):
+                        ui.label("OOF Brier Score vs. Backtest Net P&L ($)").classes(
+                            "text-xs font-semibold text-[#EAECEF]"
+                        )
+                        ui.label("Dashed = $0 Break-Even").classes(
+                            "mono-num text-[10px] text-[#848E9C]"
+                        )
                     ui.echart(
                         {
                             "backgroundColor": "transparent",
                             "tooltip": {
                                 "trigger": "item",
-                                "backgroundColor": "#0F131C",
-                                "borderColor": "#1E2430",
+                                "backgroundColor": "#141820",
+                                "borderColor": "#2B3139",
                                 "textStyle": {
-                                    "color": "#E6EDF3",
+                                    "color": "#EAECEF",
                                     "fontSize": 11,
                                     "fontFamily": "JetBrains Mono",
                                 },
@@ -2876,11 +2962,21 @@ def index_page() -> None:
                                 {
                                     "type": "scatter",
                                     "symbolSize": 9,
+                                    "markLine": {
+                                        "silent": True,
+                                        "symbol": "none",
+                                        "lineStyle": {
+                                            "color": "#475569",
+                                            "type": "dashed",
+                                            "width": 1,
+                                        },
+                                        "data": [{"yAxis": 0}],
+                                    },
                                     "data": scatter_pts,
                                 }
                             ],
                         }
-                    ).classes("w-full h-[210px]")
+                    ).classes("w-full h-[220px]")
 
             table_rows = [
                 {
@@ -2962,7 +3058,7 @@ def index_page() -> None:
                     pagination=15,
                 )
                 .props("dark flat bordered dense")
-                .classes("w-full bg-[#0F131C]")
+                .classes("w-full bg-[#141820]")
             )
 
             def _on_tbl_click(e: Any) -> None:
