@@ -80,20 +80,20 @@ TERMINAL_CSS = """
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-canvas: #0B0E11;
-    --bg-elevated: #141820;
-    --bg-hover: #1B202A;
-    --hairline: #1E2430;
-    --hairline-strong: #2B3139;
-    --text-primary: #EAECEF;
-    --text-muted: #848E9C;
-    --accent-bull: #0ECB81;
-    --accent-bear: #F6465D;
-    --accent-warn: #F0B90B;
-    --accent-info: #38BDF8;
+    --bg-canvas: #0D1017;
+    --bg-elevated: #131722;
+    --bg-hover: #1A1F2E;
+    --hairline: #242A38;
+    --hairline-strong: #31394D;
+    --text-primary: #E2E8F0;
+    --text-muted: #94A3B8;
+    --accent-bull: #00C076;
+    --accent-bear: #F23645;
+    --accent-warn: #F59E0B;
+    --accent-info: #4C82FB;
   }
   body, .q-page, .nicegui-content {
-    background: #0B0E11 !important;
+    background: #0D1017 !important;
     padding-bottom: 28px !important;
     color: var(--text-primary) !important;
     font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -106,7 +106,7 @@ TERMINAL_CSS = """
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2A3242;
+    background: #31394D;
     border-radius: 4px;
   }
   .mono-num {
@@ -121,7 +121,7 @@ TERMINAL_CSS = """
     background-color: var(--bg-hover);
   }
   .pill-track {
-    background: #12161F;
+    background: #131722;
     border: 1px solid var(--hairline);
     border-radius: 6px;
   }
@@ -179,7 +179,7 @@ TERMINAL_CSS = """
   .q-table__container {
     background-color: transparent !important;
     border: 1px solid var(--hairline) !important;
-    border-radius: 14px !important;
+    border-radius: 2px !important;
     box-shadow: none !important;
   }
   .q-table th {
@@ -191,28 +191,28 @@ TERMINAL_CSS = """
     word-break: break-word !important;
     font-size: 12.5px !important;
     line-height: 1.55 !important;
-    color: #CBD5E1 !important;
+    color: #E2E8F0 !important;
   }
   .md-viewer h1 {
     font-size: 16px !important;
     font-weight: 600 !important;
     line-height: 1.3 !important;
     margin: 0.4rem 0 0.5rem 0 !important;
-    color: #E6EDF3 !important;
+    color: #E2E8F0 !important;
   }
   .md-viewer h2 {
     font-size: 14px !important;
     font-weight: 600 !important;
     line-height: 1.35 !important;
     margin: 0.75rem 0 0.35rem 0 !important;
-    color: #38BDF8 !important;
+    color: #4C82FB !important;
   }
   .md-viewer h3 {
     font-size: 13px !important;
     font-weight: 600 !important;
     line-height: 1.35 !important;
     margin: 0.5rem 0 0.25rem 0 !important;
-    color: #E6EDF3 !important;
+    color: #E2E8F0 !important;
   }
   .md-viewer pre, .md-viewer code {
     white-space: pre-wrap !important;
@@ -313,7 +313,7 @@ def _build_sparkline_svg(closes: List[float]) -> str:
         x = round((i / n) * 42 + 1, 1)
         y = round(14 - ((val - lo) / span) * 12, 1)
         pts.append(f"{x},{y}")
-    color = "#10B981" if closes[-1] >= closes[0] else "#EF4444"
+    color = "#00C076" if closes[-1] >= closes[0] else "#F23645"
     return (
         '<svg width="44" height="16" viewBox="0 0 44 16" fill="none">'
         f'<polyline points="{" ".join(pts)}" stroke="{color}" '
@@ -420,7 +420,7 @@ def load_price_chart_figure(
         closes = df["Close"].astype(float).tolist()
 
         is_up = len(closes) >= 2 and closes[-1] >= closes[0]
-        line_hex = "#10B981" if is_up else "#EF4444"
+        line_hex = "#00C076" if is_up else "#F23645"
         fill_rgba = "rgba(16, 185, 129, 0.14)" if is_up else "rgba(239, 68, 68, 0.14)"
 
         if chart_mode == "candles":
@@ -432,10 +432,10 @@ def load_price_chart_figure(
                     low=lows,
                     close=closes,
                     name=ticker,
-                    increasing_line_color="#10B981",
-                    increasing_fillcolor="#10B981",
-                    decreasing_line_color="#EF4444",
-                    decreasing_fillcolor="#EF4444",
+                    increasing_line_color="#00C076",
+                    increasing_fillcolor="#00C076",
+                    decreasing_line_color="#F23645",
+                    decreasing_fillcolor="#F23645",
                 ),
                 row=1,
                 col=1,
@@ -461,7 +461,7 @@ def load_price_chart_figure(
                 y=df["SMA20"].astype(float).tolist(),
                 mode="lines",
                 name="SMA 20",
-                line={"color": "#38BDF8", "width": 1.3, "dash": "dot"},
+                line={"color": "#4C82FB", "width": 1.3, "dash": "dot"},
             ),
             row=1,
             col=1,
@@ -617,7 +617,7 @@ def load_benchmark_figure(bench: Dict[str, Any]) -> go.Figure:
                 marker_color=[
                     "rgba(148,163,184,0.35)",
                     "rgba(56,189,248,0.65)",
-                    "#10B981",
+                    "#00C076",
                 ],
                 text=[f" {r:+.1f}%  (SR {s:.2f})" for r, s in zip(returns, sharpes)],
                 textposition="outside",
@@ -654,7 +654,7 @@ def build_echart_price_options(
                 "text": f"No price bars for {ticker}",
                 "left": "center",
                 "top": "middle",
-                "textStyle": {"color": "#8B949E", "fontSize": 13},
+                "textStyle": {"color": "#94A3B8", "fontSize": 13},
             },
         }
 
@@ -722,7 +722,7 @@ def build_echart_price_options(
             "value": round(float(r["Volume"]), 0),
             "itemStyle": {
                 "color": (
-                    "rgba(16, 185, 129, 0.55)"
+                    "rgba(0, 192, 118, 0.55)"
                     if float(r["Close"]) >= float(r["Open"])
                     else "rgba(239, 68, 68, 0.55)"
                 )
@@ -734,7 +734,7 @@ def build_echart_price_options(
     last_c = float(view["Close"].iloc[-1])
     first_c = float(view["Close"].iloc[0])
     is_up = last_c >= first_c
-    line_col = "#10B981" if is_up else "#EF4444"
+    line_col = "#00C076" if is_up else "#F23645"
     grad_top = "rgba(16, 185, 129, 0.28)" if is_up else "rgba(239, 68, 68, 0.28)"
 
     tp_lvl = round(last_c + 2.5 * atr14_val, 2)
@@ -759,10 +759,10 @@ def build_echart_price_options(
             "data": dates,
             "gridIndex": 0,
             "boundaryGap": chart_mode == "candles",
-            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisLine": {"lineStyle": {"color": "#242A38"}},
             "axisLabel": {
                 "show": not show_rsi and False,
-                "color": "#8B949E",
+                "color": "#94A3B8",
                 "fontSize": 10,
             },
             "splitLine": {"show": False},
@@ -772,8 +772,8 @@ def build_echart_price_options(
             "data": dates,
             "gridIndex": 1,
             "boundaryGap": True,
-            "axisLine": {"lineStyle": {"color": "#1E2430"}},
-            "axisLabel": {"show": not show_rsi, "color": "#8B949E", "fontSize": 10},
+            "axisLine": {"lineStyle": {"color": "#242A38"}},
+            "axisLabel": {"show": not show_rsi, "color": "#94A3B8", "fontSize": 10},
             "splitLine": {"show": False},
         },
     ]
@@ -783,7 +783,7 @@ def build_echart_price_options(
             "gridIndex": 0,
             "position": "right",
             "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
-            "axisLabel": {"color": "#8B949E", "fontSize": 10, "formatter": "${value}"},
+            "axisLabel": {"color": "#94A3B8", "fontSize": 10, "formatter": "${value}"},
         },
         {
             "scale": True,
@@ -807,13 +807,13 @@ def build_echart_price_options(
             {
                 "yAxis": tp_lvl,
                 "lineStyle": {
-                    "color": "rgba(16, 185, 129, 0.55)",
+                    "color": "rgba(0, 192, 118, 0.55)",
                     "type": "dashed",
                     "width": 1,
                 },
                 "label": {
                     "formatter": f"TP +2.5 ATR ${tp_lvl:.2f}",
-                    "color": "#10B981",
+                    "color": "#00C076",
                 },
             },
             {
@@ -825,7 +825,7 @@ def build_echart_price_options(
                 },
                 "label": {
                     "formatter": f"SL -1.5 ATR ${sl_lvl:.2f}",
-                    "color": "#EF4444",
+                    "color": "#F23645",
                 },
             },
         ],
@@ -841,10 +841,10 @@ def build_echart_price_options(
                 "yAxisIndex": 0,
                 "data": ohlc,
                 "itemStyle": {
-                    "color": "#10B981",
-                    "color0": "#EF4444",
-                    "borderColor": "#10B981",
-                    "borderColor0": "#EF4444",
+                    "color": "#00C076",
+                    "color0": "#F23645",
+                    "borderColor": "#00C076",
+                    "borderColor0": "#F23645",
                 },
                 "markLine": mark_lines,
             }
@@ -886,7 +886,7 @@ def build_echart_price_options(
                 "yAxisIndex": 0,
                 "data": _ser_list(sma20),
                 "showSymbol": False,
-                "lineStyle": {"color": "#38BDF8", "width": 1.2, "type": "dotted"},
+                "lineStyle": {"color": "#4C82FB", "width": 1.2, "type": "dotted"},
             },
             {
                 "name": "SMA 50",
@@ -956,8 +956,8 @@ def build_echart_price_options(
                 "type": "category",
                 "data": dates,
                 "gridIndex": 2,
-                "axisLine": {"lineStyle": {"color": "#1E2430"}},
-                "axisLabel": {"color": "#8B949E", "fontSize": 10},
+                "axisLine": {"lineStyle": {"color": "#242A38"}},
+                "axisLabel": {"color": "#94A3B8", "fontSize": 10},
                 "splitLine": {"show": False},
             }
         )
@@ -969,7 +969,7 @@ def build_echart_price_options(
                 "gridIndex": 2,
                 "position": "right",
                 "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
-                "axisLabel": {"color": "#8B949E", "fontSize": 9},
+                "axisLabel": {"color": "#94A3B8", "fontSize": 9},
             }
         )
         series.append(
@@ -980,7 +980,7 @@ def build_echart_price_options(
                 "yAxisIndex": 2,
                 "data": _ser_list(rsi),
                 "showSymbol": False,
-                "lineStyle": {"color": "#38BDF8", "width": 1.4},
+                "lineStyle": {"color": "#4C82FB", "width": 1.4},
                 "markLine": {
                     "silent": True,
                     "symbol": ["none", "none"],
@@ -1014,10 +1014,10 @@ def build_echart_price_options(
                 "type": "cross",
                 "lineStyle": {"color": "rgba(56,189,248,0.45)"},
             },
-            "backgroundColor": "#0F131C",
-            "borderColor": "#1E2430",
+            "backgroundColor": "#131722",
+            "borderColor": "#242A38",
             "textStyle": {
-                "color": "#E6EDF3",
+                "color": "#E2E8F0",
                 "fontSize": 11,
                 "fontFamily": "JetBrains Mono",
             },
@@ -1026,7 +1026,7 @@ def build_echart_price_options(
         "legend": {
             "top": 0,
             "left": 12,
-            "textStyle": {"color": "#8B949E", "fontSize": 10},
+            "textStyle": {"color": "#94A3B8", "fontSize": 10},
             "itemWidth": 12,
             "itemHeight": 8,
         },
@@ -1046,8 +1046,8 @@ def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
     values: List[Dict[str, Any]] = []
     palette = [
         ("baseline_22", "22-Asset Baseline", "#475569"),
-        ("all_candidates", "52-Asset Sweep", "#38BDF8"),
-        ("canary_plus_winners", "36-Asset Champion", "#10B981"),
+        ("all_candidates", "52-Asset Sweep", "#4C82FB"),
+        ("canary_plus_winners", "36-Asset Champion", "#00C076"),
     ]
     for key, label, color in palette:
         if key in bench:
@@ -1067,10 +1067,10 @@ def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
         "tooltip": {
             "trigger": "axis",
             "axisPointer": {"type": "shadow"},
-            "backgroundColor": "#0F131C",
-            "borderColor": "#1E2430",
+            "backgroundColor": "#131722",
+            "borderColor": "#242A38",
             "textStyle": {
-                "color": "#E6EDF3",
+                "color": "#E2E8F0",
                 "fontSize": 11,
                 "fontFamily": "JetBrains Mono",
             },
@@ -1079,13 +1079,13 @@ def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
         "xAxis": {
             "type": "value",
             "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
-            "axisLabel": {"color": "#8B949E", "fontSize": 10, "formatter": "{value}%"},
+            "axisLabel": {"color": "#94A3B8", "fontSize": 10, "formatter": "{value}%"},
         },
         "yAxis": {
             "type": "category",
             "data": labels,
-            "axisLine": {"lineStyle": {"color": "#1E2430"}},
-            "axisLabel": {"color": "#E6EDF3", "fontSize": 11},
+            "axisLine": {"lineStyle": {"color": "#242A38"}},
+            "axisLabel": {"color": "#E2E8F0", "fontSize": 11},
         },
         "series": [
             {
@@ -1096,7 +1096,7 @@ def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
                 "label": {
                     "show": True,
                     "position": "right",
-                    "color": "#E6EDF3",
+                    "color": "#E2E8F0",
                     "fontSize": 11,
                     "fontFamily": "JetBrains Mono",
                     "formatter": "{c}%",
@@ -1120,10 +1120,10 @@ def build_echart_agent_radar_options(
     return {
         "backgroundColor": "transparent",
         "tooltip": {
-            "backgroundColor": "#0F131C",
-            "borderColor": "#1E2430",
+            "backgroundColor": "#131722",
+            "borderColor": "#242A38",
             "textStyle": {
-                "color": "#E6EDF3",
+                "color": "#E2E8F0",
                 "fontSize": 11,
                 "fontFamily": "JetBrains Mono",
             },
@@ -1132,12 +1132,12 @@ def build_echart_agent_radar_options(
             "indicator": [{"name": name, "max": 100} for name, _ in axes],
             "radius": "64%",
             "splitNumber": 4,
-            "axisName": {"color": "#8B949E", "fontSize": 10},
-            "splitLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisName": {"color": "#94A3B8", "fontSize": 10},
+            "splitLine": {"lineStyle": {"color": "#242A38"}},
             "splitArea": {
                 "areaStyle": {"color": ["rgba(18,22,31,0.4)", "rgba(11,14,20,0.4)"]}
             },
-            "axisLine": {"lineStyle": {"color": "#1E2430"}},
+            "axisLine": {"lineStyle": {"color": "#242A38"}},
         },
         "series": [
             {
@@ -1148,9 +1148,9 @@ def build_echart_agent_radar_options(
                         "name": "Committee Conviction",
                         "symbol": "circle",
                         "symbolSize": 5,
-                        "lineStyle": {"color": "#10B981", "width": 2},
-                        "itemStyle": {"color": "#10B981"},
-                        "areaStyle": {"color": "rgba(16, 185, 129, 0.22)"},
+                        "lineStyle": {"color": "#00C076", "width": 2},
+                        "itemStyle": {"color": "#00C076"},
+                        "areaStyle": {"color": "rgba(0, 192, 118, 0.22)"},
                     }
                 ],
             }
@@ -1169,10 +1169,10 @@ def build_echart_equity_options(telemetry: Dict[str, Any]) -> Dict[str, Any]:
         "backgroundColor": "transparent",
         "tooltip": {
             "trigger": "axis",
-            "backgroundColor": "#0F131C",
-            "borderColor": "#1E2430",
+            "backgroundColor": "#131722",
+            "borderColor": "#242A38",
             "textStyle": {
-                "color": "#E6EDF3",
+                "color": "#E2E8F0",
                 "fontSize": 11,
                 "fontFamily": "JetBrains Mono",
             },
@@ -1181,14 +1181,14 @@ def build_echart_equity_options(telemetry: Dict[str, Any]) -> Dict[str, Any]:
         "xAxis": {
             "type": "category",
             "data": dates,
-            "axisLine": {"lineStyle": {"color": "#1E2430"}},
-            "axisLabel": {"color": "#8B949E", "fontSize": 10},
+            "axisLine": {"lineStyle": {"color": "#242A38"}},
+            "axisLabel": {"color": "#94A3B8", "fontSize": 10},
         },
         "yAxis": {
             "type": "value",
             "scale": True,
             "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.04)"}},
-            "axisLabel": {"color": "#8B949E", "fontSize": 10, "formatter": "${value}"},
+            "axisLabel": {"color": "#94A3B8", "fontSize": 10, "formatter": "${value}"},
         },
         "series": [
             {
@@ -1196,7 +1196,7 @@ def build_echart_equity_options(telemetry: Dict[str, Any]) -> Dict[str, Any]:
                 "type": "line",
                 "data": equities,
                 "smooth": 0.2,
-                "lineStyle": {"color": "#10B981", "width": 2},
+                "lineStyle": {"color": "#00C076", "width": 2},
                 "areaStyle": {
                     "color": {
                         "type": "linear",
@@ -1205,7 +1205,7 @@ def build_echart_equity_options(telemetry: Dict[str, Any]) -> Dict[str, Any]:
                         "x2": 0,
                         "y2": 1,
                         "colorStops": [
-                            {"offset": 0, "color": "rgba(16, 185, 129, 0.25)"},
+                            {"offset": 0, "color": "rgba(0, 192, 118, 0.25)"},
                             {"offset": 1, "color": "rgba(11, 14, 20, 0.0)"},
                         ],
                     }
@@ -1597,12 +1597,12 @@ def index_page() -> None:
     ui.dark_mode().enable()
     ui.add_head_html(TERMINAL_CSS)
     ui.colors(
-        primary="#10B981",
-        secondary="#38BDF8",
+        primary="#00C076",
+        secondary="#4C82FB",
         accent="#6366F1",
         dark="#090B10",
-        positive="#10B981",
-        negative="#EF4444",
+        positive="#00C076",
+        negative="#F23645",
         warning="#F59E0B",
     )
 
@@ -1635,25 +1635,25 @@ def index_page() -> None:
     # --- 1. SEAMLESS TOP NAVIGATION BAR ---
     nav_buttons: Dict[str, Any] = {}
     with ui.header(elevated=False).classes(
-        "bg-[#0B0E14] border-b border-[#1E2430] px-5 py-2 flex flex-nowrap items-center justify-between gap-4"
+        "bg-[#0D1017] border-b border-[#242A38] px-5 py-2 flex flex-nowrap items-center justify-between gap-4"
     ):
         with ui.row().classes("items-center gap-3 flex-nowrap shrink-0"):
             ui.label("Sentilyze").classes(
-                "text-sm font-semibold tracking-tight text-[#E6EDF3]"
+                "text-sm font-semibold tracking-tight text-[#E2E8F0]"
             )
             sess_name = session.get("status", "UNKNOWN")
             sess_time = session.get("time_edt", "")
             sess_color = (
-                "text-[#10B981]"
+                "text-[#00C076]"
                 if sess_name == "REGULAR_MARKET_OPEN"
                 else (
-                    "text-[#38BDF8]"
+                    "text-[#4C82FB]"
                     if sess_name in {"PRE_MARKET", "AFTER_HOURS"}
-                    else "text-[#8B949E]"
+                    else "text-[#94A3B8]"
                 )
             )
             with ui.row().classes(
-                "items-center gap-1.5 px-2 py-0.5 rounded bg-[#12161F] border border-[#1E2430] flex-nowrap"
+                "items-center gap-1.5 px-2 py-0.5 rounded bg-[#131722] border border-[#242A38] flex-nowrap"
             ):
                 ui.label("●").classes(f"mono-num text-[9px] {sess_color} live-dot")
                 short_sess = (
@@ -1692,16 +1692,16 @@ def index_page() -> None:
                     else f"SPY ${regime['close']:.2f} < ${regime['sma200']:.2f} · Bear"
                 )
                 reg_cls = (
-                    "text-[#10B981] bg-[#12161F] border-[#10B981]/40"
+                    "text-[#00C076] bg-[#131722] border-[#00C076]/40"
                     if regime["bull"]
-                    else "text-[#F59E0B] bg-[#12161F] border-[#F59E0B]/40"
+                    else "text-[#F59E0B] bg-[#131722] border-[#F59E0B]/40"
                 )
                 ui.label(reg_text).classes(
                     f"mono-num text-[11px] px-2 py-0.5 rounded border {reg_cls} whitespace-nowrap"
                 )
 
-        with ui.row().classes("items-center gap-1.5 flex-nowrap shrink-0"):
-            with ui.row().classes("pill-track p-0.5 items-center gap-0.5 flex-nowrap"):
+        with ui.row().classes("items-center gap-2 flex-nowrap shrink-0"):
+            with ui.row().classes("items-center gap-1 flex-nowrap"):
                 for key, label in [
                     ("terminal", "Workspace"),
                     ("universe", f"Universe ({len(watchlist_rows)})"),
@@ -1719,40 +1719,50 @@ def index_page() -> None:
                 "flat dense round size=sm color=secondary"
             )
 
-    # --- 2. CONTINUOUS LIVE MARQUEE TAPE ---
-    strip_tickers = [
-        "SPY",
-        "NVDA",
-        "AAPL",
-        "MSFT",
-        "MRK",
-        "ANET",
-        "AMD",
-        "GLD",
-        "BTC-USD",
-        "ETH-USD",
-        "SOL-USD",
-    ]
-    tape_snapshots = [(st_t, load_ticker_snapshot(st_t)) for st_t in strip_tickers]
+    # --- 2. STATIC SCANNABLE 6-INDEX MACRO PULSE STRIP (STOCKANALYSIS / YAHOO STYLE) ---
+    pulse_tickers = ["SPY", "NVDA", "GLD", "BTC-USD", "ETH-USD", "SOL-USD"]
+    pulse_snapshots = [(st_t, load_ticker_snapshot(st_t)) for st_t in pulse_tickers]
     with ui.element("div").classes(
-        "w-full border-b border-white/[0.06] py-1.5 overflow-hidden ticker-viewport"
+        "w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b border-[#242A38] bg-[#0D1017]"
     ):
-        with ui.element("div").classes("ticker-track items-center gap-7 px-4"):
-            for _pass in range(2):
-                for st_t, snap in tape_snapshots:
-                    c_cls = (
-                        "text-[#10B981]" if snap["pct_1d"] >= 0 else "text-[#EF4444]"
+        for idx_i, (st_t, snap) in enumerate(pulse_snapshots):
+            is_pos = snap["pct_1d"] >= 0
+            c_cls = "text-[#00C076]" if is_pos else "text-[#F23645]"
+            bg_tint = (
+                "bg-[#00C076]/10 text-[#00C076]"
+                if is_pos
+                else "bg-[#F23645]/10 text-[#F23645]"
+            )
+            b_r = (
+                "border-r border-[#242A38]" if idx_i < len(pulse_snapshots) - 1 else ""
+            )
+            sp_svg = snap.get("spark_svg", "")
+            with (
+                ui.row()
+                .classes(
+                    f"items-center justify-between flex-nowrap px-3 py-1.5 {b_r} hover:bg-[#131722] cursor-pointer transition-colors"
+                )
+                .on(
+                    "click",
+                    lambda _, tk=st_t: (
+                        state.__setitem__("ticker", tk),
+                        switch_view("terminal"),
+                    ),
+                )
+            ):
+                with ui.column().classes("gap-0"):
+                    ui.label(st_t).classes(
+                        "mono-num text-[11px] font-semibold text-[#E2E8F0] leading-tight"
                     )
-                    with ui.row().classes("items-center gap-1.5 shrink-0 flex-nowrap"):
-                        ui.label(st_t).classes(
-                            "mono-num text-[11px] font-semibold text-[#F0F4F8]"
-                        )
-                        ui.label(f"${snap['close']:,.2f}").classes(
-                            "mono-num text-[11px] text-[#8B949E]"
-                        )
-                        ui.label(f"{snap['pct_1d']:+.2f}%").classes(
-                            f"mono-num text-[11px] font-medium {c_cls}"
-                        )
+                    ui.label(f"${snap['close']:,.2f}").classes(
+                        "mono-num text-[10px] text-[#94A3B8] leading-tight"
+                    )
+                with ui.row().classes("items-center gap-1.5"):
+                    if sp_svg:
+                        ui.html(sp_svg, sanitize=False)
+                    ui.label(f"{snap['pct_1d']:+.2f}%").classes(
+                        f"mono-num text-[10px] font-semibold px-1.5 py-0.5 rounded-sm {bg_tint}"
+                    )
 
     # --- 3. KEYBOARD SHORTCUTS (/ TO SEARCH, ESC TO CLEAR) ---
     watchlist_refresh_cb: Dict[str, Any] = {"fn": None}
@@ -1792,11 +1802,11 @@ def index_page() -> None:
         for k, btn in nav_buttons.items():
             if k == target:
                 btn.classes(
-                    replace="btn-tactile text-xs px-3 py-1 rounded bg-[#1E2430] text-[#E6EDF3] font-medium whitespace-nowrap"
+                    replace="btn-tactile text-xs px-2.5 py-1.5 rounded-none border-b-2 border-[#4C82FB] text-[#E2E8F0] font-semibold whitespace-nowrap"
                 )
             else:
                 btn.classes(
-                    replace="btn-tactile text-xs px-3 py-1 rounded text-[#8B949E] hover:text-[#E6EDF3] whitespace-nowrap"
+                    replace="btn-tactile text-xs px-2.5 py-1.5 rounded-none border-b-2 border-transparent text-[#94A3B8] hover:text-[#E2E8F0] whitespace-nowrap"
                 )
         render_active_view()
 
@@ -1818,29 +1828,29 @@ def index_page() -> None:
 
     def _render_fluid_workspace() -> None:
         with ui.row().classes(
-            "w-full bg-[#0F131C] border-b border-[#1E2430] px-5 py-1.5 items-center justify-between gap-4 flex-wrap"
+            "w-full bg-[#131722] border-b border-[#242A38] px-5 py-1.5 items-center justify-between gap-4 flex-wrap"
         ):
             with ui.row().classes("items-center gap-5 flex-wrap"):
                 for p_lbl, p_val, p_col in [
                     (
                         "Canary Equity",
                         f"${telemetry['total_equity']:,.2f}",
-                        "text-[#E6EDF3]",
+                        "text-[#E2E8F0]",
                     ),
-                    ("Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
+                    ("Cash", f"${telemetry['cash']:,.2f}", "text-[#4C82FB]"),
                     (
                         "Net P&L",
                         f"${telemetry['net_realized_pnl']:+,.2f}",
                         (
-                            "text-[#10B981]"
+                            "text-[#00C076]"
                             if telemetry["net_realized_pnl"] >= 0
-                            else "text-[#EF4444]"
+                            else "text-[#F23645]"
                         ),
                     ),
                     (
                         "Max DD",
                         f"{float(telemetry.get('gates', {}).get('max_drawdown_pct', telemetry.get('max_drawdown_pct', 0.0))):.1f}%",
-                        "text-[#E6EDF3]",
+                        "text-[#E2E8F0]",
                     ),
                     (
                         "Mode",
@@ -1849,11 +1859,11 @@ def index_page() -> None:
                             if regime.get("bull")
                             else "Adaptive Bear (30% Cap)"
                         ),
-                        "text-[#10B981]" if regime.get("bull") else "text-[#F59E0B]",
+                        "text-[#00C076]" if regime.get("bull") else "text-[#F59E0B]",
                     ),
                 ]:
                     with ui.row().classes("items-center gap-1.5"):
-                        ui.label(p_lbl).classes("text-[11px] text-[#848E9C]")
+                        ui.label(p_lbl).classes("text-[11px] text-[#94A3B8]")
                         ui.label(p_val).classes(
                             f"mono-num text-[11px] font-semibold {p_col}"
                         )
@@ -1865,19 +1875,19 @@ def index_page() -> None:
             _adv_w = round((_adv_cnt / max(1, len(watchlist_rows))) * 100.0, 1)
             with ui.row().classes("items-center gap-2 shrink-0"):
                 ui.label("Breadth").classes(
-                    "text-[10px] uppercase tracking-wider text-[#848E9C]"
+                    "text-[10px] uppercase tracking-wider text-[#94A3B8]"
                 )
                 ui.label(f"{_adv_cnt} UP").classes(
-                    "mono-num text-[10px] font-semibold text-[#0ECB81]"
+                    "mono-num text-[10px] font-semibold text-[#00C076]"
                 )
                 with ui.element("div").classes(
-                    "w-20 h-1.5 rounded-full bg-[#F6465D]/70 overflow-hidden flex"
+                    "w-20 h-1.5 rounded-full bg-[#F23645]/70 overflow-hidden flex"
                 ):
-                    ui.element("div").classes("h-full bg-[#0ECB81]").style(
+                    ui.element("div").classes("h-full bg-[#00C076]").style(
                         f"width: {_adv_w}%"
                     )
                 ui.label(f"{_dec_cnt} DN").classes(
-                    "mono-num text-[10px] font-semibold text-[#F6465D]"
+                    "mono-num text-[10px] font-semibold text-[#F23645]"
                 )
             ui.label("/ Search · C Candles · 1–6 Views").classes(
                 "mono-num text-[10px] text-[#64748B] hidden md:block"
@@ -1888,7 +1898,7 @@ def index_page() -> None:
         ):
             # === LEFT RAIL (2 cols): COMPACT WATCHLIST + SPARKLINES ===
             with ui.element("div").classes(
-                "lg:col-span-2 border-r border-[#1E2430] flex flex-col px-2 py-2.5 gap-2"
+                "lg:col-span-2 border-r border-[#242A38] flex flex-col px-2 py-2.5 gap-2"
             ):
                 with ui.column().classes("w-full gap-1.5"):
                     search_inp = (
@@ -1898,7 +1908,7 @@ def index_page() -> None:
                         )
                         .props("dense borderless clearable")
                         .classes(
-                            "text-xs w-full bg-[#12161F] border border-[#1E2430] rounded px-2.5 py-0.5"
+                            "text-xs w-full bg-[#131722] border border-[#242A38] rounded px-2.5 py-0.5"
                         )
                     )
                     state["search_ref"] = search_inp
@@ -1910,7 +1920,7 @@ def index_page() -> None:
                         )
                         .props("dense borderless options-dense")
                         .classes(
-                            "mono-num text-[11px] w-full bg-[#12161F] border border-[#1E2430] rounded px-2"
+                            "mono-num text-[11px] w-full bg-[#131722] border border-[#242A38] rounded px-2"
                         )
                     )
 
@@ -1933,7 +1943,7 @@ def index_page() -> None:
                             ):
                                 ui.label(
                                     f"Showing {len(filtered)} of {len(watchlist_rows)}"
-                                ).classes("mono-num text-[10px] text-[#8B949E]")
+                                ).classes("mono-num text-[10px] text-[#94A3B8]")
                                 ui.button(
                                     "Reset Filter",
                                     on_click=lambda: (
@@ -1944,39 +1954,52 @@ def index_page() -> None:
                                         populate_watchlist(),
                                     ),
                                 ).props("flat dense no-caps").classes(
-                                    "mono-num text-[10px] text-[#38BDF8] px-1.5"
+                                    "mono-num text-[10px] text-[#4C82FB] px-1.5"
                                 )
                         for r in filtered:
                             is_active = r["ticker"] == state["ticker"]
                             row_cls = (
-                                "bg-[#12161F] border-l-2 border-[#10B981]"
+                                "bg-[#131722] border-l-2 border-[#00C076]"
                                 if is_active
-                                else "hover:bg-[#12161F]/70 border-l-2 border-transparent"
+                                else "hover:bg-[#131722]/70 border-l-2 border-transparent"
                             )
                             is_up = r["pct_1d"] >= 0
-                            pct_cls = "text-[#10B981]" if is_up else "text-[#EF4444]"
+                            pct_cls = "text-[#00C076]" if is_up else "text-[#F23645]"
+                            depth_w = min(
+                                100, max(8, int(abs(float(r["pct_1d"])) * 18))
+                            )
+                            depth_bg = (
+                                "rgba(0, 192, 118, 0.12)"
+                                if is_up
+                                else "rgba(242, 54, 69, 0.12)"
+                            )
                             with (
                                 ui.row()
                                 .classes(
-                                    f"w-full items-center justify-between px-2 py-1.5 ruled-row cursor-pointer {row_cls}"
+                                    f"relative overflow-hidden w-full items-center justify-between flex-nowrap gap-1 px-2 py-1 ruled-row cursor-pointer {row_cls}"
                                 )
                                 .on("click", lambda t=r["ticker"]: select_ticker(t))
                             ):
-                                with ui.column().classes("gap-0"):
+                                ui.element("div").classes(
+                                    "absolute right-0 top-0 bottom-0 pointer-events-none"
+                                ).style(f"width: {depth_w}%; background: {depth_bg};")
+                                with ui.column().classes("gap-0 z-10 shrink-0"):
                                     ui.label(r["ticker"]).classes(
-                                        "mono-num text-xs font-semibold text-[#E6EDF3]"
+                                        "mono-num text-[11px] font-semibold text-[#E2E8F0] leading-tight"
                                     )
                                     ui.label(r["sector"][:8]).classes(
-                                        "text-[9px] text-[#64748B]"
+                                        "text-[9px] text-[#64748B] leading-tight"
                                     )
-                                with ui.row().classes("items-center gap-1.5"):
+                                with ui.row().classes(
+                                    "items-center gap-1 flex-nowrap z-10 shrink-0"
+                                ):
                                     ui.html(r["spark_svg"], sanitize=False)
                                     with ui.column().classes("items-end gap-0"):
                                         ui.label(f"${r['close']:,.2f}").classes(
-                                            "mono-num text-[11px] font-medium text-[#E6EDF3]"
+                                            "mono-num text-[11px] font-medium text-[#E2E8F0] leading-tight"
                                         )
                                         ui.label(f"{r['pct_1d']:+.2f}%").classes(
-                                            f"mono-num text-[10px] font-medium {pct_cls}"
+                                            f"mono-num text-[10px] font-semibold leading-tight {pct_cls}"
                                         )
 
                 watchlist_refresh_cb["fn"] = populate_watchlist
@@ -1996,7 +2019,7 @@ def index_page() -> None:
 
             # === CENTER CANVAS (7 cols): HERO + CHART + INDICATORS + BENCHMARK ===
             with ui.element("div").classes(
-                "lg:col-span-7 border-r border-[#1E2430] flex flex-col px-5 py-3.5 gap-3"
+                "lg:col-span-7 border-r border-[#242A38] flex flex-col px-5 py-3.5 gap-3"
             ):
                 chart_stage = ui.column().classes("w-full gap-2 animate-enter")
 
@@ -2019,144 +2042,137 @@ def index_page() -> None:
                     pct_val = float(meta.get("pct_1d", 0.0))
                     is_up = pct_val >= 0
                     pill_cls = (
-                        "bg-[#10B981]/15 text-[#10B981]"
+                        "bg-[#00C076]/15 text-[#00C076]"
                         if is_up
-                        else "bg-[#EF4444]/15 text-[#EF4444]"
+                        else "bg-[#F23645]/15 text-[#F23645]"
                     )
                     with chart_stage:
                         with ui.row().classes(
-                            "w-full items-start justify-between flex-nowrap"
+                            "w-full items-baseline justify-between flex-wrap gap-2"
                         ):
-                            with ui.column().classes("gap-0.5"):
-                                with ui.row().classes("items-center gap-2"):
-                                    ui.label(meta.get("name", t)).classes(
-                                        "text-xs font-medium text-[#8B949E]"
-                                    )
-                                    ui.label(meta.get("sector", "")).classes(
-                                        "mono-num text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-[#38BDF8]"
-                                    )
-                                with ui.row().classes("items-baseline gap-3"):
-                                    ui.label(f"${meta.get('close', 0.0):,.2f}").classes(
-                                        "mono-num text-3xl font-semibold tracking-tight text-[#F0F4F8]"
-                                    )
-                                    ui.label(f"{pct_val:+.2f}% today").classes(
-                                        f"mono-num text-xs font-medium px-2.5 py-0.5 rounded-full {pill_cls}"
-                                    )
+                            with ui.row().classes("items-baseline gap-2.5 flex-wrap"):
+                                ui.label(t).classes(
+                                    "mono-num text-xl font-bold tracking-tight text-[#E2E8F0]"
+                                )
+                                ui.label(meta.get("name", t)).classes(
+                                    "text-xs font-medium text-[#94A3B8]"
+                                )
+                                ui.label(meta.get("sector", "")).classes(
+                                    "mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[#1A1F2E] border border-[#242A38] text-[#4C82FB]"
+                                )
+                            with ui.row().classes("items-baseline gap-2.5"):
+                                ui.label(f"${meta.get('close', 0.0):,.2f}").classes(
+                                    "mono-num text-2xl font-semibold tracking-tight text-[#E2E8F0]"
+                                )
+                                ui.label(f"{pct_val:+.2f}% today").classes(
+                                    f"mono-num text-xs font-semibold px-2 py-0.5 rounded-[3px] {pill_cls}"
+                                )
 
-                            with ui.column().classes("items-end gap-1.5"):
-                                with ui.row().classes("items-center gap-1.5"):
-                                    # Indicator Pills (BB, VWAP, RSI 14)
-                                    with ui.row().classes(
-                                        "pill-track p-0.5 items-center gap-0.5"
-                                    ):
-                                        for ind_key, ind_lbl in [
-                                            ("show_bb", "BB"),
-                                            ("show_vwap", "VWAP"),
-                                            ("show_rsi", "RSI"),
-                                        ]:
-                                            active_i = state[ind_key]
-                                            i_cls = (
-                                                "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full bg-[#38BDF8]/20 text-[#38BDF8] font-medium"
-                                                if active_i
-                                                else "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
-                                            )
-                                            ui.button(
-                                                ind_lbl,
-                                                on_click=lambda k=ind_key: toggle_indicator(
-                                                    k
-                                                ),
-                                            ).props("flat dense no-caps").classes(i_cls)
-
-                                    # Area / Candles Switcher
-                                    with ui.row().classes(
-                                        "pill-track p-0.5 items-center gap-0.5"
-                                    ):
-                                        for m_key, m_lbl in [
-                                            ("area", "Area"),
-                                            ("candles", "Candles"),
-                                        ]:
-                                            active_m = state["chart_mode"] == m_key
-                                            m_cls = (
-                                                "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.12] text-[#F0F4F8] font-medium"
-                                                if active_m
-                                                else "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
-                                            )
-                                            ui.button(
-                                                m_lbl,
-                                                on_click=lambda m=m_key: set_chart_mode(
-                                                    m
-                                                ),
-                                            ).props("flat dense no-caps").classes(m_cls)
-
-                                with ui.row().classes(
-                                    "pill-track p-0.5 items-center gap-0.5"
-                                ):
-                                    for d_lbl, d_val in [
-                                        ("1M", 22),
-                                        ("3M", 65),
-                                        ("6M", 130),
-                                        ("1Y", 252),
-                                        ("MAX", 0),
-                                    ]:
-                                        active_tf = state["lookback"] == d_val
-                                        tf_cls = (
-                                            "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full bg-white/[0.12] text-[#F0F4F8] font-medium"
-                                            if active_tf
-                                            else "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full text-[#8B949E] hover:text-[#F0F4F8]"
-                                        )
-                                        ui.button(
-                                            d_lbl,
-                                            on_click=lambda d=d_val: set_lookback(d),
-                                        ).props("flat dense no-caps").classes(tf_cls)
-
-                        with ui.element("div").classes(
-                            "w-full grid grid-cols-2 sm:grid-cols-4 gap-2 py-1"
+                        # Single TradingView-style horizontal chart toolbar
+                        with ui.row().classes(
+                            "w-full items-center justify-between border-y border-[#242A38] bg-[#131722] px-2.5 py-1 flex-wrap gap-2"
                         ):
-                            og_ok = bool(meta.get("overfit_ok", True))
-                            og_gap = float(meta.get("overfit_gap", 0.0))
-                            for k_lbl, k_val, k_col in [
-                                (
-                                    "OOF Brier / ECE",
-                                    f"{meta.get('brier', 0.0):.4f} / {meta.get('ece', 0.0):.4f}",
-                                    "text-[#E6EDF3]",
-                                ),
-                                (
-                                    "Overfit Guard",
-                                    f"{'PASS' if og_ok else 'FLAG'} ({og_gap:+.3f})",
-                                    "text-[#10B981]" if og_ok else "text-[#EF4444]",
-                                ),
-                                (
-                                    "Platt Slope A",
-                                    f"{meta.get('slope_a', 0.0):.3f}",
-                                    "text-[#38BDF8]",
-                                ),
-                                (
-                                    "BT Net PnL / WR",
-                                    f"${meta.get('bt_pnl', 0.0):+,.0f} ({meta.get('bt_wr', 0.0):.0f}%)",
+                            with ui.row().classes("items-center gap-1"):
+                                for d_lbl, d_val in [
+                                    ("1M", 22),
+                                    ("3M", 65),
+                                    ("6M", 130),
+                                    ("1Y", 252),
+                                    ("MAX", 0),
+                                ]:
+                                    active_tf = state["lookback"] == d_val
+                                    tf_cls = (
+                                        "btn-tactile mono-num text-[11px] px-2 py-0.5 rounded-[3px] bg-[#4C82FB]/20 text-[#4C82FB] font-semibold"
+                                        if active_tf
+                                        else "btn-tactile mono-num text-[11px] px-2 py-0.5 rounded-[3px] text-[#94A3B8] hover:text-[#E2E8F0]"
+                                    )
+                                    ui.button(
+                                        d_lbl,
+                                        on_click=lambda d=d_val: set_lookback(d),
+                                    ).props("flat dense no-caps").classes(tf_cls)
+
+                            with ui.row().classes("items-center gap-1"):
+                                for m_key, m_lbl in [
+                                    ("area", "Area"),
+                                    ("candles", "Candles"),
+                                ]:
+                                    active_m = state["chart_mode"] == m_key
+                                    m_cls = (
+                                        "btn-tactile text-[11px] px-2 py-0.5 rounded-[3px] bg-[#1A1F2E] border border-[#31394D] text-[#E2E8F0] font-medium"
+                                        if active_m
+                                        else "btn-tactile text-[11px] px-2 py-0.5 rounded-[3px] text-[#94A3B8] hover:text-[#E2E8F0]"
+                                    )
+                                    ui.button(
+                                        m_lbl,
+                                        on_click=lambda m=m_key: set_chart_mode(m),
+                                    ).props("flat dense no-caps").classes(m_cls)
+                                ui.element("span").classes(
+                                    "w-[1px] h-3.5 bg-[#242A38] mx-1 inline-block"
+                                )
+                                for ind_key, ind_lbl in [
+                                    ("show_bb", "BB"),
+                                    ("show_vwap", "VWAP"),
+                                    ("show_rsi", "RSI"),
+                                ]:
+                                    active_i = state[ind_key]
+                                    i_cls = (
+                                        "btn-tactile mono-num text-[11px] px-2 py-0.5 rounded-[3px] bg-[#4C82FB]/20 text-[#4C82FB] font-semibold"
+                                        if active_i
+                                        else "btn-tactile mono-num text-[11px] px-2 py-0.5 rounded-[3px] text-[#94A3B8] hover:text-[#E2E8F0]"
+                                    )
+                                    ui.button(
+                                        ind_lbl,
+                                        on_click=lambda k=ind_key: toggle_indicator(k),
+                                    ).props("flat dense no-caps").classes(i_cls)
+
+                        # Compact inline telemetry strip (replaces 4 bulky rounded boxes)
+                        og_ok = bool(meta.get("overfit_ok", True))
+                        og_gap = float(meta.get("overfit_gap", 0.0))
+                        with ui.row().classes(
+                            "w-full items-center justify-between border-b border-[#242A38] py-1 px-0.5 flex-wrap gap-3"
+                        ):
+                            with ui.row().classes("items-center gap-4 flex-wrap"):
+                                for k_lbl, k_val, k_col in [
                                     (
-                                        "text-[#10B981]"
-                                        if meta.get("bt_pnl", 0.0) >= 0
-                                        else "text-[#EF4444]"
+                                        "OOF Brier / ECE",
+                                        f"{meta.get('brier', 0.0):.4f} / {meta.get('ece', 0.0):.4f}",
+                                        "text-[#E2E8F0]",
                                     ),
-                                ),
-                            ]:
-                                with ui.column().classes(
-                                    "bg-[#0F131C] border border-[#1E2430] rounded px-3 py-2 gap-0.5"
-                                ):
-                                    ui.label(k_lbl).classes(
-                                        "text-[11px] text-[#8B949E]"
-                                    )
-                                    ui.label(k_val).classes(
-                                        f"mono-num text-xs font-semibold {k_col}"
-                                    )
+                                    (
+                                        "Overfit Guard",
+                                        f"{'PASS' if og_ok else 'FLAG'} ({og_gap:+.3f})",
+                                        "text-[#00C076]" if og_ok else "text-[#F23645]",
+                                    ),
+                                    (
+                                        "Platt A",
+                                        f"{meta.get('slope_a', 0.0):.3f}",
+                                        "text-[#4C82FB]",
+                                    ),
+                                    (
+                                        "BT Net PnL / WR",
+                                        f"${meta.get('bt_pnl', 0.0):+,.0f} ({meta.get('bt_wr', 0.0):.0f}%)",
+                                        (
+                                            "text-[#00C076]"
+                                            if meta.get("bt_pnl", 0.0) >= 0
+                                            else "text-[#F23645]"
+                                        ),
+                                    ),
+                                ]:
+                                    with ui.row().classes("items-center gap-1.5"):
+                                        ui.label(k_lbl).classes(
+                                            "text-[11px] text-[#94A3B8]"
+                                        )
+                                        ui.label(k_val).classes(
+                                            f"mono-num text-[11px] font-semibold {k_col}"
+                                        )
 
-                        ui.label(
-                            f"{t}  ·  O ${meta.get('open', 0.0):,.2f}   "
-                            f"H ${meta.get('high', 0.0):,.2f}   "
-                            f"L ${meta.get('low', 0.0):,.2f}   "
-                            f"VOL {meta.get('volume', 0.0):,.0f}   "
-                            f"BAR {meta.get('date', 'N/A')}"
-                        ).classes("mono-num text-[11px] text-[#8B949E]")
+                            ui.label(
+                                f"O ${meta.get('open', 0.0):,.2f} · "
+                                f"H ${meta.get('high', 0.0):,.2f} · "
+                                f"L ${meta.get('low', 0.0):,.2f} · "
+                                f"V {meta.get('volume', 0.0):,.0f} · "
+                                f"{meta.get('date', 'N/A')}"
+                            ).classes("mono-num text-[10px] text-[#64748B]")
 
                         e_opts = build_echart_price_options(
                             t,
@@ -2166,20 +2182,20 @@ def index_page() -> None:
                             show_rsi=state["show_rsi"],
                             show_vwap=state["show_vwap"],
                         )
-                        ui.echart(e_opts).classes("w-full h-[390px]")
+                        ui.echart(e_opts).classes("w-full h-[430px]")
 
-                with ui.column().classes("w-full pt-3 border-t border-[#1E2430] gap-1"):
+                with ui.column().classes("w-full pt-3 border-t border-[#242A38] gap-1"):
                     champ = bench.get("canary_plus_winners", {})
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("Expansion Benchmark (2022–2026)").classes(
-                            "text-xs font-semibold text-[#E6EDF3]"
+                            "text-xs font-semibold text-[#E2E8F0]"
                         )
                         ui.label(
                             f"36-Asset Champion  +${champ.get('net_pnl', 0.0):,.2f} "
                             f"({champ.get('total_return_pct', 0.0):+.2f}%)  ·  "
                             f"Sharpe {champ.get('sharpe_ratio', 0.0):.2f}  ·  "
                             f"MaxDD {champ.get('max_drawdown_pct', 0.0):.2f}%"
-                        ).classes("mono-num text-[11px] font-medium text-[#10B981]")
+                        ).classes("mono-num text-[11px] font-medium text-[#00C076]")
                     ui.echart(build_echart_benchmark_options(bench)).classes(
                         "w-full h-[145px]"
                     )
@@ -2193,7 +2209,7 @@ def index_page() -> None:
                 alpaca_cache: Dict[str, Any] = {"snap": None}
 
                 with ui.row().classes(
-                    "pill-track p-0.5 w-full items-center justify-between flex-nowrap"
+                    "w-full border-b border-[#242A38] items-center justify-between flex-nowrap"
                 ):
                     for d_key, d_lbl in [
                         ("desk", "Desk & Gates"),
@@ -2210,11 +2226,11 @@ def index_page() -> None:
                     for k, b in dock_buttons.items():
                         if k == tab_key:
                             b.classes(
-                                replace="btn-tactile flex-1 text-[11px] py-1 px-2 rounded bg-[#1E2430] text-[#E6EDF3] font-medium whitespace-nowrap"
+                                replace="btn-tactile flex-1 text-[11px] py-1.5 px-2 rounded-none border-b-2 border-[#4C82FB] text-[#E2E8F0] font-semibold whitespace-nowrap"
                             )
                         else:
                             b.classes(
-                                replace="btn-tactile flex-1 text-[11px] py-1 px-2 rounded text-[#8B949E] hover:text-[#E6EDF3] whitespace-nowrap"
+                                replace="btn-tactile flex-1 text-[11px] py-1.5 px-2 rounded-none border-b-2 border-transparent text-[#94A3B8] hover:text-[#E2E8F0] whitespace-nowrap"
                             )
                     render_dock()
 
@@ -2254,20 +2270,20 @@ def index_page() -> None:
                             gates = telemetry.get("graduation_gates", {})
 
                             ui.label("CANARY LEDGER v4.1").classes(
-                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-1"
+                                "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-1"
                             )
                             for lbl, val, col in [
-                                ("Total Equity", f"${equity:,.2f}", "text-[#F0F4F8]"),
+                                ("Total Equity", f"${equity:,.2f}", "text-[#E2E8F0]"),
                                 (
                                     "Net P&L",
                                     f"${net_pnl:+,.2f}",
                                     (
-                                        "text-[#10B981]"
+                                        "text-[#00C076]"
                                         if net_pnl >= 0
-                                        else "text-[#EF4444]"
+                                        else "text-[#F23645]"
                                     ),
                                 ),
-                                ("Cash Reserve", f"${cash:,.2f}", "text-[#38BDF8]"),
+                                ("Cash Reserve", f"${cash:,.2f}", "text-[#4C82FB]"),
                                 (
                                     "Gross / Max DD",
                                     f"{gross_exp:.1f}% / {max_dd:.1f}%",
@@ -2277,7 +2293,7 @@ def index_page() -> None:
                                 with ui.row().classes(
                                     "w-full items-center justify-between py-2 ruled-row"
                                 ):
-                                    ui.label(lbl).classes("text-xs text-[#8B949E]")
+                                    ui.label(lbl).classes("text-xs text-[#94A3B8]")
                                     ui.label(val).classes(
                                         f"mono-num text-xs font-semibold {col}"
                                     )
@@ -2285,11 +2301,11 @@ def index_page() -> None:
                             # GICS Sector Exposure Bar
                             sec_exp = telemetry.get("sector_exposures", {})
                             ui.label("GICS SECTOR CAP (50% MAX)").classes(
-                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                                "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-2"
                             )
                             if not sec_exp:
                                 ui.label("0.0% deployed (All sectors clear)").classes(
-                                    "mono-num text-[11px] text-[#8B949E] py-1"
+                                    "mono-num text-[11px] text-[#94A3B8] py-1"
                                 )
                             else:
                                 for sec_name, pct in sec_exp.items():
@@ -2297,20 +2313,20 @@ def index_page() -> None:
                                     with ui.column().classes("w-full gap-0.5 py-1"):
                                         with ui.row().classes("w-full justify-between"):
                                             ui.label(sec_name).classes(
-                                                "mono-num text-[10px] text-[#8B949E]"
+                                                "mono-num text-[10px] text-[#94A3B8]"
                                             )
                                             ui.label(f"{float(pct):.1f}%").classes(
-                                                "mono-num text-[10px] text-[#F0F4F8]"
+                                                "mono-num text-[10px] text-[#E2E8F0]"
                                             )
                                         with ui.element("div").classes(
                                             "w-full h-1 rounded-full bg-white/[0.06] overflow-hidden"
                                         ):
                                             ui.element("div").classes(
-                                                "h-full bg-[#38BDF8] rounded-full"
+                                                "h-full bg-[#4C82FB] rounded-full"
                                             ).style(f"width: {w_pct}%")
 
                             ui.label("120-DAY GRADUATION GATES").classes(
-                                "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                                "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-2"
                             )
                             for g_lbl, g_ok in [
                                 ("Net P&L > $0", gates.get("net_pnl_positive", False)),
@@ -2327,11 +2343,11 @@ def index_page() -> None:
                                 with ui.row().classes(
                                     "w-full items-center justify-between py-1.5 ruled-row"
                                 ):
-                                    ui.label(g_lbl).classes("text-xs text-[#8B949E]")
+                                    ui.label(g_lbl).classes("text-xs text-[#94A3B8]")
                                     ui.label("PASS" if g_ok else "WAIT").classes(
-                                        "mono-num text-[10px] px-2 py-0.5 rounded-full "
+                                        "mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] "
                                         + (
-                                            "bg-[#10B981]/15 text-[#10B981]"
+                                            "bg-[#00C076]/15 text-[#00C076]"
                                             if g_ok
                                             else "bg-[#F59E0B]/15 text-[#F59E0B]"
                                         )
@@ -2342,7 +2358,7 @@ def index_page() -> None:
                                 "w-full items-center justify-between pt-3"
                             ):
                                 ui.label("ALPACA PAPER (PA3NFG0UWP3R)").classes(
-                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E]"
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8]"
                                 )
                                 is_conn = bool(snap and snap.get("connected"))
                                 ui.label(
@@ -2352,7 +2368,7 @@ def index_page() -> None:
                                 ).classes(
                                     "mono-num text-[10px] font-semibold "
                                     + (
-                                        "text-[#10B981]"
+                                        "text-[#00C076]"
                                         if is_conn
                                         else "text-[#F59E0B]"
                                     )
@@ -2360,13 +2376,13 @@ def index_page() -> None:
                             if is_conn:
                                 ui.label(
                                     f"Eq ${snap['equity']:,.2f}  ·  Cash ${snap['cash']:,.2f}"
-                                ).classes("mono-num text-xs text-[#F0F4F8] py-1")
+                                ).classes("mono-num text-xs text-[#E2E8F0] py-1")
                                 for p in snap.get("positions", [])[:4]:
                                     upl = float(p.get("unrealized_pl", 0.0))
                                     ucls = (
-                                        "text-[#10B981]"
+                                        "text-[#00C076]"
                                         if upl >= 0
-                                        else "text-[#EF4444]"
+                                        else "text-[#F23645]"
                                     )
                                     with ui.row().classes(
                                         "w-full items-center justify-between py-1.5 ruled-row"
@@ -2374,7 +2390,7 @@ def index_page() -> None:
                                         ui.label(
                                             f"{p.get('symbol')} · {p.get('qty')} sh"
                                         ).classes(
-                                            "mono-num text-xs font-medium text-[#F0F4F8]"
+                                            "mono-num text-xs font-medium text-[#E2E8F0]"
                                         )
                                         ui.label(
                                             f"${float(p.get('market_value', 0.0)):,.2f} ({upl:+.2f})"
@@ -2383,31 +2399,31 @@ def index_page() -> None:
                         elif state["dock_tab"] == "alpha":
                             bt_pnl = float(m.get("bt_pnl", 0.0))
                             pnl_col = (
-                                "text-[#10B981]" if bt_pnl >= 0 else "text-[#EF4444]"
+                                "text-[#00C076]" if bt_pnl >= 0 else "text-[#F23645]"
                             )
                             with ui.row().classes(
                                 "w-full items-center justify-between pt-1"
                             ):
                                 ui.label(f"ALPHA & COMMITTEE — {t}").classes(
-                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E]"
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8]"
                                 )
                                 with ui.row().classes("items-center gap-1"):
                                     ui.button(
                                         "Fundamentals", on_click=load_fundamentals_async
                                     ).props("flat dense no-caps").classes(
-                                        "btn-tactile text-[10px] px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                                        "btn-tactile text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[#4C82FB]/15 text-[#4C82FB]"
                                     )
                                     ui.button(
                                         "Scan Signal", on_click=scan_live_signal
                                     ).props("flat dense no-caps").classes(
-                                        "btn-tactile text-[10px] px-2.5 py-0.5 rounded-full bg-[#10B981]/15 text-[#10B981]"
+                                        "btn-tactile text-[10px] px-2 py-0.5 rounded-[3px] bg-[#00C076]/15 text-[#00C076]"
                                     )
 
                             fund = state["fund_cache"].get(t)
                             if fund:
                                 if not fund.get("available"):
                                     ui.label(fund.get("reason", "")).classes(
-                                        "mono-num text-[10px] text-[#8B949E]"
+                                        "mono-num text-[10px] text-[#94A3B8]"
                                     )
                                 else:
                                     p_score = fund.get("piotroski", {}).get(
@@ -2426,7 +2442,7 @@ def index_page() -> None:
                                         "conviction_score", "N/A"
                                     )
                                     ui.label("FUNDAMENTALS & INSIDER RADAR").classes(
-                                        "mono-num text-[10px] font-semibold tracking-wider text-[#38BDF8] pt-1"
+                                        "mono-num text-[10px] font-semibold tracking-wider text-[#4C82FB] pt-1"
                                     )
                                     for f_lbl, f_val in [
                                         (
@@ -2450,17 +2466,17 @@ def index_page() -> None:
                                             "w-full items-center justify-between py-1 ruled-row"
                                         ):
                                             ui.label(f_lbl).classes(
-                                                "text-[11px] text-[#8B949E]"
+                                                "text-[11px] text-[#94A3B8]"
                                             )
                                             ui.label(str(f_val)).classes(
-                                                "mono-num text-[11px] text-[#F0F4F8]"
+                                                "mono-num text-[11px] text-[#E2E8F0]"
                                             )
 
                             sig = state["signal_cache"].get(t)
                             if sig and sig.get("available"):
                                 dec = sig["decision"]
                                 dec_cls = (
-                                    "bg-[#10B981]/15 text-[#10B981]"
+                                    "bg-[#00C076]/15 text-[#00C076]"
                                     if dec == "ADMITTED"
                                     else "bg-[#F59E0B]/15 text-[#F59E0B]"
                                 )
@@ -2468,10 +2484,10 @@ def index_page() -> None:
                                     "w-full items-center justify-between py-2 ruled-row"
                                 ):
                                     ui.label("Live Verdict").classes(
-                                        "text-xs text-[#8B949E]"
+                                        "text-xs text-[#94A3B8]"
                                     )
                                     ui.label(dec).classes(
-                                        f"mono-num text-[10px] px-2 py-0.5 rounded-full {dec_cls}"
+                                        f"mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] {dec_cls}"
                                     )
                                 for s_lbl, s_val in [
                                     (
@@ -2491,14 +2507,14 @@ def index_page() -> None:
                                         "w-full items-center justify-between py-1.5 ruled-row"
                                     ):
                                         ui.label(s_lbl).classes(
-                                            "text-xs text-[#8B949E]"
+                                            "text-xs text-[#94A3B8]"
                                         )
                                         ui.label(s_val).classes(
-                                            "mono-num text-xs text-[#F0F4F8]"
+                                            "mono-num text-xs text-[#E2E8F0]"
                                         )
 
                                 ui.label("Committee Conviction Radar").classes(
-                                    "text-xs font-semibold text-[#E6EDF3] pt-2"
+                                    "text-xs font-semibold text-[#E2E8F0] pt-2"
                                 )
                                 ui.echart(
                                     build_echart_agent_radar_options(
@@ -2507,28 +2523,28 @@ def index_page() -> None:
                                 ).classes("w-full h-[210px]")
 
                                 ui.label("TOP XAI FEATURE DRIVERS (GAIN)").classes(
-                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-2"
                                 )
                                 for feat, pct in sig.get("top_xai", []):
                                     with ui.column().classes("w-full gap-0.5 py-1"):
                                         with ui.row().classes("w-full justify-between"):
                                             ui.label(feat).classes(
-                                                "mono-num text-[10px] text-[#F0F4F8]"
+                                                "mono-num text-[10px] text-[#E2E8F0]"
                                             )
                                             ui.label(f"{pct:.1f}%").classes(
-                                                "mono-num text-[10px] text-[#10B981]"
+                                                "mono-num text-[10px] text-[#00C076]"
                                             )
                                         with ui.element("div").classes(
                                             "w-full h-1 rounded-full bg-white/[0.06] overflow-hidden"
                                         ):
                                             ui.element("div").classes(
-                                                "h-full bg-[#10B981] rounded-full"
+                                                "h-full bg-[#00C076] rounded-full"
                                             ).style(f"width: {min(100, pct * 3)}%")
 
                             overfit_ok = bool(m.get("overfit_ok", True))
                             overfit_gap = float(m.get("overfit_gap", 0.0))
                             og_col = (
-                                "text-[#10B981]" if overfit_ok else "text-[#EF4444]"
+                                "text-[#00C076]" if overfit_ok else "text-[#F23645]"
                             )
                             og_txt = (
                                 f"PASS (gap {overfit_gap:+.4f})"
@@ -2544,34 +2560,34 @@ def index_page() -> None:
                                 (
                                     "Trained Through",
                                     str(m.get("train_end", "N/A")),
-                                    "text-[#F0F4F8]",
+                                    "text-[#E2E8F0]",
                                 ),
                                 (
                                     "OOF Brier Score",
                                     f"{m.get('brier', 0.0):.4f}",
-                                    "text-[#F0F4F8]",
+                                    "text-[#E2E8F0]",
                                 ),
                                 (
                                     "Calibration ECE",
                                     f"{m.get('ece', 0.0):.4f}",
-                                    "text-[#38BDF8]",
+                                    "text-[#4C82FB]",
                                 ),
                                 (
                                     "Platt Slope A",
                                     f"{m.get('slope_a', 0.0):.2f}",
-                                    "text-[#F0F4F8]",
+                                    "text-[#E2E8F0]",
                                 ),
                                 ("Backtest Net P&L", f"${bt_pnl:+,.2f}", pnl_col),
                                 (
                                     "Win Rate / Trades",
                                     f"{m.get('bt_wr', 0.0):.1f}% / {m.get('bt_trades', 0)}",
-                                    "text-[#F0F4F8]",
+                                    "text-[#E2E8F0]",
                                 ),
                             ]:
                                 with ui.row().classes(
                                     "w-full items-center justify-between py-2 ruled-row"
                                 ):
-                                    ui.label(lbl).classes("text-xs text-[#8B949E]")
+                                    ui.label(lbl).classes("text-xs text-[#94A3B8]")
                                     ui.label(val).classes(
                                         f"mono-num text-xs font-semibold {col}"
                                     )
@@ -2582,23 +2598,23 @@ def index_page() -> None:
                                 "w-full items-center justify-between pt-1"
                             ):
                                 ui.label(f"CATALYSTS — {t}").classes(
-                                    "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E]"
+                                    "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8]"
                                 )
                                 ui.button("Sync Live", on_click=sync_live_news).props(
                                     "flat dense no-caps"
                                 ).classes(
-                                    "btn-tactile text-[11px] px-2.5 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                                    "btn-tactile text-[11px] px-2 py-0.5 rounded-[3px] bg-[#4C82FB]/15 text-[#4C82FB]"
                                 )
                             if not items:
                                 ui.label("No headlines yet — click Sync Live.").classes(
-                                    "text-xs text-[#8B949E] py-3"
+                                    "text-xs text-[#94A3B8] py-3"
                                 )
                             for it in items[:7]:
                                 with ui.column().classes(
                                     "w-full gap-0.5 py-2 ruled-row"
                                 ):
                                     ui.label(str(it.get("title", ""))).classes(
-                                        "text-xs leading-snug text-[#F0F4F8]"
+                                        "text-xs leading-snug text-[#E2E8F0]"
                                     )
                                     pub = str(it.get("publishedAt", ""))[:10]
                                     meta_str = (
@@ -2607,7 +2623,7 @@ def index_page() -> None:
                                         else str(it.get("source", ""))
                                     )
                                     ui.label(meta_str).classes(
-                                        "mono-num text-[10px] text-[#8B949E]"
+                                        "mono-num text-[10px] text-[#94A3B8]"
                                     )
 
                 def select_ticker(t: str) -> None:
@@ -2624,14 +2640,14 @@ def index_page() -> None:
     def _render_models_view() -> None:
         with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
             with ui.row().classes(
-                "w-full items-center justify-between border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5"
+                "w-full items-center justify-between border-b border-[#242A38] bg-[#131722] px-4 py-1.5"
             ):
                 ui.label(
                     f"Certified Production Universe ({len(watchlist_rows)} Models · 40 Equities + 5 Crypto)"
-                ).classes("text-xs font-semibold text-[#EAECEF]")
+                ).classes("text-xs font-semibold text-[#E2E8F0]")
                 ui.label(
                     "44/45 Overfit-Guard Certified · Click any row to open chart"
-                ).classes("mono-num text-[11px] text-[#848E9C]")
+                ).classes("mono-num text-[11px] text-[#94A3B8]")
 
             # Finviz-style Interactive Treemap (7-stop heatmap) + Top Gainers / Losers
             sector_groups: Dict[str, List[Dict[str, Any]]] = {}
@@ -2644,11 +2660,11 @@ def index_page() -> None:
                 if pct1d >= 3.0:
                     tile_col = "#00E676"
                 elif pct1d >= 1.5:
-                    tile_col = "#0ECB81"
+                    tile_col = "#00C076"
                 elif pct1d >= 0.25:
                     tile_col = "#0D7A52"
                 elif pct1d > -0.25:
-                    tile_col = "#2B3139"
+                    tile_col = "#31394D"
                 elif pct1d > -1.5:
                     tile_col = "#8A2836"
                 elif pct1d > -3.0:
@@ -2661,7 +2677,7 @@ def index_page() -> None:
                         "value": round(pnl_abs, 2),
                         "itemStyle": {
                             "color": tile_col,
-                            "borderColor": "#0B0E11",
+                            "borderColor": "#0D1017",
                             "borderWidth": 1,
                         },
                     }
@@ -2679,20 +2695,20 @@ def index_page() -> None:
             top_losers = list(reversed(sorted_by_1d[-5:]))
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#242A38]"
             ):
                 with ui.column().classes(
-                    "lg:col-span-8 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-3 gap-1"
+                    "lg:col-span-8 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-3 gap-1"
                 ):
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("Universe 1D% Market Map (GICS Sectors)").classes(
-                            "text-xs font-semibold text-[#EAECEF]"
+                            "text-xs font-semibold text-[#E2E8F0]"
                         )
                         with ui.row().classes("items-center gap-1.5"):
                             for _leg_lbl, _leg_col in [
                                 ("-3%", "#FF3B5C"),
                                 ("-1.5%", "#D93048"),
-                                ("0%", "#2B3139"),
+                                ("0%", "#31394D"),
                                 ("+1.5%", "#0D7A52"),
                                 ("+3%+", "#00E676"),
                             ]:
@@ -2700,15 +2716,15 @@ def index_page() -> None:
                                     "w-2.5 h-2.5 rounded-sm inline-block"
                                 ).style(f"background:{_leg_col}")
                                 ui.label(_leg_lbl).classes(
-                                    "mono-num text-[9px] text-[#848E9C]"
+                                    "mono-num text-[9px] text-[#94A3B8]"
                                 )
                     ui.echart(
                         {
                             "backgroundColor": "transparent",
                             "tooltip": {
-                                "backgroundColor": "#141820",
-                                "borderColor": "#2B3139",
-                                "textStyle": {"color": "#EAECEF", "fontSize": 11},
+                                "backgroundColor": "#131722",
+                                "borderColor": "#31394D",
+                                "textStyle": {"color": "#E2E8F0", "fontSize": 11},
                             },
                             "series": [
                                 {
@@ -2731,15 +2747,15 @@ def index_page() -> None:
                                     "upperLabel": {
                                         "show": True,
                                         "height": 18,
-                                        "color": "#EAECEF",
-                                        "backgroundColor": "#0B0E11",
+                                        "color": "#E2E8F0",
+                                        "backgroundColor": "#0D1017",
                                         "fontSize": 10,
                                         "fontWeight": "bold",
                                     },
                                     "levels": [
                                         {
                                             "itemStyle": {
-                                                "borderColor": "#0B0E11",
+                                                "borderColor": "#0D1017",
                                                 "borderWidth": 2,
                                                 "gapWidth": 2,
                                             }
@@ -2751,16 +2767,16 @@ def index_page() -> None:
                         }
                     ).classes("w-full h-[260px]")
 
-                with ui.column().classes("lg:col-span-4 bg-[#0B0E11] p-3 gap-2"):
+                with ui.column().classes("lg:col-span-4 bg-[#0D1017] p-3 gap-2"):
                     ui.label("Top Gainers").classes(
-                        "text-[11px] font-semibold uppercase tracking-wider text-[#0ECB81]"
+                        "text-[11px] font-semibold uppercase tracking-wider text-[#00C076]"
                     )
                     for g in top_gainers:
                         gt = g["ticker"]
                         with (
                             ui.row()
                             .classes(
-                                "w-full items-center justify-between py-0.5 px-1.5 rounded hover:bg-[#1B202A] cursor-pointer ruled-row"
+                                "w-full items-center justify-between py-0.5 px-1.5 rounded hover:bg-[#1A1F2E] cursor-pointer ruled-row"
                             )
                             .on(
                                 "click",
@@ -2771,23 +2787,23 @@ def index_page() -> None:
                             )
                         ):
                             ui.label(gt).classes(
-                                "mono-num text-[11px] font-semibold text-[#EAECEF]"
+                                "mono-num text-[11px] font-semibold text-[#E2E8F0]"
                             )
                             ui.label(f"${float(g['close']):,.2f}").classes(
-                                "mono-num text-[11px] text-[#848E9C]"
+                                "mono-num text-[11px] text-[#94A3B8]"
                             )
                             ui.label(f"{float(g['pct_1d']):+.2f}%").classes(
-                                "mono-num text-[11px] font-semibold text-[#0ECB81]"
+                                "mono-num text-[11px] font-semibold text-[#00C076]"
                             )
                     ui.label("Top Losers").classes(
-                        "text-[11px] font-semibold uppercase tracking-wider text-[#F6465D] pt-1"
+                        "text-[11px] font-semibold uppercase tracking-wider text-[#F23645] pt-1"
                     )
                     for l_row in top_losers:
                         lt = l_row["ticker"]
                         with (
                             ui.row()
                             .classes(
-                                "w-full items-center justify-between py-0.5 px-1.5 rounded hover:bg-[#1B202A] cursor-pointer ruled-row"
+                                "w-full items-center justify-between py-0.5 px-1.5 rounded hover:bg-[#1A1F2E] cursor-pointer ruled-row"
                             )
                             .on(
                                 "click",
@@ -2798,13 +2814,13 @@ def index_page() -> None:
                             )
                         ):
                             ui.label(lt).classes(
-                                "mono-num text-[11px] font-semibold text-[#EAECEF]"
+                                "mono-num text-[11px] font-semibold text-[#E2E8F0]"
                             )
                             ui.label(f"${float(l_row['close']):,.2f}").classes(
-                                "mono-num text-[11px] text-[#848E9C]"
+                                "mono-num text-[11px] text-[#94A3B8]"
                             )
                             ui.label(f"{float(l_row['pct_1d']):+.2f}%").classes(
-                                "mono-num text-[11px] font-semibold text-[#F6465D]"
+                                "mono-num text-[11px] font-semibold text-[#F23645]"
                             )
 
             # Institutional Sector 1D% Performance Bar + Brier vs BT Return Scatter
@@ -2819,8 +2835,8 @@ def index_page() -> None:
                         "name": r["ticker"],
                         "value": [round(float(r.get("brier", 0.25)), 4), pnl],
                         "itemStyle": {
-                            "color": "#0ECB81" if pnl >= 0 else "#F6465D",
-                            "borderColor": "#0B0E11",
+                            "color": "#00C076" if pnl >= 0 else "#F23645",
+                            "borderColor": "#0D1017",
                             "borderWidth": 1,
                         },
                     }
@@ -2838,17 +2854,17 @@ def index_page() -> None:
             )
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#242A38]"
             ):
                 with ui.column().classes(
-                    "lg:col-span-5 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-3 gap-1"
+                    "lg:col-span-5 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-3 gap-1"
                 ):
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("GICS Sector 1D% Breadth").classes(
-                            "text-xs font-semibold text-[#EAECEF]"
+                            "text-xs font-semibold text-[#E2E8F0]"
                         )
                         ui.label("Avg 1D% · (Model Count)").classes(
-                            "mono-num text-[10px] text-[#848E9C]"
+                            "mono-num text-[10px] text-[#94A3B8]"
                         )
                     ui.echart(
                         {
@@ -2856,9 +2872,9 @@ def index_page() -> None:
                             "tooltip": {
                                 "trigger": "axis",
                                 "axisPointer": {"type": "shadow"},
-                                "backgroundColor": "#141820",
-                                "borderColor": "#2B3139",
-                                "textStyle": {"color": "#EAECEF", "fontSize": 11},
+                                "backgroundColor": "#131722",
+                                "borderColor": "#31394D",
+                                "textStyle": {"color": "#E2E8F0", "fontSize": 11},
                             },
                             "grid": {"left": 105, "right": 38, "top": 8, "bottom": 18},
                             "xAxis": {
@@ -2867,7 +2883,7 @@ def index_page() -> None:
                                     "lineStyle": {"color": "rgba(255,255,255,0.04)"}
                                 },
                                 "axisLabel": {
-                                    "color": "#848E9C",
+                                    "color": "#94A3B8",
                                     "fontSize": 9,
                                     "formatter": "{value}%",
                                 },
@@ -2877,9 +2893,9 @@ def index_page() -> None:
                                 "data": [
                                     f"{sec} ({cnt})" for sec, _, cnt in sector_perf
                                 ],
-                                "axisLine": {"lineStyle": {"color": "#2B3139"}},
+                                "axisLine": {"lineStyle": {"color": "#31394D"}},
                                 "axisLabel": {
-                                    "color": "#EAECEF",
+                                    "color": "#E2E8F0",
                                     "fontSize": 10,
                                     "fontFamily": "JetBrains Mono",
                                 },
@@ -2891,7 +2907,7 @@ def index_page() -> None:
                                     "label": {
                                         "show": True,
                                         "position": "right",
-                                        "color": "#EAECEF",
+                                        "color": "#E2E8F0",
                                         "fontSize": 9,
                                         "fontFamily": "JetBrains Mono",
                                         "formatter": "{c}%",
@@ -2901,9 +2917,9 @@ def index_page() -> None:
                                             "value": avg_p,
                                             "itemStyle": {
                                                 "color": (
-                                                    "#0ECB81"
+                                                    "#00C076"
                                                     if avg_p >= 0
-                                                    else "#F6465D"
+                                                    else "#F23645"
                                                 ),
                                                 "borderRadius": 2,
                                             },
@@ -2915,23 +2931,23 @@ def index_page() -> None:
                         }
                     ).classes("w-full h-[220px]")
 
-                with ui.column().classes("lg:col-span-7 bg-[#0B0E11] p-3 gap-1"):
+                with ui.column().classes("lg:col-span-7 bg-[#0D1017] p-3 gap-1"):
                     with ui.row().classes("w-full items-center justify-between"):
                         ui.label("OOF Brier Score vs. Backtest Net P&L ($)").classes(
-                            "text-xs font-semibold text-[#EAECEF]"
+                            "text-xs font-semibold text-[#E2E8F0]"
                         )
                         ui.label("Dashed = $0 Break-Even").classes(
-                            "mono-num text-[10px] text-[#848E9C]"
+                            "mono-num text-[10px] text-[#94A3B8]"
                         )
                     ui.echart(
                         {
                             "backgroundColor": "transparent",
                             "tooltip": {
                                 "trigger": "item",
-                                "backgroundColor": "#141820",
-                                "borderColor": "#2B3139",
+                                "backgroundColor": "#131722",
+                                "borderColor": "#31394D",
                                 "textStyle": {
-                                    "color": "#EAECEF",
+                                    "color": "#E2E8F0",
                                     "fontSize": 11,
                                     "fontFamily": "JetBrains Mono",
                                 },
@@ -2943,7 +2959,7 @@ def index_page() -> None:
                                 "splitLine": {
                                     "lineStyle": {"color": "rgba(255,255,255,0.04)"}
                                 },
-                                "axisLabel": {"color": "#8B949E", "fontSize": 10},
+                                "axisLabel": {"color": "#94A3B8", "fontSize": 10},
                             },
                             "yAxis": {
                                 "type": "value",
@@ -2951,7 +2967,7 @@ def index_page() -> None:
                                     "lineStyle": {"color": "rgba(255,255,255,0.04)"}
                                 },
                                 "axisLabel": {
-                                    "color": "#8B949E",
+                                    "color": "#94A3B8",
                                     "fontSize": 10,
                                     "formatter": "${value}",
                                 },
@@ -3063,7 +3079,7 @@ def index_page() -> None:
                     pagination=15,
                 )
                 .props("dark flat bordered dense")
-                .classes("w-full bg-[#141820]")
+                .classes("w-full bg-[#131722]")
             )
 
             def _on_tbl_click(e: Any) -> None:
@@ -3083,29 +3099,29 @@ def index_page() -> None:
             scan_box_holder: Dict[str, Any] = {"el": None}
 
             with ui.row().classes(
-                "w-full items-center justify-between border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5"
+                "w-full items-center justify-between border-b border-[#242A38] bg-[#131722] px-4 py-1.5"
             ):
                 with ui.row().classes("items-center gap-6 flex-wrap"):
                     for k_lbl, k_val, k_col in [
                         (
                             "Canary Equity",
                             f"${telemetry['total_equity']:,.2f}",
-                            "text-[#EAECEF]",
+                            "text-[#E2E8F0]",
                         ),
-                        ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#38BDF8]"),
+                        ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#4C82FB]"),
                         (
                             "Crypto Pilot Cash",
                             f"${float(crypto_snap.get('data', {}).get('cash', 25000.0)):,.2f}",
-                            "text-[#EAECEF]",
+                            "text-[#E2E8F0]",
                         ),
                         (
                             "Closed Trades",
                             str(telemetry.get("closed_trades_count", 0)),
-                            "text-[#0ECB81]",
+                            "text-[#00C076]",
                         ),
                     ]:
                         with ui.row().classes("items-center gap-1.5"):
-                            ui.label(k_lbl).classes("text-[11px] text-[#848E9C]")
+                            ui.label(k_lbl).classes("text-[11px] text-[#94A3B8]")
                             ui.label(k_val).classes(
                                 f"mono-num text-[11px] font-semibold {k_col}"
                             )
@@ -3114,42 +3130,42 @@ def index_page() -> None:
                 )
 
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#242A38]"
             ):
                 with ui.column().classes(
-                    "lg:col-span-8 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4 gap-2"
+                    "lg:col-span-8 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-4 gap-2"
                 ):
                     ui.label("Canary v4.1 Equity Curve").classes(
-                        "text-xs font-semibold text-[#EAECEF]"
+                        "text-xs font-semibold text-[#E2E8F0]"
                     )
                     ui.echart(build_echart_equity_options(telemetry)).classes(
                         "w-full h-[185px]"
                     )
-                with ui.column().classes("lg:col-span-4 bg-[#0B0E11] p-4 gap-2"):
+                with ui.column().classes("lg:col-span-4 bg-[#0D1017] p-4 gap-2"):
                     ui.label("Capital Sleeve Allocation").classes(
-                        "text-xs font-semibold text-[#EAECEF]"
+                        "text-xs font-semibold text-[#E2E8F0]"
                     )
                     ui.echart(
                         {
                             "backgroundColor": "transparent",
                             "tooltip": {
                                 "trigger": "item",
-                                "backgroundColor": "#0F131C",
-                                "borderColor": "#1E2430",
-                                "textStyle": {"color": "#E6EDF3", "fontSize": 11},
+                                "backgroundColor": "#131722",
+                                "borderColor": "#242A38",
+                                "textStyle": {"color": "#E2E8F0", "fontSize": 11},
                             },
                             "series": [
                                 {
                                     "type": "pie",
                                     "radius": ["48%", "74%"],
-                                    "label": {"color": "#CBD5E1", "fontSize": 10},
+                                    "label": {"color": "#E2E8F0", "fontSize": 10},
                                     "data": [
                                         {
                                             "name": "Canary Cash",
                                             "value": round(
                                                 float(telemetry.get("cash", 70000.0)), 2
                                             ),
-                                            "itemStyle": {"color": "#10B981"},
+                                            "itemStyle": {"color": "#00C076"},
                                         },
                                         {
                                             "name": "Canary Holdings",
@@ -3159,7 +3175,7 @@ def index_page() -> None:
                                                 ),
                                                 2,
                                             ),
-                                            "itemStyle": {"color": "#38BDF8"},
+                                            "itemStyle": {"color": "#4C82FB"},
                                         },
                                         {
                                             "name": "Crypto Pilot",
@@ -3180,16 +3196,16 @@ def index_page() -> None:
                     ).classes("w-full h-[185px]")
 
             with ui.column().classes(
-                "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-3"
+                "w-full bg-[#131722] border border-[#242A38] rounded p-4 gap-3"
             ):
                 with ui.row().classes("w-full items-center justify-between"):
                     ui.label("Alpaca Paper Execution Desk (PA3NFG0UWP3R)").classes(
-                        "text-xs font-semibold text-[#E6EDF3]"
+                        "text-xs font-semibold text-[#E2E8F0]"
                     )
                     ui.button(
                         "Run 45-Asset Scan", on_click=lambda: run_live_36_scan()
                     ).props("flat dense no-caps").classes(
-                        "btn-tactile text-xs px-3 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
+                        "btn-tactile text-xs px-3 py-1 rounded bg-[#00C076]/15 border border-[#00C076]/40 text-[#00C076]"
                     )
                 alpaca_box = ui.column().classes("w-full gap-3")
 
@@ -3201,14 +3217,14 @@ def index_page() -> None:
                     with sb:
                         ui.label(
                             "Running 36-asset Canary dry-run across live Alpaca bars..."
-                        ).classes("mono-num text-xs text-[#38BDF8]")
+                        ).classes("mono-num text-xs text-[#4C82FB]")
                     decisions = await run.io_bound(run_canary_dry_run_scan)
                     sb.clear()
                     with sb:
                         ui.label(
                             f"LIVE 36-ASSET SCAN RESULTS ({len(decisions)} ASSETS)"
                         ).classes(
-                            "mono-num text-xs font-semibold tracking-wider text-[#10B981]"
+                            "mono-num text-xs font-semibold tracking-wider text-[#00C076]"
                         )
                         if decisions:
                             ui.table(
@@ -3259,7 +3275,7 @@ def index_page() -> None:
                 alpaca_box.clear()
                 with alpaca_box:
                     ui.label("Connecting to Alpaca Paper (PA3NFG0UWP3R)...").classes(
-                        "mono-num text-xs text-[#8B949E]"
+                        "mono-num text-xs text-[#94A3B8]"
                     )
                 snap = await run.io_bound(fetch_alpaca_snapshot)
                 alpaca_box.clear()
@@ -3274,9 +3290,9 @@ def index_page() -> None:
                                 ("Buying Power", f"${snap['buying_power']:,.2f}"),
                             ]:
                                 with ui.column().classes("gap-0.5"):
-                                    ui.label(lbl).classes("text-xs text-[#8B949E]")
+                                    ui.label(lbl).classes("text-xs text-[#94A3B8]")
                                     ui.label(val).classes(
-                                        "mono-num text-2xl font-semibold text-[#10B981]"
+                                        "mono-num text-2xl font-semibold text-[#00C076]"
                                     )
                         pos = snap.get("positions", [])
                         if pos:
@@ -3314,28 +3330,28 @@ def index_page() -> None:
                 "w-full grid grid-cols-1 lg:grid-cols-12 gap-4"
             ):
                 with ui.column().classes(
-                    "lg:col-span-5 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                    "lg:col-span-5 bg-[#131722] border border-[#242A38] rounded p-4 gap-2"
                 ):
                     ui.label("24/7 Crypto Pilot Ledger (5 Assets)").classes(
-                        "text-xs font-semibold text-[#E6EDF3]"
+                        "text-xs font-semibold text-[#E2E8F0]"
                     )
                     if crypto_snap.get("available"):
                         cdata = crypto_snap["data"]
                         ui.label(
                             f"Cash: ${float(cdata.get('cash', 0.0)):,.2f}  ·  "
                             f"Open Positions: {len(cdata.get('open_positions', cdata.get('positions', {})))}"
-                        ).classes("mono-num text-xs text-[#38BDF8]")
+                        ).classes("mono-num text-xs text-[#4C82FB]")
                     else:
                         ui.label("No crypto pilot ledger initialized yet.").classes(
-                            "text-xs text-[#8B949E]"
+                            "text-xs text-[#94A3B8]"
                         )
 
                 with ui.column().classes(
-                    "lg:col-span-7 bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                    "lg:col-span-7 bg-[#131722] border border-[#242A38] rounded p-4 gap-2"
                 ):
                     ui.label(
                         f"Canary Executed Trade Blotter ({len(blotter)} Trades)"
-                    ).classes("text-xs font-semibold text-[#E6EDF3]")
+                    ).classes("text-xs font-semibold text-[#E2E8F0]")
                     if blotter:
                         cols = [
                             {
@@ -3351,16 +3367,16 @@ def index_page() -> None:
                     else:
                         ui.label(
                             "No Canary trades executed yet (Adaptive Bear / SGOV active)."
-                        ).classes("text-xs text-[#8B949E]")
+                        ).classes("text-xs text-[#94A3B8]")
 
             # 24/7 Crypto Production Signals + Crisis Stress Test
             stress_box = ui.column().classes(
-                "w-full bg-[#0F131C] border border-[#1E2430] rounded p-4 gap-2"
+                "w-full bg-[#131722] border border-[#242A38] rounded p-4 gap-2"
             )
             with stress_box:
                 with ui.row().classes("w-full items-center justify-between"):
                     ui.label("PORTFOLIO CRISIS STRESS & 24/7 CRYPTO SIGNALS").classes(
-                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                        "mono-num text-xs font-semibold tracking-wider text-[#94A3B8]"
                     )
                     with ui.row().classes("items-center gap-2"):
                         crypto_out = ui.column().classes("w-full gap-1")
@@ -3370,7 +3386,7 @@ def index_page() -> None:
                             with crypto_out:
                                 ui.label(
                                     "Scanning 24/7 Platt-calibrated crypto models..."
-                                ).classes("mono-num text-xs text-[#38BDF8]")
+                                ).classes("mono-num text-xs text-[#4C82FB]")
                             sigs = []
                             for ct in CRYPTO_PRODUCTION_TICKERS:
                                 sigs.append(
@@ -3384,14 +3400,14 @@ def index_page() -> None:
                                             "w-full items-center justify-between py-1.5 ruled-row"
                                         ):
                                             ui.label(s["ticker"]).classes(
-                                                "mono-num text-xs font-semibold text-[#F0F4F8]"
+                                                "mono-num text-xs font-semibold text-[#E2E8F0]"
                                             )
                                             ui.label(
                                                 f"P(up) {s['p_up']:.3f} · P(eff) {s['p_eff']:.3f} · "
                                                 f"E[R] {s['expected_return_bps']:.1f} bps"
-                                            ).classes("mono-num text-xs text-[#8B949E]")
+                                            ).classes("mono-num text-xs text-[#94A3B8]")
                                             ui.label(s["decision"]).classes(
-                                                "mono-num text-[10px] px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                                                "mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[#4C82FB]/15 text-[#4C82FB]"
                                             )
 
                         async def run_stress_async() -> None:
@@ -3401,7 +3417,7 @@ def index_page() -> None:
                             with crypto_out:
                                 ui.label(
                                     "Running 400-path Monte Carlo VaR / CVaR & Crisis Replay..."
-                                ).classes("mono-num text-xs text-[#38BDF8]")
+                                ).classes("mono-num text-xs text-[#4C82FB]")
                             eq = float(telemetry.get("total_equity", 70000.0))
                             s_res = await run.io_bound(run_portfolio_stress_test, eq)
                             crypto_out.clear()
@@ -3414,16 +3430,16 @@ def index_page() -> None:
                                     ).classes("mono-num text-xs text-[#F59E0B]")
                                     ui.label(
                                         f"CVaR(99%): {s_res.get('cvar_99_expected_shortfall_pct', 0.0):.2f}% (${s_res.get('cvar_99_dollars', 0.0):,.0f})"
-                                    ).classes("mono-num text-xs text-[#EF4444]")
+                                    ).classes("mono-num text-xs text-[#F23645]")
                                     ui.label(
                                         f"Preservation Score: {s_res.get('capital_preservation_score', 0.0)}"
-                                    ).classes("mono-num text-xs text-[#10B981]")
+                                    ).classes("mono-num text-xs text-[#00C076]")
                                 for sc in s_res.get("historical_crisis_scenarios", []):
                                     with ui.row().classes(
                                         "w-full items-center justify-between py-1 ruled-row"
                                     ):
                                         ui.label(str(sc.get("scenario", ""))).classes(
-                                            "text-xs text-[#8B949E]"
+                                            "text-xs text-[#94A3B8]"
                                         )
                                         ui.label(
                                             str(
@@ -3434,12 +3450,12 @@ def index_page() -> None:
                                                     ),
                                                 )
                                             )
-                                        ).classes("mono-num text-xs text-[#F0F4F8]")
+                                        ).classes("mono-num text-xs text-[#E2E8F0]")
 
                         ui.button("Scan 24/7 Crypto", on_click=run_crypto_scan).props(
                             "flat dense no-caps"
                         ).classes(
-                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#4C82FB]/15 text-[#4C82FB]"
                         )
                         ui.button("Run Stress Test", on_click=run_stress_async).props(
                             "flat dense no-caps"
@@ -3458,41 +3474,41 @@ def index_page() -> None:
 
         with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
             with ui.row().classes(
-                "w-full items-center justify-between border-b border-[#1E2430] bg-[#0E1217] px-4 py-1.5"
+                "w-full items-center justify-between border-b border-[#242A38] bg-[#131722] px-4 py-1.5"
             ):
                 ui.label("Autonomous Research & Self-Learning Memory").classes(
-                    "text-xs font-semibold text-[#EAECEF]"
+                    "text-xs font-semibold text-[#E2E8F0]"
                 )
                 ui.label(f"{len(papers)} Internal Quant Reports · Live arXiv").classes(
-                    "mono-num text-[11px] text-[#848E9C]"
+                    "mono-num text-[11px] text-[#94A3B8]"
                 )
             with ui.element("div").classes(
-                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1E2430]"
+                "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#242A38]"
             ):
                 # Left 6 cols: Live Canary Brain, News Wire & Learning Memory
                 mem_audit = validate_agent_memory_payload(mem, weights=c_weights)
                 ex_ts = str(ex_log.get("timestamp", "N/A"))[:10]
                 if mem_audit.freshness == "LIVE" and mem_audit.valid:
                     mem_badge_txt = "Live · Guard Pass"
-                    mem_badge_cls = "border border-[#10B981]/40 text-[#10B981]"
+                    mem_badge_cls = "border border-[#00C076]/40 text-[#00C076]"
                 elif mem_audit.freshness == "STALE_LEGACY":
                     mem_ts = str(mem.get("last_updated", "N/A"))[:10]
                     mem_badge_txt = f"Stale Legacy ({mem_ts})"
                     mem_badge_cls = "border border-[#F59E0B]/40 text-[#F59E0B]"
                 else:
                     mem_badge_txt = f"Blocked ({mem_audit.freshness})"
-                    mem_badge_cls = "border border-[#EF4444]/40 text-[#EF4444]"
+                    mem_badge_cls = "border border-[#F23645]/40 text-[#F23645]"
 
                 with ui.element("div").classes(
-                    "lg:col-span-6 flex flex-col gap-4 bg-[#0B0E11] border-b lg:border-b-0 lg:border-r border-[#1E2430] p-4"
+                    "lg:col-span-6 flex flex-col gap-4 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-4"
                 ):
                     if cb:
                         with ui.row().classes("w-full items-center justify-between"):
                             ui.label("Canary v4.1 Live Telemetry").classes(
-                                "text-sm font-semibold text-[#E6EDF3]"
+                                "text-sm font-semibold text-[#E2E8F0]"
                             )
                             ui.label(f"Bar {cb.get('latest_bar_date', 'N/A')}").classes(
-                                "mono-num text-[11px] px-2 py-0.5 rounded border border-[#10B981]/40 text-[#10B981]"
+                                "mono-num text-[11px] px-2 py-0.5 rounded border border-[#00C076]/40 text-[#00C076]"
                             )
                         for c_lbl, c_val in [
                             (
@@ -3511,15 +3527,15 @@ def index_page() -> None:
                             with ui.row().classes(
                                 "w-full items-center justify-between py-2 ruled-row"
                             ):
-                                ui.label(c_lbl).classes("text-xs text-[#8B949E]")
+                                ui.label(c_lbl).classes("text-xs text-[#94A3B8]")
                                 ui.label(c_val).classes(
-                                    "mono-num text-xs font-medium text-[#E6EDF3]"
+                                    "mono-num text-xs font-medium text-[#E2E8F0]"
                                 )
 
                         bz_news = cb.get("benzinga_headlines", []) or []
                         if bz_news:
                             ui.label("Live Benzinga Catalyst Wire").classes(
-                                "text-sm font-semibold text-[#E6EDF3] pt-2"
+                                "text-sm font-semibold text-[#E2E8F0] pt-2"
                             )
                             for art in bz_news[:5]:
                                 tks = (
@@ -3529,15 +3545,15 @@ def index_page() -> None:
                                     "w-full gap-0.5 py-1.5 ruled-row"
                                 ):
                                     ui.label(str(art.get("title", ""))).classes(
-                                        "text-xs text-[#E6EDF3]"
+                                        "text-xs text-[#E2E8F0]"
                                     )
                                     ui.label(
                                         f"{tks} · sent {float(art.get('sentiment_score', 0.0)):+.2f}"
-                                    ).classes("mono-num text-[11px] text-[#8B949E]")
+                                    ).classes("mono-num text-[11px] text-[#94A3B8]")
 
                     with ui.row().classes("w-full items-center justify-between pt-2"):
                         ui.label("Legacy Autonomous Log").classes(
-                            "text-sm font-semibold text-[#E6EDF3]"
+                            "text-sm font-semibold text-[#E2E8F0]"
                         )
                         ui.label(f"Legacy · {ex_ts}").classes(
                             "mono-num text-[11px] px-2 py-0.5 rounded border border-[#F59E0B]/40 text-[#F59E0B]"
@@ -3563,9 +3579,9 @@ def index_page() -> None:
                         with ui.row().classes(
                             "w-full items-center justify-between py-2 ruled-row"
                         ):
-                            ui.label(lbl).classes("text-xs text-[#8B949E]")
+                            ui.label(lbl).classes("text-xs text-[#94A3B8]")
                             ui.label(val).classes(
-                                "mono-num text-xs font-medium text-[#F0F4F8]"
+                                "mono-num text-xs font-medium text-[#E2E8F0]"
                             )
 
                     # Mined Reddit Threads (dict of channel -> list of headlines, or list)
@@ -3593,22 +3609,22 @@ def index_page() -> None:
                                 flat_threads.append(("reddit", txt))
                     if flat_threads:
                         ui.label("RECENT MINED SOCIAL CATALYSTS").classes(
-                            "mono-num text-[10px] font-semibold tracking-wider text-[#8B949E] pt-2"
+                            "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-2"
                         )
                         for ch_lbl, th_title in flat_threads[:5]:
                             with ui.column().classes("w-full gap-0.5 py-1.5 ruled-row"):
-                                ui.label(th_title).classes("text-xs text-[#F0F4F8]")
+                                ui.label(th_title).classes("text-xs text-[#E2E8F0]")
                                 ui.label(ch_lbl).classes(
-                                    "mono-num text-[10px] text-[#8B949E]"
+                                    "mono-num text-[10px] text-[#94A3B8]"
                                 )
 
                     # Self-Learning Memory & Dynamic Committee Weights
                     with ui.row().classes("w-full items-center justify-between pt-3"):
                         ui.label("SELF-LEARNING MEMORY & ADAPTIVE WEIGHTS").classes(
-                            "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                            "mono-num text-xs font-semibold tracking-wider text-[#94A3B8]"
                         )
                         ui.label(mem_badge_txt).classes(
-                            f"mono-num text-[10px] font-semibold px-2 py-0.5 rounded-full {mem_badge_cls}"
+                            f"mono-num text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] {mem_badge_cls}"
                         )
                     for m_lbl, m_val in [
                         (
@@ -3627,9 +3643,9 @@ def index_page() -> None:
                         with ui.row().classes(
                             "w-full items-center justify-between py-1.5 ruled-row"
                         ):
-                            ui.label(m_lbl).classes("text-xs text-[#8B949E]")
+                            ui.label(m_lbl).classes("text-xs text-[#94A3B8]")
                             ui.label(m_val).classes(
-                                "mono-num text-xs font-semibold text-[#10B981]"
+                                "mono-num text-xs font-semibold text-[#00C076]"
                             )
 
                     for ag_name, ag_w in c_weights.items():
@@ -3644,25 +3660,25 @@ def index_page() -> None:
                         )
                         with ui.column().classes("w-full gap-0.5 py-1"):
                             with ui.row().classes("w-full justify-between"):
-                                ui.label(ag_name).classes("text-xs text-[#F0F4F8]")
+                                ui.label(ag_name).classes("text-xs text-[#E2E8F0]")
                                 ui.label(f"{w_val * 100:.1f}%").classes(
-                                    "mono-num text-xs text-[#38BDF8]"
+                                    "mono-num text-xs text-[#4C82FB]"
                                 )
                             with ui.element("div").classes(
                                 "w-full h-1 rounded-full bg-white/[0.06] overflow-hidden"
                             ):
                                 ui.element("div").classes(
-                                    "h-full bg-[#38BDF8] rounded-full"
+                                    "h-full bg-[#4C82FB] rounded-full"
                                 ).style(f"width: {min(100, int(w_val * 100))}%")
 
                 # Right 6 cols: Internal Research Library + Live arXiv Search
                 with ui.element("div").classes(
-                    "lg:col-span-6 flex flex-col gap-3 bg-[#0B0E11] p-4"
+                    "lg:col-span-6 flex flex-col gap-3 bg-[#0D1017] p-4"
                 ):
                     ui.label(
                         f"QUANT RESEARCH LIBRARY ({len(papers)} INTERNAL REPORTS)"
                     ).classes(
-                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E]"
+                        "mono-num text-xs font-semibold tracking-wider text-[#94A3B8]"
                     )
                     default_paper = (
                         "run_4_1_production_readiness_signoff.md"
@@ -3677,14 +3693,14 @@ def index_page() -> None:
                     paper_md = ui.markdown(
                         read_research_paper(default_paper) if default_paper else ""
                     ).classes(
-                        "md-viewer w-full h-[310px] overflow-y-auto p-3 bg-[#0F131C] border border-[#1E2430] rounded text-xs"
+                        "md-viewer w-full h-[310px] overflow-y-auto p-3 bg-[#131722] border border-[#242A38] rounded text-xs"
                     )
                     paper_sel.on_value_change(
                         lambda e: paper_md.set_content(read_research_paper(e.value))
                     )
 
                     ui.label("LIVE ARXIV QUANTITATIVE RESEARCH SEARCH").classes(
-                        "mono-num text-xs font-semibold tracking-wider text-[#8B949E] pt-2"
+                        "mono-num text-xs font-semibold tracking-wider text-[#94A3B8] pt-2"
                     )
                     arxiv_results = ui.column().classes("w-full gap-2")
                     with ui.row().classes("w-full items-center gap-2 flex-nowrap"):
@@ -3712,7 +3728,7 @@ def index_page() -> None:
                             arxiv_results.clear()
                             with arxiv_results:
                                 ui.label("Searching arXiv.org...").classes(
-                                    "mono-num text-xs text-[#38BDF8]"
+                                    "mono-num text-xs text-[#4C82FB]"
                                 )
                             items = await run.io_bound(search_arxiv_papers, q_str, 5)
                             arxiv_results.clear()
@@ -3724,19 +3740,19 @@ def index_page() -> None:
                                         ui.link(
                                             p_item["title"], p_item["url"], new_tab=True
                                         ).classes(
-                                            "text-xs font-semibold text-[#38BDF8] hover:underline"
+                                            "text-xs font-semibold text-[#4C82FB] hover:underline"
                                         )
                                         ui.label(
                                             f"{p_item['authors']} · {p_item['published']}"
-                                        ).classes("mono-num text-[10px] text-[#8B949E]")
+                                        ).classes("mono-num text-[10px] text-[#94A3B8]")
                                         ui.label(p_item["summary"]).classes(
-                                            "text-[11px] text-[#8B949E]"
+                                            "text-[11px] text-[#94A3B8]"
                                         )
 
                         ui.button(
                             "Search arXiv", on_click=lambda: do_arxiv_search()
                         ).props("flat dense no-caps").classes(
-                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8]"
+                            "btn-tactile text-xs px-3 py-1 rounded-full bg-[#4C82FB]/15 text-[#4C82FB]"
                         )
 
                     with ui.row().classes("items-center gap-1.5 flex-wrap"):
@@ -3749,30 +3765,30 @@ def index_page() -> None:
                             ui.button(
                                 topic, on_click=lambda t=topic: do_arxiv_search(t)
                             ).props("flat dense no-caps").classes(
-                                "btn-tactile mono-num text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-[#8B949E] hover:text-[#F0F4F8]"
+                                "btn-tactile mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-white/[0.04] text-[#94A3B8] hover:text-[#E2E8F0]"
                             )
 
     switch_view("terminal")
 
     # --- PERSISTENT BINANCE-STYLE 26PX BOTTOM STATUS DOCK ---
     with ui.element("div").classes(
-        "fixed bottom-0 left-0 right-0 h-[26px] bg-[#0B0E11] border-t border-[#1E2430] "
+        "fixed bottom-0 left-0 right-0 h-[26px] bg-[#0D1017] border-t border-[#242A38] "
         "z-40 px-4 flex items-center justify-between select-none"
     ):
         with ui.row().classes("items-center gap-3"):
             with ui.row().classes("items-center gap-1.5"):
                 ui.element("span").classes(
-                    "w-1.5 h-1.5 rounded-full bg-[#0ECB81] inline-block"
+                    "w-1.5 h-1.5 rounded-full bg-[#00C076] inline-block"
                 )
                 ui.label("Stable connection").classes(
-                    "mono-num text-[10px] font-medium text-[#0ECB81]"
+                    "mono-num text-[10px] font-medium text-[#00C076]"
                 )
             ui.label(f"Universe: {len(watchlist_rows)} Certified Models").classes(
-                "mono-num text-[10px] text-[#848E9C] hidden sm:block"
+                "mono-num text-[10px] text-[#94A3B8] hidden sm:block"
             )
         with ui.row().classes("items-center gap-3"):
             ui.label("Alpaca Paper PA3NFG0UWP3R · Canary v4.1").classes(
-                "mono-num text-[10px] text-[#848E9C]"
+                "mono-num text-[10px] text-[#94A3B8]"
             )
             ui.label("24/5 Equities + 24/7 Crypto").classes(
                 "mono-num text-[10px] text-[#64748B] hidden md:block"
