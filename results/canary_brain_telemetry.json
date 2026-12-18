@@ -1,7 +1,7 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-17T23:54:38.973701+00:00",
-  "latest_bar_date": "2026-12-17",
+  "timestamp": "2026-12-18T19:14:20.225244+00:00",
+  "latest_bar_date": "2026-12-18",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
   "gross_exposure": 0.0,
@@ -11,51 +11,51 @@
   "closed_exits": [],
   "benzinga_headlines": [
     {
-      "title": "Innovative Aerosystems Stock Soars After Q3 Earnings \u2014 Here's Why",
+      "title": "QUICK SPARK: Nike Stock Heads for Worst Year Ever, Topping 1984, When It Signed Michael Jordan",
       "tickers": [],
-      "sentiment_score": 0.8,
+      "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Nike Posts Q2 Double Miss, Affirms FY27 Outlook",
-      "tickers": [],
-      "sentiment_score": -0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Micron Stock Slips Despite Record Q1 Earnings, Revenue: Details",
+      "title": "Quantum Stock Tracker: NSA Encryption Warning Sets Off a Month of Rallies",
       "tickers": [],
       "sentiment_score": 0.6,
       "pub_date": ""
     },
     {
-      "title": "Chip Stocks Add $900 Billion in a Day: Nvidia Alone Just Gained an Entire Intel",
+      "title": "Cintas Has Room to Run, but a Cooling Job Market Poses Risks: Analyst",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Bitcoin Down 64% as Report Cites US Military Experimenting With Node",
+      "title": "Figma Analyst Turns Bearish: Cites Growth Slowdown as Tailwinds Fade, AI Tools Pose Stiff Competition",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Mark Yusko Says Bitcoin in 'Screaming Buy' Zone, Eyes 2027 Fund",
+      "title": "Why Is Jupiter Neurosciences Stock Skyrocketing Friday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "XRP Won't 'Retire Your Bloodline' If Nobody Uses It, Flare CEO Warns",
+      "title": "CarMax Stock Surges Again Friday: What's Going On?",
       "tickers": [],
-      "sentiment_score": -0.6,
+      "sentiment_score": 0.8,
       "pub_date": ""
     },
     {
-      "title": "EXCLUSIVE: $100,000 Profit per Robot and $50,000 in Annual Revenue? CEO Sees a Robotics Gold Rush",
+      "title": "Micron Slides 8%, Cyber Stocks Soar as S&P 500 Extends Rebound: Stock Market Today",
       "tickers": [],
-      "sentiment_score": 0.0,
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Eli Lilly's Zepbound to 'Reign Supreme' Over Novo Nordisk Despite New Weight Loss Drug Approval: Analyst",
+      "tickers": [],
+      "sentiment_score": 0.6,
       "pub_date": ""
     }
   ]
