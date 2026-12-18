@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-18T19:14:20.225244+00:00",
+  "timestamp": "2026-12-18T20:58:15.161839+00:00",
   "latest_bar_date": "2026-12-18",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,18 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "Has Bitcoin's Bottoming Process Begun? \u2018$40,000 Is Enough,\u2019 Analyst Says",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Bitcoin ETFs Face a Reality Check: What QQQ\u2019s 2002 Crash Says About Their Future",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
     {
       "title": "QUICK SPARK: Nike Stock Heads for Worst Year Ever, Topping 1984, When It Signed Michael Jordan",
       "tickers": [],
@@ -44,18 +56,6 @@
       "title": "CarMax Stock Surges Again Friday: What's Going On?",
       "tickers": [],
       "sentiment_score": 0.8,
-      "pub_date": ""
-    },
-    {
-      "title": "Micron Slides 8%, Cyber Stocks Soar as S&P 500 Extends Rebound: Stock Market Today",
-      "tickers": [],
-      "sentiment_score": 0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Eli Lilly's Zepbound to 'Reign Supreme' Over Novo Nordisk Despite New Weight Loss Drug Approval: Analyst",
-      "tickers": [],
-      "sentiment_score": 0.6,
       "pub_date": ""
     }
   ]
