@@ -4,8 +4,8 @@
   "model_file": "GE_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.05,
-    "intercept_B": 0.23111172096338645,
+    "slope_A": 0.09171101351211892,
+    "intercept_B": 0.21555517503193083,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1243,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-15"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24671,
-    "expected_calibration_error": 0.00271,
-    "accuracy": 0.5575,
-    "in_sample_accuracy": 0.6018,
+    "brier_score": 0.24659,
+    "expected_calibration_error": 4e-05,
+    "accuracy": 0.5582,
+    "in_sample_accuracy": 0.6056,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.04425,
-    "brier_score": 0.24671,
-    "ece": 0.00271
+    "overfit_gap": 0.04739,
+    "brier_score": 0.24659,
+    "ece": 4e-05
   }
 }

@@ -4,8 +4,8 @@
   "model_file": "MU_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.09419023961094676,
-    "intercept_B": 0.04503300436598967,
+    "slope_A": 0.05,
+    "intercept_B": 0.04338029563022518,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24986,
-    "expected_calibration_error": 0.00333,
-    "accuracy": 0.5072,
-    "in_sample_accuracy": 0.628,
+    "brier_score": 0.24992,
+    "expected_calibration_error": 0.00057,
+    "accuracy": 0.5108,
+    "in_sample_accuracy": 0.6281,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.12077,
-    "brier_score": 0.24986,
-    "ece": 0.00333
+    "overfit_gap": 0.11727,
+    "brier_score": 0.24992,
+    "ece": 0.00057
   }
 }

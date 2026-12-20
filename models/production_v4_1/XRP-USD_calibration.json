@@ -4,8 +4,8 @@
   "model_file": "XRP-USD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.3858277409384066,
-    "intercept_B": -0.02598886213818627,
+    "slope_A": 0.05,
+    "intercept_B": -0.04688358589885038,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1826,
+  "training_samples": 3328,
   "training_date_range": [
-    "2021-12-16",
-    "2026-12-15"
+    "2017-11-09",
+    "2026-12-19"
   ],
   "oof_metrics": {
-    "brier_score": 0.24954,
-    "expected_calibration_error": 0.001,
-    "accuracy": 0.5159,
-    "in_sample_accuracy": 0.6019,
+    "brier_score": 0.24987,
+    "expected_calibration_error": 0.00097,
+    "accuracy": 0.5117,
+    "in_sample_accuracy": 0.5886,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.08598,
-    "brier_score": 0.24954,
-    "ece": 0.001
+    "overfit_gap": 0.07692,
+    "brier_score": 0.24987,
+    "ece": 0.00097
   }
 }

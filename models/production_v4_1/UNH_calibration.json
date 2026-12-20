@@ -4,8 +4,8 @@
   "model_file": "UNH_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.004586335847229987,
-    "intercept_B": 0.0413284596156509,
+    "slope_A": 0.06155834736696612,
+    "intercept_B": 0.045888982773178114,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24989,
-    "expected_calibration_error": 1e-05,
-    "accuracy": 0.5105,
-    "in_sample_accuracy": 0.6248,
+    "brier_score": 0.24981,
+    "expected_calibration_error": 7e-05,
+    "accuracy": 0.5133,
+    "in_sample_accuracy": 0.6193,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.11433,
-    "brier_score": 0.24989,
-    "ece": 1e-05
+    "overfit_gap": 0.10602,
+    "brier_score": 0.24981,
+    "ece": 7e-05
   }
 }
