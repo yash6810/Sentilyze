@@ -5,7 +5,7 @@
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
     "slope_A": 0.05,
-    "intercept_B": 0.04831857727080795,
+    "intercept_B": 0.04659477360599636,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24988,
-    "expected_calibration_error": 0.00076,
-    "accuracy": 0.5121,
-    "in_sample_accuracy": 0.6014,
+    "brier_score": 0.24992,
+    "expected_calibration_error": 0.00092,
+    "accuracy": 0.5116,
+    "in_sample_accuracy": 0.6112,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.08937,
-    "brier_score": 0.24988,
-    "ece": 0.00076
+    "overfit_gap": 0.0996,
+    "brier_score": 0.24992,
+    "ece": 0.00092
   }
 }

@@ -4,8 +4,8 @@
   "model_file": "CVX_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.09981478454833455,
-    "intercept_B": 0.15773953762316562,
+    "slope_A": 0.09481627574619876,
+    "intercept_B": 0.15101492784122442,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24821,
+    "brier_score": 0.24826,
     "expected_calibration_error": 1e-05,
-    "accuracy": 0.5419,
-    "in_sample_accuracy": 0.6264,
+    "accuracy": 0.5414,
+    "in_sample_accuracy": 0.6265,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.08454,
-    "brier_score": 0.24821,
+    "overfit_gap": 0.08514,
+    "brier_score": 0.24826,
     "ece": 1e-05
   }
 }

@@ -4,8 +4,8 @@
   "model_file": "LINK-USD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.31723245939912414,
-    "intercept_B": -0.009086952408389078,
+    "slope_A": 0.05,
+    "intercept_B": 0.010817413175660475,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1826,
+  "training_samples": 3328,
   "training_date_range": [
-    "2021-12-16",
-    "2026-12-15"
+    "2017-11-09",
+    "2026-12-19"
   ],
   "oof_metrics": {
-    "brier_score": 0.24975,
-    "expected_calibration_error": 0.00428,
-    "accuracy": 0.5077,
-    "in_sample_accuracy": 0.6139,
+    "brier_score": 0.25009,
+    "expected_calibration_error": 0.01267,
+    "accuracy": 0.491,
+    "in_sample_accuracy": 0.5971,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -54,9 +54,11 @@
     "ticker": "LINK-USD",
     "passed": true,
     "reasons": [],
-    "warnings": [],
-    "overfit_gap": 0.10624,
-    "brier_score": 0.24975,
-    "ece": 0.00428
+    "warnings": [
+      "NEAR_RANDOM_OOS_ACCURACY (0.4910)"
+    ],
+    "overfit_gap": 0.10607,
+    "brier_score": 0.25009,
+    "ece": 0.01267
   }
 }

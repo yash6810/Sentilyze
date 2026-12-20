@@ -4,8 +4,8 @@
   "model_file": "KLAC_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.41136413144941775,
-    "intercept_B": 0.07017174423662675,
+    "slope_A": 0.4545440340435322,
+    "intercept_B": 0.0747588224877205,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24892,
-    "expected_calibration_error": 0.00117,
-    "accuracy": 0.5258,
-    "in_sample_accuracy": 0.6071,
+    "brier_score": 0.24863,
+    "expected_calibration_error": 0.00122,
+    "accuracy": 0.5317,
+    "in_sample_accuracy": 0.6177,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.08132,
-    "brier_score": 0.24892,
-    "ece": 0.00117
+    "overfit_gap": 0.08594,
+    "brier_score": 0.24863,
+    "ece": 0.00122
   }
 }

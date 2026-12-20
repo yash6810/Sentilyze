@@ -4,8 +4,8 @@
   "model_file": "RTX_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.04139076428445218,
-    "intercept_B": 0.1088815973013892,
+    "slope_A": 0.05,
+    "intercept_B": 0.09163032284592458,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.2492,
-    "expected_calibration_error": 3e-05,
-    "accuracy": 0.5282,
-    "in_sample_accuracy": 0.6079,
+    "brier_score": 0.2495,
+    "expected_calibration_error": 0.00067,
+    "accuracy": 0.5229,
+    "in_sample_accuracy": 0.6257,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.07971,
-    "brier_score": 0.2492,
-    "ece": 3e-05
+    "overfit_gap": 0.10281,
+    "brier_score": 0.2495,
+    "ece": 0.00067
   }
 }

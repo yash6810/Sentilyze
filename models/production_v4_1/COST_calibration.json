@@ -4,8 +4,8 @@
   "model_file": "COST_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.13657371161228138,
-    "intercept_B": 0.06661983757000568,
+    "slope_A": 0.05,
+    "intercept_B": 0.08197358295967244,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1243,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-15"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24959,
-    "expected_calibration_error": 2e-05,
-    "accuracy": 0.5189,
-    "in_sample_accuracy": 0.6203,
+    "brier_score": 0.24961,
+    "expected_calibration_error": 0.00103,
+    "accuracy": 0.5205,
+    "in_sample_accuracy": 0.608,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.10137,
-    "brier_score": 0.24959,
-    "ece": 2e-05
+    "overfit_gap": 0.08755,
+    "brier_score": 0.24961,
+    "ece": 0.00103
   }
 }

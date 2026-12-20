@@ -4,8 +4,8 @@
   "model_file": "BTC-USD_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.05,
-    "intercept_B": -0.026288479904087236,
+    "slope_A": 0.30845847321477343,
+    "intercept_B": 0.04778912797628125,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1826,
+  "training_samples": 3652,
   "training_date_range": [
-    "2021-10-16",
-    "2026-10-15"
+    "2016-12-20",
+    "2026-12-19"
   ],
   "oof_metrics": {
-    "brier_score": 0.25001,
-    "expected_calibration_error": 0.00108,
-    "accuracy": 0.5066,
-    "in_sample_accuracy": 0.5986,
+    "brier_score": 0.2495,
+    "expected_calibration_error": 0.00026,
+    "accuracy": 0.5189,
+    "in_sample_accuracy": 0.5748,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.092,
-    "brier_score": 0.25001,
-    "ece": 0.00108
+    "overfit_gap": 0.05586,
+    "brier_score": 0.2495,
+    "ece": 0.00026
   }
 }

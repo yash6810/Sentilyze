@@ -5,7 +5,7 @@
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
     "slope_A": 0.05,
-    "intercept_B": 0.022545238321056222,
+    "intercept_B": 0.02731093439407049,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.25009,
-    "expected_calibration_error": 0.00097,
-    "accuracy": 0.504,
-    "in_sample_accuracy": 0.6304,
+    "brier_score": 0.25005,
+    "expected_calibration_error": 0.00102,
+    "accuracy": 0.506,
+    "in_sample_accuracy": 0.6185,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -54,11 +54,9 @@
     "ticker": "AMD",
     "passed": true,
     "reasons": [],
-    "warnings": [
-      "NEAR_RANDOM_OOS_ACCURACY (0.5040)"
-    ],
-    "overfit_gap": 0.12641,
-    "brier_score": 0.25009,
-    "ece": 0.00097
+    "warnings": [],
+    "overfit_gap": 0.11245,
+    "brier_score": 0.25005,
+    "ece": 0.00102
   }
 }

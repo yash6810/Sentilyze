@@ -4,8 +4,8 @@
   "model_file": "ETN_xgb.json",
   "calibration_method": "platt_sigmoid",
   "platt_parameters": {
-    "slope_A": 0.05,
-    "intercept_B": 0.13870828080405662,
+    "slope_A": 0.09362560614461288,
+    "intercept_B": 0.12762056235407868,
     "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))"
   },
   "features": [
@@ -35,16 +35,16 @@
     "alpha_range_vol_ratio"
   ],
   "features_count": 24,
-  "training_samples": 1242,
+  "training_samples": 1245,
   "training_date_range": [
     "2022-01-03",
-    "2026-12-14"
+    "2026-12-17"
   ],
   "oof_metrics": {
-    "brier_score": 0.24883,
-    "expected_calibration_error": 0.0022,
-    "accuracy": 0.5346,
-    "in_sample_accuracy": 0.6127,
+    "brier_score": 0.2487,
+    "expected_calibration_error": 1e-05,
+    "accuracy": 0.5357,
+    "in_sample_accuracy": 0.6032,
     "roc_auc": 0.0,
     "precision": 0.0,
     "recall": 0.0,
@@ -55,8 +55,8 @@
     "passed": true,
     "reasons": [],
     "warnings": [],
-    "overfit_gap": 0.0781,
-    "brier_score": 0.24883,
-    "ece": 0.0022
+    "overfit_gap": 0.06747,
+    "brier_score": 0.2487,
+    "ece": 1e-05
   }
 }
