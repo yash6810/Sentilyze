@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-21T22:14:10.873902+00:00",
+  "timestamp": "2026-12-21T23:26:28.286489+00:00",
   "latest_bar_date": "2026-12-21",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,30 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "Bitcoin on Track for Nearly 50% Drop in 2026 as ETFs, Strategy Buys Stall",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Why Lyn Alden Sees Bitcoin Beating 5% Treasuries",
+      "tickers": [],
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Elon Musk Asks 7-Time F1 Champion Lewis Hamilton \u2018Where Are They Starving, Bro?\u2019 And Says He Should Spend His Several Hundred Million Dollars Helping",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Elon Musk Says AI Running on the Sun\u2019s Power Could Be \u2018Quadrillions More Than Human\u2019 and He\u2019s Already Building for It in Space",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
     {
       "title": "Warren Buffett Said Elon Musk Was Dedicated to \u2018Solving the Impossible\u2019 but Never Bought Tesla Stock and Wound Up with a Sliver of SpaceX Anyway",
       "tickers": [],
@@ -30,30 +54,6 @@
     },
     {
       "title": "Why Is Target Stock Falling Monday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Nvidia\u2019s AI Customers Are Becoming Its Biggest Competitors: Here\u2019s Why Investors Should Care",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Why Is BlackBerry Stock Surging Monday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Sam Altman Would Rather Give Everyone '1 Trillion Tokens' of Al Capacity to Use or Sell Than Send Out Monthly Government Checks",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "What's Going On With Meta Platforms Stock Monday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
