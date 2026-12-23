@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-22T21:50:21.061677+00:00",
+  "timestamp": "2026-12-23T00:47:49.600012+00:00",
   "latest_bar_date": "2026-12-22",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,12 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "\u2018I Don\u2019t Know What Feathers I Ruffled\u2019: Kelsey Grammer, Asked About Telling Americans to Get a Second Job, Calls Affordability a \u2018Big, Fat General Word\u2019",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
     {
       "title": "KB Home Q4 Earnings Disappoint as Housing Market Conditions Deteriorate",
       "tickers": [],
@@ -50,12 +56,6 @@
       "title": "Circle Backs Hyperliquid Rival Variational in $300M Deal",
       "tickers": [],
       "sentiment_score": 0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Meta\u2019s AI Shopper Meets Locked Stores",
-      "tickers": [],
-      "sentiment_score": 0.0,
       "pub_date": ""
     }
   ]
