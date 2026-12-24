@@ -1,61 +1,61 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-23T00:47:49.600012+00:00",
-  "latest_bar_date": "2026-12-22",
+  "timestamp": "2026-12-24T20:13:44.581204+00:00",
+  "latest_bar_date": "2026-12-24",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
   "gross_exposure": 0.0,
-  "spy_bull": false,
+  "spy_bull": true,
   "admitted_count": 0,
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
     {
-      "title": "\u2018I Don\u2019t Know What Feathers I Ruffled\u2019: Kelsey Grammer, Asked About Telling Americans to Get a Second Job, Calls Affordability a \u2018Big, Fat General Word\u2019",
+      "title": "Coinbase Overtakes Robinhood in Tokenized Nvidia Trading",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "KB Home Q4 Earnings Disappoint as Housing Market Conditions Deteriorate",
+      "title": "Why Is ServiceNow Stock Trading Higher on Thursday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Dogecoin Crosses 421M Transactions but Network Activity Down 54%",
+      "title": "What's Going On With Shopify Stock Thursday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Goldman, JPMorgan Bet on Solar Comeback. TAN ETF Has $201M in Their Top Picks",
+      "title": "AMC Entertainment Stock Hits 52-Week High \u2014 What's Going On?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Would You Give Anthropic\u2019s Claude Duet Your Credit Card To Do Your Christmas Shopping? Wall Street Is Betting On It",
+      "title": "Why Is Ondas Stock Gaining Thursday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Activist Investor Smells Opportunity in Battered Bread Maker Flowers Foods, Stock Jumps",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Why Is ARM Stock Falling on Tuesday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Circle Backs Hyperliquid Rival Variational in $300M Deal",
+      "title": "Santa Rally Lands on Wall Street, Bitcoin Jumps 6%: Stock Market Today",
       "tickers": [],
       "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Coinbase's 2027 Outlook: Expect Weak Bitcoin Returns in the Next 90 Days",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Icon, Repligen Feature in This Analyst\u2019s Top 2027 Healthcare Stock Picks",
+      "tickers": [],
+      "sentiment_score": 0.0,
       "pub_date": ""
     }
   ]
