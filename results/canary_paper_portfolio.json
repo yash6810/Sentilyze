@@ -1,7 +1,7 @@
 {
   "version": "v4_1_canary",
   "manifest_ref": "models/production_v4_1/manifest.json",
-  "last_session_timestamp": "2026-12-25T00:46:25.423590+00:00",
+  "last_session_timestamp": "2026-12-25T20:04:50.186326+00:00",
   "initial_cash": 70000.0,
   "cash": 70000.0,
   "total_equity": 70000.0,

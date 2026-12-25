@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-25T00:46:25.423590+00:00",
+  "timestamp": "2026-12-25T20:04:50.186326+00:00",
   "latest_bar_date": "2026-12-24",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,30 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "Leveraged ETFs Lost Nearly Their Entire Value in 2026: Why AI, Quantum and Nuclear Bets Backfired",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "SGOV ETF Beat Bitcoin, Nvidia and Gold in 2026: Should Investors Buy Treasury ETFs for 2027?",
+      "tickers": [],
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Ripple Is Bigger Than Ever: So Why Is XRP Losing Ground to Bitcoin, Solana?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "4 Executives With Generous Pay Packages Despite Falling Stock Prices",
+      "tickers": [],
+      "sentiment_score": -0.6,
+      "pub_date": ""
+    },
     {
       "title": "Coinbase Overtakes Robinhood in Tokenized Nvidia Trading",
       "tickers": [],
@@ -30,30 +54,6 @@
     },
     {
       "title": "AMC Entertainment Stock Hits 52-Week High \u2014 What's Going On?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Why Is Ondas Stock Gaining Thursday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Santa Rally Lands on Wall Street, Bitcoin Jumps 6%: Stock Market Today",
-      "tickers": [],
-      "sentiment_score": 0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Coinbase's 2027 Outlook: Expect Weak Bitcoin Returns in the Next 90 Days",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Icon, Repligen Feature in This Analyst\u2019s Top 2027 Healthcare Stock Picks",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
