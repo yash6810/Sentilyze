@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-25T20:04:50.186326+00:00",
+  "timestamp": "2026-12-25T21:50:47.827844+00:00",
   "latest_bar_date": "2026-12-24",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
@@ -10,6 +10,24 @@
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "XRP, Dogecoin Crashed 58% in 2026: What to Watch for in 2027",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "This Oil ETF Crushed Nvidia and Bitcoin in 2026. What Could Go Wrong in 2027?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Cybersecurity ETFs Are Breaking Records, But Investors May Be Walking Into the Same Trap",
+      "tickers": [],
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
     {
       "title": "Leveraged ETFs Lost Nearly Their Entire Value in 2026: Why AI, Quantum and Nuclear Bets Backfired",
       "tickers": [],
@@ -36,24 +54,6 @@
     },
     {
       "title": "Coinbase Overtakes Robinhood in Tokenized Nvidia Trading",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Why Is ServiceNow Stock Trading Higher on Thursday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "What's Going On With Shopify Stock Thursday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "AMC Entertainment Stock Hits 52-Week High \u2014 What's Going On?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
