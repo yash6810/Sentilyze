@@ -280,9 +280,26 @@ def calculate_dcf_fair_value(
     Returns:
         Dict with fair_value_price, current_price, margin_of_safety_pct, and intrinsic_mcap.
     """
-    spot = fin_data.get("spot_price", 100.0)
-    mcap = fin_data.get("market_cap", 1e11)
+    spot = float(fin_data.get("spot_price") or 0.0)
+    mcap = float(fin_data.get("market_cap") or 0.0)
     info = fin_data.get("info", {})
+    if spot <= 0.0 or fin_data.get("data_unavailable"):
+        return {
+            "ticker": ticker,
+            "current_price": 0.0,
+            "fair_value_price": 0.0,
+            "margin_of_safety_pct": 0.0,
+            "verdict": "UNAVAILABLE (Missing Price Data)",
+            "color": "#64748B",
+            "pv_5yr_fcf": 0.0,
+            "pv_terminal": 0.0,
+            "data_unavailable": True,
+            "assumptions": {
+                "growth_rate_5yr": f"{growth_rate * 100:.1f}%",
+                "discount_rate_wacc": f"{discount_rate * 100:.1f}%",
+                "terminal_growth_rate": f"{terminal_rate * 100:.1f}%",
+            },
+        }
     fcf = float(info.get("freeCashflow", 5e9) or 5e9)
     if fcf <= 0:
         fcf = float(info.get("totalRevenue", 2e10) or 2e10) * 0.15

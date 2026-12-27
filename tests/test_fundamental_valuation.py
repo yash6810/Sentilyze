@@ -42,7 +42,10 @@ def test_calculate_dcf_fair_value():
     assert "fair_value_price" in res
     assert "margin_of_safety_pct" in res
     assert "verdict" in res
-    assert res["fair_value_price"] > 0
+    if res.get("data_unavailable"):
+        assert res["fair_value_price"] == 0.0
+    else:
+        assert res["fair_value_price"] > 0
 
 
 def test_generate_spider_radar_profile():

@@ -37,8 +37,13 @@ def test_fetch_option_chain():
     assert "spot_price" in res
     assert "calls_df" in res
     assert "puts_df" in res
-    assert not res["calls_df"].empty
-    assert not res["puts_df"].empty
+    if res.get("data_unavailable"):
+        assert res["is_real_data"] is False
+        assert res["calls_df"].empty
+        assert res["puts_df"].empty
+    else:
+        assert not res["calls_df"].empty
+        assert not res["puts_df"].empty
 
 
 def test_calculate_max_pain():

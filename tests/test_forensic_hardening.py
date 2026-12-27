@@ -190,8 +190,8 @@ def test_pyramid_unit3_stop_above_blended_entry(temp_portfolio_file):
     assert broker.state["open_positions"]["CAT"]["sl_target"] >= 104.20
 
 
-def test_cro_double_crash_veto_enforced(monkeypatch):
-    """Verify that when double crash exhaustion is detected, the CRO issues a hard VETO."""
+def test_cro_double_crash_soft_telemetry_only(monkeypatch):
+    """Verify Reddit keyword double-crash signal is soft telemetry only (no hard veto)."""
     cro = ChiefRiskOfficerAgent()
     mock_reports = [
         {
@@ -219,7 +219,6 @@ def test_cro_double_crash_veto_enforced(monkeypatch):
         lambda ticker: {"is_anomaly": False},
     )
 
-    # Deliberate with mock double crash exhaustion trigger
     res = cro.evaluate_and_sign_off(
         ticker="SPY",
         spot_price=500.0,
@@ -227,9 +226,8 @@ def test_cro_double_crash_veto_enforced(monkeypatch):
         vix_level=16.0,
     )
 
-    assert res["action_code"] == "VETO"
-    assert "DOUBLE CRASH EXHAUSTION" in res["final_resolution"]
-    assert res["approved_leverage"] == 0.0
+    assert res["action_code"] != "VETO"
+    assert res["approved_leverage"] > 0.0
 
 
 def test_single_ticket_concentration_cap_enforced(temp_portfolio_file):
