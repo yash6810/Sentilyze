@@ -65,9 +65,11 @@ def test_generate_spider_radar_profile():
 
 def test_fetch_financial_statements_no_synthetic_on_error(monkeypatch):
     from src import fundamental_valuation as fv
+    from src import sec_xbrl_fundamentals as sx
 
     fv._MEM_FUNDAMENTALS_CACHE.clear()
     monkeypatch.setattr(fv, "_load_disk_cache", lambda ticker: None)
+    monkeypatch.setattr(sx, "fetch_sec_xbrl_fundamentals", lambda ticker: {})
 
     def _boom(ticker):
         raise RuntimeError("429 Too Many Requests")

@@ -111,13 +111,46 @@ def fetch_financial_statements(ticker: str) -> Dict[str, Any]:
             "is_real_data": bool(info),
             "data_unavailable": not bool(info),
         }
+        if not info:
+            # Backfill official US-GAAP fundamentals from SEC EDGAR XBRL (zero cost, real data)
+            from src.sec_xbrl_fundamentals import fetch_sec_xbrl_fundamentals
+
+            edgar = fetch_sec_xbrl_fundamentals(ticker)
+            if edgar.get("info"):
+                res["info"] = edgar["info"]
+                res["source"] = "sec_edgar_xbrl"
+                res["is_real_data"] = True
+                res["data_unavailable"] = False
+                res["latest_filed"] = edgar.get("latest_filed", "")
         _save_disk_cache(ticker, res)
         _MEM_FUNDAMENTALS_CACHE[ticker] = (now, res)
         return res
     except Exception as e:
         logger.warning(
-            f"Financial statement fetch failed for {ticker}: {e}. Returning unavailable placeholder (no synthetic data)."
+            f"Financial statement fetch failed for {ticker}: {e}. Trying SEC EDGAR XBRL fallback."
         )
+        try:
+            from src.sec_xbrl_fundamentals import fetch_sec_xbrl_fundamentals
+
+            edgar = fetch_sec_xbrl_fundamentals(ticker)
+            if edgar.get("info"):
+                res = {
+                    "ticker": ticker,
+                    "spot_price": 0.0,
+                    "market_cap": 0.0,
+                    "balance_sheet": pd.DataFrame(),
+                    "income_statement": pd.DataFrame(),
+                    "cash_flow": pd.DataFrame(),
+                    "info": edgar["info"],
+                    "source": "sec_edgar_xbrl",
+                    "latest_filed": edgar.get("latest_filed", ""),
+                    "is_real_data": True,
+                    "data_unavailable": False,
+                }
+                _MEM_FUNDAMENTALS_CACHE[ticker] = (now, res)
+                return res
+        except Exception as edgar_err:
+            logger.debug(f"SEC EDGAR fallback notice for {ticker}: {edgar_err}")
         return _unavailable_financials(ticker, str(e))
 
 
