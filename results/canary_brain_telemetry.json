@@ -1,15 +1,21 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-26T00:36:45.675789+00:00",
+  "timestamp": "2026-12-27T13:49:44.537669+00:00",
   "latest_bar_date": "2026-12-24",
   "portfolio_equity": 70000.0,
   "cash_balance": 70000.0,
   "gross_exposure": 0.0,
   "spy_bull": true,
-  "admitted_count": 0,
+  "admitted_count": 6,
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
+    {
+      "title": "HOOD, COIN, MSTR Vs. Bitcoin, ETH, XRP: Which Bets Paid in 2026?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
     {
       "title": "XRP, Dogecoin Crashed 58% in 2026: What to Watch for in 2027",
       "tickers": [],
@@ -50,12 +56,6 @@
       "title": "4 Executives With Generous Pay Packages Despite Falling Stock Prices",
       "tickers": [],
       "sentiment_score": -0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Coinbase Overtakes Robinhood in Tokenized Nvidia Trading",
-      "tickers": [],
-      "sentiment_score": 0.0,
       "pub_date": ""
     }
   ]
