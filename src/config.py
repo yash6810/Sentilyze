@@ -150,7 +150,7 @@ CRYPTO_PRODUCTION_TICKERS: List[str] = [
 
 # Certified Production Champion Strategy Parameters (Freeze for Run 4.0)
 CHAMPION_STRATEGY_PARAMS: Dict[str, Any] = {
-    "prob_threshold": 0.62,
+    "prob_threshold": 0.60,
     "take_profit_atr_mult": 2.5,
     "trailing_stop_atr_mult_bull": 3.0,
     "trailing_stop_atr_mult_bear": 1.5,
