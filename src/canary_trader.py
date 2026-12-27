@@ -320,8 +320,20 @@ class CanaryAutonomousTrader:
             json.dump(state, f, indent=2)
         os.replace(tmp_path, self.portfolio_path)
 
-    def predict_calibrated_prob(self, ticker: str, features_series: pd.Series) -> float:
-        """Compute native XGBoost raw prediction and apply parametric Platt Sigmoid calibration."""
+    def predict_calibrated_prob(
+        self,
+        ticker: str,
+        features_series: pd.Series,
+        method: Optional[str] = None,
+    ) -> float:
+        """Compute native XGBoost raw prediction and apply parametric calibration.
+
+        Supports:
+        - ``"platt"`` (default): ``sigmoid(slope_A * logit(p_raw) + intercept_B)``
+        - ``"prior_shift"`` (opt-in via arg or ``SENTILYZE_CALIBRATION_METHOD``):
+          preserves the raw logit slope (1.0) and applies only the intercept shift
+          (``prior_shift_parameters.shift_B`` if present, else ``platt_parameters.intercept_B``).
+        """
         booster = self.boosters[ticker]
         cal_info = self.calibration_meta[ticker]
         feature_order = cal_info.get("features", CHAMPION_FEATURES_24)
@@ -330,13 +342,33 @@ class CanaryAutonomousTrader:
         dmatrix = xgb.DMatrix(x_vals, feature_names=feature_order)
         raw_prob = float(booster.predict(dmatrix)[0])
 
-        # Platt Sigmoid: logit(s) -> P_cal = 1 / (1 + exp(-(A * logit(s) + B)))
-        slope_a = cal_info["platt_parameters"]["slope_A"]
-        intercept_b = cal_info["platt_parameters"]["intercept_B"]
+        active_method = (
+            (
+                method
+                or os.getenv("SENTILYZE_CALIBRATION_METHOD")
+                or CHAMPION_STRATEGY_PARAMS.get("calibration_method", "platt")
+            )
+            .strip()
+            .lower()
+        )
 
         p_clipped = max(1e-4, min(raw_prob, 1.0 - 1e-4))
         logit_s = math.log(p_clipped / (1.0 - p_clipped))
-        cal_z = slope_a * logit_s + intercept_b
+
+        if active_method == "prior_shift":
+            shift_b = float(
+                cal_info.get("prior_shift_parameters", {}).get(
+                    "shift_B", cal_info["platt_parameters"]["intercept_B"]
+                )
+            )
+            cal_z = logit_s + shift_b
+        else:
+            # Platt Sigmoid: logit(s) -> P_cal = 1 / (1 + exp(-(A * logit(s) + B)))
+            slope_a = cal_info["platt_parameters"]["slope_A"]
+            intercept_b = cal_info["platt_parameters"]["intercept_B"]
+            cal_z = slope_a * logit_s + intercept_b
+
+        cal_z = max(-20.0, min(20.0, cal_z))
         cal_prob = 1.0 / (1.0 + math.exp(-cal_z))
         return float(np.clip(cal_prob, 0.01, 0.99))
 

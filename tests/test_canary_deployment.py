@@ -356,3 +356,45 @@ def test_alpaca_paper_sync_23h_extended_hours(mocker):
     assert kwargs["qty"] == 100
     assert kwargs["limit_price"] == 30.71
     assert any("Extended Limit BUY 100 ASX" in a for a in actions)
+
+
+def test_predict_calibrated_prob_opt_in_prior_shift(monkeypatch):
+    """Default stays Platt; opt-in prior_shift preserves raw logit slope."""
+    import math
+    import pandas as pd
+
+    trader = CanaryAutonomousTrader.__new__(CanaryAutonomousTrader)
+
+    class _DummyBooster:
+        def predict(self, dmatrix):
+            return [0.75]
+
+    trader.boosters = {"TEST": _DummyBooster()}
+    trader.calibration_meta = {
+        "TEST": {
+            "features": ["f1"],
+            "platt_parameters": {"slope_A": 0.05, "intercept_B": 0.10},
+        }
+    }
+    feat = pd.Series({"f1": 1.0})
+    logit_75 = math.log(0.75 / 0.25)
+
+    monkeypatch.delenv("SENTILYZE_CALIBRATION_METHOD", raising=False)
+    p_default = trader.predict_calibrated_prob("TEST", feat)
+    expected_platt = 1.0 / (1.0 + math.exp(-(0.05 * logit_75 + 0.10)))
+    assert abs(p_default - expected_platt) < 1e-6
+
+    p_prior_arg = trader.predict_calibrated_prob("TEST", feat, method="prior_shift")
+    expected_prior = 1.0 / (1.0 + math.exp(-(logit_75 + 0.10)))
+    assert abs(p_prior_arg - expected_prior) < 1e-6
+    assert p_prior_arg > p_default
+
+    monkeypatch.setenv("SENTILYZE_CALIBRATION_METHOD", "prior_shift")
+    p_prior_env = trader.predict_calibrated_prob("TEST", feat)
+    assert abs(p_prior_env - expected_prior) < 1e-6
+
+    # Dedicated prior_shift_parameters.shift_B overrides intercept_B when present
+    trader.calibration_meta["TEST"]["prior_shift_parameters"] = {"shift_B": -0.20}
+    p_override = trader.predict_calibrated_prob("TEST", feat)
+    expected_override = 1.0 / (1.0 + math.exp(-(logit_75 - 0.20)))
+    assert abs(p_override - expected_override) < 1e-6
