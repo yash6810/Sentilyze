@@ -246,9 +246,10 @@ class FinJEPAEngine:
         # 1. Liquidity Drought / High Uncertainty: Latent dispersion spikes
         if latent_dispersion > 0.35:
             regime = "LIQUIDITY_DROUGHT_HAZARD"
-            risk_verdict = "DEFENSIVE_HOLD"
+            risk_verdict = "DEFENSIVE_HAIRCUT"
             physics_confidence = 0.40
-            cro_veto = True
+            # Continuous sizing haircut (handled via Kelly scale) instead of binary hard-veto
+            cro_veto = False
         # 2. Structural Expansion Breakout: Strong displacement and high cosine alignment
         elif displacement_norm > 1.20 and cosine_sim > 0.70:
             regime = "STRUCTURAL_EXPANSION_BREAKOUT"

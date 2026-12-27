@@ -1286,6 +1286,11 @@ class ChiefRiskOfficerAgent:
                 logger.warning(
                     f"🛡️ [FinJEPA PHYSICS VETO/HAIRCUT] Latent hazard ({finjepa_res.get('regime')}). Kelly scaled by 0.40x."
                 )
+            elif finjepa_res.get("regime") == "LIQUIDITY_DROUGHT_HAZARD":
+                calculated_kelly_pct = round(calculated_kelly_pct * 0.60, 2)
+                logger.info(
+                    f"🛡️ [FinJEPA SOFT HAIRCUT] Elevated latent dispersion ({finjepa_res.get('latent_displacement', 0.0):.2f}); Kelly scaled by 0.60x (no hard veto)."
+                )
             elif finjepa_res.get("regime") == "STRUCTURAL_EXPANSION_BREAKOUT":
                 calculated_kelly_pct = round(min(15.0, calculated_kelly_pct * 1.15), 2)
         except Exception as fj_err:

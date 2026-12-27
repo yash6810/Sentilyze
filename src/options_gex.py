@@ -26,8 +26,7 @@ from src.utils import get_logger
 logger = get_logger(__name__)
 
 _OPTIONS_CHAIN_CACHE: Dict[
-    Tuple[str, int],
-    Tuple[float, Tuple[List[pd.DataFrame], List[pd.DataFrame], float, bool]],
+    str, Tuple[float, Tuple[List[pd.DataFrame], List[pd.DataFrame], float, bool]]
 ] = {}
 _OPTIONS_CACHE_TTL_SEC = 300.0
 
@@ -81,11 +80,12 @@ def fetch_options_chain_data(
     Returns:
         Tuple of (calls_dfs_list, puts_dfs_list, current_spot_price, is_real_data)
     """
-    cache_key = (ticker.upper(), int(max_expiries))
+    cache_key = ticker.upper()
     now_ts = time.monotonic()
     cached = _OPTIONS_CHAIN_CACHE.get(cache_key)
     if cached and (now_ts - cached[0]) < _OPTIONS_CACHE_TTL_SEC:
-        return cached[1]
+        c_list, p_list, c_spot, c_real = cached[1]
+        return c_list[:max_expiries], p_list[:max_expiries], c_spot, c_real
     calls_list = []
     puts_list = []
     spot_price = 0.0

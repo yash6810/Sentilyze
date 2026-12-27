@@ -213,7 +213,9 @@ class CanaryAutonomousTrader:
             return [
                 {
                     "title": str(a.get("title", "")),
-                    "tickers": list(a.get("tickers", []) or []),
+                    "tickers": list(
+                        a.get("extracted_tickers") or a.get("tickers") or []
+                    ),
                     "sentiment_score": float(a.get("sentiment_score", 0.0)),
                     "pub_date": str(a.get("pub_date", "")),
                 }
