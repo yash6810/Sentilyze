@@ -35,6 +35,14 @@ def test_extract_tickers_from_headline():
     h5 = "Best AI Tech Stocks Under $10 Right Now - Benzinga"
     assert extract_tickers_from_headline(h5) == []
 
+    # Comma-separated standalone known tickers & crypto symbols
+    h6 = "HOOD, COIN, MSTR Vs. Bitcoin, ETH, XRP: Which Bets Paid in 2026?"
+    assert extract_tickers_from_headline(h6) == ["COIN", "ETH", "HOOD", "MSTR", "XRP"]
+
+    # Cashtag pattern
+    h7 = "$NVDA and $AMD Lead Semiconductor Breakout"
+    assert extract_tickers_from_headline(h7) == ["AMD", "NVDA"]
+
 
 def test_fetch_top_benzinga_news_wire_mocked():
     sample_xml = b"""<?xml version="1.0" encoding="UTF-8"?>

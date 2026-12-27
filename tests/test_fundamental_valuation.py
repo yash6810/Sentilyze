@@ -58,3 +58,21 @@ def test_generate_spider_radar_profile():
     assert "Valuation Discount (DCF)" in radar
     for v in radar.values():
         assert 0 <= v <= 100
+
+
+def test_fetch_financial_statements_no_synthetic_on_error(monkeypatch):
+    from src import fundamental_valuation as fv
+
+    fv._MEM_FUNDAMENTALS_CACHE.clear()
+    monkeypatch.setattr(fv, "_load_disk_cache", lambda ticker: None)
+
+    def _boom(ticker):
+        raise RuntimeError("429 Too Many Requests")
+
+    monkeypatch.setattr(fv.yf, "Ticker", _boom)
+    res = fv.fetch_financial_statements("FAKEFAIL")
+    assert res["is_real_data"] is False
+    assert res["data_unavailable"] is True
+    assert res["spot_price"] == 0.0
+    assert res["market_cap"] == 0.0
+    assert res["info"] == {}

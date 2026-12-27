@@ -19,6 +19,7 @@ import pandas as pd
 import defusedxml.ElementTree as ET
 
 from src.utils import get_logger, sanitize_filename
+from src.config import UNIFIED_PORTFOLIO_TICKERS
 from src.paper_broker import PaperBroker
 from src.realtime_tracker import fetch_live_quote
 from src.agent_committee import convene_trading_committee
@@ -26,6 +27,45 @@ from src.agent_committee import convene_trading_committee
 logger = get_logger("benzinga_news_trader")
 
 BENZINGA_SCAN_FILE = os.path.join("results", "benzinga_live_scan_latest.json")
+
+# High-confidence allowlist for standalone uppercase ticker extraction in headlines
+KNOWN_HEADLINE_TICKERS: Set[str] = set(UNIFIED_PORTFOLIO_TICKERS) | {
+    "HOOD",
+    "COIN",
+    "MSTR",
+    "BTC",
+    "ETH",
+    "SOL",
+    "XRP",
+    "MU",
+    "INTC",
+    "ORCL",
+    "PLTR",
+    "SMCI",
+    "MRVL",
+    "CRWD",
+    "SNOW",
+    "UBER",
+    "NFLX",
+    "DIS",
+    "WMT",
+    "SPY",
+    "QQQ",
+    "IWM",
+    "DIA",
+    "ARM",
+    "QCOM",
+    "NKE",
+    "NIO",
+    "RIVN",
+    "SOFI",
+    "PYPL",
+    "DKNG",
+    "BABA",
+    "ASML",
+    "IBM",
+    "CSCO",
+}
 
 # Stop-words that look like uppercase tickers but are common headline words
 NON_TICKER_WORDS: Set[str] = {
@@ -187,6 +227,20 @@ def extract_tickers_from_headline(headline: str) -> List[str]:
     for m in stock_matches:
         sym = m.upper().strip()
         if sym not in NON_TICKER_WORDS and 1 <= len(sym) <= 5:
+            extracted.add(sym)
+
+    # Pattern 4: Cashtags e.g. "$NVDA", "$BTC"
+    cashtag_matches = re.findall(r"\$([A-Z]{1,5})\b", headline)
+    for m in cashtag_matches:
+        sym = m.upper().strip()
+        if sym not in NON_TICKER_WORDS and 1 <= len(sym) <= 5:
+            extracted.add(sym)
+
+    # Pattern 5: Standalone known uppercase ticker symbols (e.g. "HOOD, COIN, MSTR Vs. Bitcoin, ETH, XRP")
+    standalone_matches = re.findall(r"\b([A-Z]{2,5})\b", headline)
+    for m in standalone_matches:
+        sym = m.upper().strip()
+        if sym in KNOWN_HEADLINE_TICKERS and sym not in NON_TICKER_WORDS:
             extracted.add(sym)
 
     return sorted(list(extracted))

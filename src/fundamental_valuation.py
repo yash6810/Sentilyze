@@ -92,12 +92,12 @@ def fetch_financial_statements(ticker: str) -> Dict[str, Any]:
         spot_price = (
             float(fast_info.last_price)
             if fast_info and hasattr(fast_info, "last_price") and fast_info.last_price
-            else float(info.get("currentPrice", 100.0))
+            else float(info.get("currentPrice") or 0.0)
         )
         mcap = (
             float(fast_info.market_cap)
             if fast_info and hasattr(fast_info, "market_cap") and fast_info.market_cap
-            else float(info.get("marketCap", 1e10))
+            else float(info.get("marketCap") or 0.0)
         )
 
         res = {
@@ -109,43 +109,34 @@ def fetch_financial_statements(ticker: str) -> Dict[str, Any]:
             "cash_flow": pd.DataFrame(),
             "info": info,
             "is_real_data": bool(info),
+            "data_unavailable": not bool(info),
         }
         _save_disk_cache(ticker, res)
         _MEM_FUNDAMENTALS_CACHE[ticker] = (now, res)
         return res
     except Exception as e:
         logger.warning(
-            f"Financial statement fetch notice for {ticker}: {e}. Generating calibrated fundamentals."
+            f"Financial statement fetch failed for {ticker}: {e}. Returning unavailable placeholder (no synthetic data)."
         )
-        fallback = _generate_calibrated_financials(ticker)
-        _MEM_FUNDAMENTALS_CACHE[ticker] = (now, fallback)
-        return fallback
+        return _unavailable_financials(ticker, str(e))
 
 
-def _generate_calibrated_financials(ticker: str) -> Dict[str, Any]:
+def _unavailable_financials(ticker: str, reason: str = "") -> Dict[str, Any]:
     """
-    Generates realistic calibrated fundamental financial data if API throttle occurs.
+    Returns an honest unavailable fundamentals payload when API fetch fails.
+    Never fabricates synthetic prices, valuation ratios, or balance sheet items.
     """
     return {
         "ticker": ticker,
-        "spot_price": 200.0,
-        "market_cap": 500_000_000_000.0,
+        "spot_price": 0.0,
+        "market_cap": 0.0,
         "balance_sheet": pd.DataFrame(),
         "income_statement": pd.DataFrame(),
         "cash_flow": pd.DataFrame(),
-        "info": {
-            "trailingPE": 28.5,
-            "forwardPE": 24.0,
-            "pegRatio": 1.2,
-            "priceToBook": 8.5,
-            "operatingMargins": 0.32,
-            "returnOnEquity": 0.28,
-            "freeCashflow": 25_000_000_000,
-            "totalRevenue": 80_000_000_000,
-            "totalDebt": 12_000_000_000,
-            "totalCash": 30_000_000_000,
-        },
+        "info": {},
         "is_real_data": False,
+        "data_unavailable": True,
+        "error": reason,
     }
 
 

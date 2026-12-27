@@ -32,7 +32,8 @@ def fetch_option_chain(ticker: str, expiration_idx: int = 0) -> Dict[str, Any]:
         t = yf.Ticker(ticker)
         expirations = t.options
         if not expirations:
-            return _generate_mock_option_chain(ticker)
+            logger.warning(f"No option expirations returned for {ticker}.")
+            return _unavailable_option_chain(ticker, "no_expirations")
 
         target_exp = expirations[min(expiration_idx, len(expirations) - 1)]
         chain = t.option_chain(target_exp)
@@ -41,8 +42,8 @@ def fetch_option_chain(ticker: str, expiration_idx: int = 0) -> Dict[str, Any]:
         fast_info = getattr(t, "fast_info", None)
         spot_price = (
             float(fast_info.last_price)
-            if fast_info and hasattr(fast_info, "last_price")
-            else 100.0
+            if fast_info and hasattr(fast_info, "last_price") and fast_info.last_price
+            else 0.0
         )
 
         calls = chain.calls.copy()
@@ -56,58 +57,30 @@ def fetch_option_chain(ticker: str, expiration_idx: int = 0) -> Dict[str, Any]:
             "calls_df": calls,
             "puts_df": puts,
             "is_real_data": True,
+            "data_unavailable": False,
         }
     except Exception as e:
         logger.warning(
-            f"Option chain fetch failed for {ticker}: {e}. Generating calibrated options model."
+            f"Option chain fetch failed for {ticker}: {e}. Returning unavailable placeholder (no synthetic data)."
         )
-        return _generate_mock_option_chain(ticker)
+        return _unavailable_option_chain(ticker, str(e))
 
 
-def _generate_mock_option_chain(ticker: str) -> Dict[str, Any]:
+def _unavailable_option_chain(ticker: str, reason: str = "") -> Dict[str, Any]:
     """
-    Generates a realistic calibrated synthetic option chain if API rate limits occur.
+    Returns an honest unavailable option chain payload when API fetch fails.
+    Never fabricates synthetic strikes, open interest, or implied volatility.
     """
-    spot = 200.0
-    strikes = np.linspace(spot * 0.8, spot * 1.2, 21)
-    exp = "2026-09-18"
-
-    calls_data = []
-    puts_data = []
-    for k in strikes:
-        moneyness = (spot - k) / spot
-        c_price = max(0.5, (spot - k) + 5.0 * np.exp(-abs(moneyness) * 3))
-        p_price = max(0.5, (k - spot) + 5.0 * np.exp(-abs(moneyness) * 3))
-        c_oi = int(np.random.normal(5000, 1500) * np.exp(-abs(moneyness) * 2))
-        p_oi = int(np.random.normal(4500, 1200) * np.exp(-abs(moneyness) * 2))
-
-        calls_data.append(
-            {
-                "strike": round(k, 1),
-                "lastPrice": round(c_price, 2),
-                "openInterest": max(100, c_oi),
-                "volume": int(max(50, c_oi * 0.2)),
-                "impliedVolatility": round(0.35 + abs(moneyness) * 0.2, 4),
-            }
-        )
-        puts_data.append(
-            {
-                "strike": round(k, 1),
-                "lastPrice": round(p_price, 2),
-                "openInterest": max(100, p_oi),
-                "volume": int(max(50, p_oi * 0.2)),
-                "impliedVolatility": round(0.35 + abs(moneyness) * 0.2, 4),
-            }
-        )
-
     return {
         "ticker": ticker,
-        "expiration": exp,
-        "all_expirations": [exp, "2026-10-16", "2026-11-20"],
-        "spot_price": spot,
-        "calls_df": pd.DataFrame(calls_data),
-        "puts_df": pd.DataFrame(puts_data),
+        "expiration": "",
+        "all_expirations": [],
+        "spot_price": 0.0,
+        "calls_df": pd.DataFrame(),
+        "puts_df": pd.DataFrame(),
         "is_real_data": False,
+        "data_unavailable": True,
+        "error": reason,
     }
 
 

@@ -61,6 +61,21 @@ def test_calculate_put_call_ratios():
     assert "sentiment_verdict" in pcr
 
 
+def test_fetch_option_chain_no_synthetic_on_error(monkeypatch):
+    from src import options_flow as of
+
+    def _boom(ticker):
+        raise RuntimeError("429 Too Many Requests")
+
+    monkeypatch.setattr(of.yf, "Ticker", _boom)
+    res = of.fetch_option_chain("FAKEFAIL")
+    assert res["is_real_data"] is False
+    assert res["data_unavailable"] is True
+    assert res["spot_price"] == 0.0
+    assert res["calls_df"].empty
+    assert res["puts_df"].empty
+
+
 def test_estimate_gamma_exposure():
     calls, puts = _generate_test_chain()
     gex = estimate_gamma_exposure(calls, puts, spot_price=100.0)
