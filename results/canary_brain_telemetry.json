@@ -1,13 +1,50 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-27T14:22:26.539170+00:00",
+  "timestamp": "2026-12-27T14:47:31.344595+00:00",
   "latest_bar_date": "2026-12-24",
-  "portfolio_equity": 70000.0,
-  "cash_balance": 70000.0,
-  "gross_exposure": 0.0,
+  "portfolio_equity": 69966.57,
+  "cash_balance": 14254.91,
+  "gross_exposure": 0.7963,
   "spy_bull": true,
   "admitted_count": 6,
-  "buys": [],
+  "buys": [
+    {
+      "ticker": "CVX",
+      "shares": 83,
+      "entry_price": 209.78,
+      "allocated_capital": 17422.19,
+      "initial_sl": 197.41,
+      "initial_tp": 220.09,
+      "costs": 10.45
+    },
+    {
+      "ticker": "RTX",
+      "shares": 82,
+      "entry_price": 211.38,
+      "allocated_capital": 17343.56,
+      "initial_sl": 200.04,
+      "initial_tp": 220.83,
+      "costs": 10.4
+    },
+    {
+      "ticker": "XOM",
+      "shares": 105,
+      "entry_price": 160.16,
+      "allocated_capital": 16826.89,
+      "initial_sl": 150.21,
+      "initial_tp": 168.45,
+      "costs": 10.09
+    },
+    {
+      "ticker": "AAPL",
+      "shares": 12,
+      "entry_price": 345.83,
+      "allocated_capital": 4152.45,
+      "initial_sl": 326.12,
+      "initial_tp": 362.26,
+      "costs": 2.49
+    }
+  ],
   "closed_exits": [],
   "benzinga_headlines": [
     {
