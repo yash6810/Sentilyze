@@ -1654,12 +1654,23 @@ class AutonomousTradingEngine:
             + cycle_actions.get("stop_losses", [])
         )
 
+        seen_keys = set(learning_state.get("processed_trade_keys", []))
         autopsies = []
         for trade in new_exits:
             ticker = trade.get("ticker", "UNKNOWN")
-            pnl = float(trade.get("pnl", 0.0))
+            pnl = float(trade.get("pnl", trade.get("pnl_net", 0.0)))
             ret_pct = float(trade.get("return_pct", 0.0))
-            reason = trade.get("reason", "EXIT")
+            reason = str(trade.get("reason", trade.get("exit_reason", "EXIT")))
+            trade_key = str(
+                trade.get("trade_id")
+                or f"{ticker}|{pnl:.2f}|{ret_pct:.2f}|{reason}|{trade.get('exit_time', trade.get('exit_date', ''))}"
+            )
+            if trade_key in seen_keys:
+                logger.debug(
+                    f"Skipping duplicate autopsy for already-learned trade {trade_key}"
+                )
+                continue
+            seen_keys.add(trade_key)
 
             is_win = pnl > 0 or "TAKE_PROFIT" in reason or "BREAK_EVEN" in reason
             if is_win:
@@ -1726,6 +1737,7 @@ class AutonomousTradingEngine:
             learning_state["recent_trade_autopsies"] = learning_state[
                 "recent_trade_autopsies"
             ][-25:]
+        learning_state["processed_trade_keys"] = sorted(seen_keys)[-500:]
 
         # Normalize weights to sum to 1.0
         w_dict = learning_state["agent_voting_weights"]

@@ -35,6 +35,7 @@ DEFAULT_WEIGHTS = {
 WEIGHTS_FILE = os.path.join("results", "agent_memory", "committee_weights.json")
 MEMORY_FILE = os.path.join("results", "agent_learning_memory.json")
 EXECUTED_TRADES_FILE = os.path.join("results", "executed_trades.csv")
+CANARY_TRADES_FILE = os.path.join("results", "canary_executed_trades.csv")
 PORTFOLIO_FILE = os.path.join("results", "paper_portfolio.json")
 
 
@@ -59,20 +60,51 @@ class TradePostMortemLearner:
         self.learning_rate = learning_rate
 
     def load_executed_trades(self) -> pd.DataFrame:
-        """Loads executed trades history from CSV or returns empty DataFrame."""
-        if not os.path.exists(self.trades_csv_path):
-            logger.warning(f"Trades file {self.trades_csv_path} does not exist.")
+        """Loads executed trades history from CSV (Canary schema or legacy schema)."""
+        path_to_read = self.trades_csv_path
+        if path_to_read == EXECUTED_TRADES_FILE and os.path.exists(CANARY_TRADES_FILE):
+            try:
+                canary_df = pd.read_csv(CANARY_TRADES_FILE)
+                if not canary_df.empty:
+                    path_to_read = CANARY_TRADES_FILE
+            except Exception as e:
+                logger.warning(f"Could not inspect Canary trades CSV: {e}")
+
+        if not os.path.exists(path_to_read):
+            logger.warning(f"Trades file {path_to_read} does not exist.")
             return pd.DataFrame()
         try:
-            df = pd.read_csv(self.trades_csv_path)
+            df = pd.read_csv(path_to_read)
             if "reason" in df.columns and "exit_reason" not in df.columns:
                 df["exit_reason"] = df["reason"]
             elif "exit_reason" in df.columns and "reason" not in df.columns:
                 df["reason"] = df["exit_reason"]
+            if "pnl_net" in df.columns and "pnl" not in df.columns:
+                df["pnl"] = df["pnl_net"]
+            if (
+                "return_pct" not in df.columns
+                and "entry_price" in df.columns
+                and "exit_price" in df.columns
+            ):
+                ep = pd.to_numeric(df["entry_price"], errors="coerce").replace(
+                    0.0, np.nan
+                )
+                xp = pd.to_numeric(df["exit_price"], errors="coerce")
+                df["return_pct"] = (((xp - ep) / ep) * 100.0).fillna(0.0).round(2)
             return df
         except Exception as e:
             logger.error(f"Failed to read executed trades: {e}")
             return pd.DataFrame()
+
+    def _trade_fingerprint(self, row: pd.Series) -> str:
+        tid = row.get("trade_id")
+        if tid is not None and str(tid).strip() and str(tid).lower() != "nan":
+            return str(tid).strip()
+        ticker = str(row.get("ticker", "UNKNOWN"))
+        exit_t = str(row.get("exit_time", row.get("exit_date", "")))
+        pnl = float(pd.to_numeric(row.get("pnl", 0.0), errors="coerce") or 0.0)
+        reason = str(row.get("exit_reason", row.get("reason", "")))
+        return f"{ticker}|{exit_t}|{pnl:.2f}|{reason}"
 
     def load_current_weights(self) -> Dict[str, float]:
         """Loads current committee weights from JSON or returns default weights."""
@@ -297,7 +329,33 @@ class TradePostMortemLearner:
                 "trades_analyzed": 0,
             }
 
-        analyzed_trades = [self.categorize_trade(row) for _, row in df.iterrows()]
+        seen_ids: set[str] = set()
+        if os.path.exists(self.memory_path):
+            try:
+                with open(self.memory_path, "r", encoding="utf-8") as mf:
+                    prev_mem = json.load(mf)
+                    if isinstance(prev_mem, dict):
+                        seen_ids = set(prev_mem.get("processed_trade_ids", []))
+            except Exception as e:
+                logger.warning(f"Could not read prior processed_trade_ids: {e}")
+
+        new_rows = []
+        for _, row in df.iterrows():
+            fp = self._trade_fingerprint(row)
+            if fp not in seen_ids:
+                seen_ids.add(fp)
+                new_rows.append(row)
+
+        if not new_rows:
+            logger.info("No new unprocessed trades for post-mortem Bayesian update.")
+            return {
+                "status": "NO_NEW_TRADES",
+                "weights": self.load_current_weights(),
+                "trades_analyzed": 0,
+                "total_trades_seen": len(seen_ids),
+            }
+
+        analyzed_trades = [self.categorize_trade(row) for row in new_rows]
         current_weights = self.load_current_weights()
         deltas = self.compute_agent_performance_deltas(analyzed_trades)
         calibrated_weights = self.update_weights_bayesian(current_weights, deltas)
@@ -317,6 +375,7 @@ class TradePostMortemLearner:
             "last_updated": datetime.now(timezone.utc).isoformat(),
             "total_trades_analyzed": len(analyzed_trades),
             "trades_analyzed": len(analyzed_trades),
+            "processed_trade_ids": sorted(seen_ids)[-500:],
             "win_rate_pct": win_rate_pct,
             "total_realized_pnl": total_realized_pnl,
             "winners_count": len(winners),
