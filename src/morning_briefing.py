@@ -14,7 +14,6 @@ import re
 from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
-from gtts import gTTS
 
 from src.data_ingestion import get_price_history, get_news
 from src.agent_committee import convene_trading_committee
@@ -481,6 +480,8 @@ def synthesize_briefing_audio(
     lang = profile.get("lang", "en")
 
     try:
+        from gtts import gTTS
+
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         tts = gTTS(text=script_text, lang=lang, tld=tld, slow=slow)
         tts.save(output_path)
