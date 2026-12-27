@@ -82,9 +82,13 @@ class FastAgentPipeline:
             t_seq = torch.tensor(feats, dtype=torch.float32).unsqueeze(0)
             dlinear_res = predict_momentum_probability(self.dlinear_model, t_seq)
         else:
-            # Fast default synthetic state
-            dummy_seq = torch.randn(1, 10, 15)
-            dlinear_res = predict_momentum_probability(self.dlinear_model, dummy_seq)
+            dlinear_res = {
+                "prob_up": 0.5,
+                "signal": "NEUTRAL",
+                "confidence": 0.0,
+                "is_real_data": False,
+                "status": "INSUFFICIENT_PRICE_SERIES",
+            }
 
         # Step 4: Neural MoE Gating Fusion
         fusion_res = self.gating_network.fuse(

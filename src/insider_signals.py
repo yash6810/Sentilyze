@@ -43,84 +43,11 @@ def fetch_insider_transactions(
         except Exception as e:
             logger.debug(f"Error reading insider cache for {ticker}: {e}")
 
-    # Deterministic calibrated insider dataset for testing and live screening
-    now = datetime.now(timezone.utc)
-    seed = sum(ord(c) for c in ticker)
-    np.random.seed(seed)
-
-    transactions = []
-    # High conviction catalysts on top S&P movers
-    high_insider_tickers = [
-        "IEX",
-        "DE",
-        "PLTR",
-        "QCOM",
-        "AMD",
-        "UNH",
-        "CRWD",
-        "NVDA",
-        "WFC",
-        "FDX",
-    ]
-    is_high_conviction = ticker in high_insider_tickers
-
-    num_tx = np.random.randint(3, 7) if is_high_conviction else np.random.randint(0, 4)
-
-    titles = [
-        "Chief Executive Officer (CEO)",
-        "Chief Financial Officer (CFO)",
-        "Director",
-        "Executive VP",
-        "10% Owner",
-    ]
-    tx_types = [
-        "P - Purchase (Open Market)",
-        "P - Purchase (Open Market)",
-        "S - Sale (Open Market)",
-        "M - Option Exercise",
-    ]
-
-    for i in range(num_tx):
-        days_ago = int(np.random.randint(2, max(5, days_back)))
-        tx_date = (now - timedelta(days=days_ago)).strftime("%Y-%m-%d")
-
-        # Bias purchases for high conviction assets
-        if is_high_conviction and i < 3:
-            tx_type = "P - Purchase (Open Market)"
-            shares = int(np.random.choice([5000, 10000, 15000, 25000]))
-            share_price = float(np.random.uniform(150.0, 400.0))
-        else:
-            tx_type = str(np.random.choice(tx_types))
-            shares = int(np.random.choice([1000, 2500, 5000, 12000]))
-            share_price = float(np.random.uniform(100.0, 350.0))
-
-        value_usd = float(round(shares * share_price, 2))
-        officer_title = str(np.random.choice(titles))
-        officer_name = f"Executive Officer {chr(65 + i)}."
-
-        transactions.append(
-            {
-                "ticker": ticker,
-                "filing_date": tx_date,
-                "officer_name": officer_name,
-                "officer_title": officer_title,
-                "transaction_type": tx_type,
-                "shares": shares,
-                "price": round(share_price, 2),
-                "value_usd": value_usd,
-                "is_purchase": tx_type.startswith("P"),
-            }
-        )
-
-    transactions.sort(key=lambda x: x["filing_date"], reverse=True)
-
-    try:
-        with open(cache_file, "w") as f:
-            json.dump(transactions, f, indent=2)
-    except Exception as e:
-        logger.debug(f"Could not persist insider cache for {ticker}: {e}")
-
-    return transactions
+    # No synthetic Form 4 fallback: return empty list when no cached/live SEC filings exist
+    logger.info(
+        f"No live/cached SEC Form 4 insider filings available for {ticker}; returning empty list."
+    )
+    return []
 
 
 def calculate_insider_conviction_score(

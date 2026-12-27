@@ -36,14 +36,14 @@ def simulate_strategy_sandbox(
     high_cp = np.abs(df["High"] - df["Close"].shift())
     low_cp = np.abs(df["Low"] - df["Close"].shift())
     tr = pd.concat([high_low, high_cp, low_cp], axis=1).max(axis=1)
-    df["atr"] = tr.rolling(14).mean().bfill()
+    df["atr"] = tr.rolling(14, min_periods=1).mean()
 
     # Fast model simulation signal or technical momentum baseline
-    # 200 SMA + 5-day momentum + RSI filter
-    sma_200 = df["Close"].rolling(200).mean().bfill()
+    # 200 SMA + 5-day momentum + RSI filter (strictly causal, no bfill)
+    sma_200 = df["Close"].rolling(200, min_periods=1).mean()
     delta = df["Close"].diff()
-    gain = (delta.where(delta > 0, 0)).rolling(14).mean().bfill()
-    loss = (-delta.where(delta < 0, 0)).rolling(14).mean().bfill()
+    gain = (delta.where(delta > 0, 0)).rolling(14, min_periods=1).mean()
+    loss = (-delta.where(delta < 0, 0)).rolling(14, min_periods=1).mean()
     rs = gain / (loss + 1e-9)
     rsi = 100 - (100 / (1 + rs))
 

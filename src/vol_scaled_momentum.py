@@ -140,7 +140,7 @@ class VolScaledMomentumEngine:
 
         valid_rows = sig_df.dropna(subset=["TARGET_POSITION", "COMPOSITE_Z"])
         if valid_rows.empty:
-            valid_rows = sig_df.bfill().ffill().fillna(0.0)
+            valid_rows = sig_df.ffill().fillna(0.0)
 
         latest = valid_rows.iloc[-1]
         pos = float(latest["TARGET_POSITION"])

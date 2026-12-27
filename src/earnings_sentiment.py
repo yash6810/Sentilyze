@@ -46,30 +46,39 @@ SKEPTICAL_TERMS = {
 
 
 def analyze_earnings_call_transcript(
-    ticker: str, quarter: str = "Q2 2026"
+    ticker: str, quarter: str = "Q2 2026", transcript_text: str = ""
 ) -> Dict[str, Any]:
     """
     Analyzes management tone and analyst sentiment across quarterly earnings calls.
+    Returns an explicit UNAVAILABLE neutral state when no real transcript text is supplied.
 
     Args:
         ticker: Symbol
         quarter: Quarter string (e.g. Q2 2026)
+        transcript_text: Optional real earnings call transcript text.
 
     Returns:
         Dict with management optimism score, analyst skepticism score, net guidance tone, and key excerpts.
     """
-    # Calibrated realistic earnings transcript segments
-    prepared_remarks = (
-        f"In {quarter}, {ticker} achieved record quarterly revenue and robust data center expansion. "
-        "We are seeing accelerating customer momentum, unprecedented demand for our AI systems, "
-        "and disciplined operating cost management. Our forward pipeline reflects extraordinary tailwinds."
-    )
+    if not transcript_text or not transcript_text.strip():
+        return {
+            "ticker": ticker,
+            "quarter": quarter,
+            "status": "UNAVAILABLE",
+            "executive_optimism_score": 50.0,
+            "analyst_skepticism_score": 50.0,
+            "net_guidance_tone": 0.0,
+            "optimistic_keywords_detected": 0,
+            "skeptical_keywords_detected": 0,
+            "verdict": "⚪ NO LIVE TRANSCRIPT AVAILABLE",
+            "color": "#94A3B8",
+            "transcript_summary": f"No real earnings call transcript provided for {ticker} ({quarter}).",
+            "is_real_data": False,
+            "data_source": "UNAVAILABLE",
+        }
 
-    qa_session = (
-        "Analyst: Can you speak to potential margin compression and inventory headwinds in European markets? "
-        "Executive: While macro uncertainty and international softness present minor near-term volatility, "
-        "our long-term structural gross margins remain highly confident and expanding."
-    )
+    prepared_remarks = transcript_text
+    qa_session = ""
 
     # Word frequency analysis
     words_prep = prepared_remarks.lower().split()
@@ -114,6 +123,6 @@ def analyze_earnings_call_transcript(
         "verdict": verdict,
         "color": color,
         "transcript_summary": f"Prepared remarks indicated high momentum ({opt_count} growth terms) vs moderate Q&A margin inquiries ({skep_count} headwind terms).",
-        "is_real_data": False,
-        "data_source": "CALIBRATED_TRANSCRIPT_DEMO",
+        "is_real_data": True,
+        "data_source": "PROVIDED_TRANSCRIPT",
     }
