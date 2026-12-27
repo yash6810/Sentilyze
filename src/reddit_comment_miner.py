@@ -147,16 +147,21 @@ class RedditCommentMiner:
             bull_score += sum(1 for w in bullish_keywords if w in txt)
             bear_score += sum(1 for w in bearish_keywords if w in txt)
 
-        total = max(1, bull_score + bear_score)
+        raw_total = bull_score + bear_score
+        total = max(1, raw_total)
         entry_probability = round((bull_score / total) * 100.0, 1)
         crash_probability = round((bear_score / total) * 100.0, 1)
 
-        if entry_probability >= 65.0:
+        # Require minimum keyword evidence and exclude self-fulfilling query bias
+        if raw_total < 6:
+            regime = "🟡 BALANCED_TACTICAL_FLOW (Insufficient Keyword Signal)"
+            actionable_posture = "SELECTIVE_QUORUM_ENTRIES"
+        elif entry_probability >= 65.0:
             regime = "🟢 MARKET_TOTAL_ENTERING (Broad Cashflow Accumulation Active)"
             actionable_posture = "AGGRESSIVE_SCALE_IN"
-        elif crash_probability >= 65.0:
-            regime = "🔴 DOUBLE_CRASH_WARNING (Top Exhaustion & Liquidity Drain)"
-            actionable_posture = "DEFENSIVE_CASH_LOCK"
+        elif crash_probability >= 80.0 and bull_score == 0:
+            regime = "🟡 ELEVATED_BEARISH_KEYWORDS (Reddit Keyword Proxy — Verify Tape)"
+            actionable_posture = "SELECTIVE_QUORUM_ENTRIES"
         else:
             regime = "🟡 BALANCED_TACTICAL_FLOW (Orderly Range Consolidation)"
             actionable_posture = "SELECTIVE_QUORUM_ENTRIES"
@@ -166,6 +171,7 @@ class RedditCommentMiner:
             "target_ticker": ticker or "BROAD_MARKET",
             "market_shift_verdict": regime,
             "tactical_posture": actionable_posture,
+            "is_keyword_proxy": True,
             "metrics": {
                 "market_entry_probability_pct": entry_probability,
                 "double_crash_probability_pct": crash_probability,

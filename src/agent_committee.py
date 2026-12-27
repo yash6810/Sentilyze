@@ -1115,7 +1115,7 @@ class ChiefRiskOfficerAgent:
             macro_blackout_veto = True
             veto_reason = f"Macro Blackout VETO: {m_blackout.get('reason')}"
 
-        # Check Reddit & Dark Pool Double-Crash / Top Exhaustion Veto
+        # Check Reddit keyword telemetry (soft warning only — NOT dark-pool options data, never hard-vetoes live orders)
         double_crash_veto = False
         try:
             from src.reddit_comment_miner import RedditCommentMiner
@@ -1128,10 +1128,11 @@ class ChiefRiskOfficerAgent:
                 "DOUBLE_CRASH" in str(miner_res.get("market_shift_verdict", ""))
                 or crash_prob >= 65.0
             ):
-                double_crash_veto = True
-                veto_reason = f"CRO Hard-Veto: Double Crash / Top Exhaustion detected via dark pool put sweeps & options skew ({crash_prob:.1f}% crash probability)."
+                logger.info(
+                    f"[INFO] Elevated Reddit bearish keyword ratio for {ticker} ({crash_prob:.1f}%); logged as soft telemetry (no hard veto)."
+                )
         except Exception as de:
-            logger.debug(f"Double-crash miner check notice for {ticker}: {de}")
+            logger.debug(f"Reddit keyword telemetry check notice for {ticker}: {de}")
 
         # Check Mahalanobis Multivariate Anomaly Sentinel (Idea 49 / Out-of-Distribution Market Dislocation)
         mahalanobis_veto = False

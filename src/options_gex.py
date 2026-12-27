@@ -14,6 +14,7 @@ Grounded in institutional market microstructure (SpotGamma / SqueezeMetrics meth
 """
 
 from datetime import datetime, timezone
+import time
 from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
 import pandas as pd
@@ -23,6 +24,12 @@ import yfinance as yf
 from src.utils import get_logger
 
 logger = get_logger(__name__)
+
+_OPTIONS_CHAIN_CACHE: Dict[
+    Tuple[str, int],
+    Tuple[float, Tuple[List[pd.DataFrame], List[pd.DataFrame], float, bool]],
+] = {}
+_OPTIONS_CACHE_TTL_SEC = 300.0
 
 
 def calculate_black_scholes_gamma(
@@ -64,7 +71,8 @@ def fetch_options_chain_data(
     max_expiries: int = 3,
 ) -> Tuple[List[pd.DataFrame], List[pd.DataFrame], float, bool]:
     """
-    Fetches real exchange options chains across near-term expiration dates.
+    Fetches real exchange options chains across near-term expiration dates
+    with a 300s in-process TTL cache to prevent duplicate Yahoo 429 requests.
 
     Args:
         ticker: Stock ticker symbol (e.g. 'NVDA', 'AAPL')
@@ -73,6 +81,11 @@ def fetch_options_chain_data(
     Returns:
         Tuple of (calls_dfs_list, puts_dfs_list, current_spot_price, is_real_data)
     """
+    cache_key = (ticker.upper(), int(max_expiries))
+    now_ts = time.monotonic()
+    cached = _OPTIONS_CHAIN_CACHE.get(cache_key)
+    if cached and (now_ts - cached[0]) < _OPTIONS_CACHE_TTL_SEC:
+        return cached[1]
     calls_list = []
     puts_list = []
     spot_price = 0.0
@@ -174,7 +187,9 @@ def fetch_options_chain_data(
         puts_list = [sim_puts]
         is_real_data = False
 
-    return calls_list, puts_list, spot_price, is_real_data
+    res = (calls_list, puts_list, spot_price, is_real_data)
+    _OPTIONS_CHAIN_CACHE[cache_key] = (time.monotonic(), res)
+    return res
 
 
 def compute_gamma_exposure_profile(
