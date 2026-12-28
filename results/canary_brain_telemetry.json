@@ -1,98 +1,67 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-27T14:47:31.344595+00:00",
-  "latest_bar_date": "2026-12-24",
-  "portfolio_equity": 69966.57,
+  "timestamp": "2026-12-28T23:58:22.299985+00:00",
+  "latest_bar_date": "2026-12-28",
+  "portfolio_equity": 70260.23,
   "cash_balance": 14254.91,
-  "gross_exposure": 0.7963,
+  "gross_exposure": 0.7971,
   "spy_bull": true,
-  "admitted_count": 6,
-  "buys": [
-    {
-      "ticker": "CVX",
-      "shares": 83,
-      "entry_price": 209.78,
-      "allocated_capital": 17422.19,
-      "initial_sl": 197.41,
-      "initial_tp": 220.09,
-      "costs": 10.45
-    },
-    {
-      "ticker": "RTX",
-      "shares": 82,
-      "entry_price": 211.38,
-      "allocated_capital": 17343.56,
-      "initial_sl": 200.04,
-      "initial_tp": 220.83,
-      "costs": 10.4
-    },
-    {
-      "ticker": "XOM",
-      "shares": 105,
-      "entry_price": 160.16,
-      "allocated_capital": 16826.89,
-      "initial_sl": 150.21,
-      "initial_tp": 168.45,
-      "costs": 10.09
-    },
-    {
-      "ticker": "AAPL",
-      "shares": 12,
-      "entry_price": 345.83,
-      "allocated_capital": 4152.45,
-      "initial_sl": 326.12,
-      "initial_tp": 362.26,
-      "costs": 2.49
-    }
-  ],
+  "admitted_count": 2,
+  "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
     {
-      "title": "HOOD, COIN, MSTR Vs. Bitcoin, ETH, XRP: Which Bets Paid in 2026?",
+      "title": "Ethereum's AI Threat: Developers Are Speeding Up 2027 Security Upgrades",
+      "tickers": [],
+      "sentiment_score": 0.8,
+      "pub_date": ""
+    },
+    {
+      "title": "Bitcoin Could Lag 'Slightly More Bullish' ETH in 2027, Analyst Predicts",
+      "tickers": [
+        "ETH"
+      ],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "XRP's Binance Deposit Collapse Was a Data Gap, Not an Exodus",
+      "tickers": [
+        "XRP"
+      ],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Grant Cardone Hints at 2027 Bitcoin Rebound but Bloomberg Analyst Sticks to $10,000 Call",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "XRP, Dogecoin Crashed 58% in 2026: What to Watch for in 2027",
+      "title": "What's Going On With Target Stock Monday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "This Oil ETF Crushed Nvidia and Bitcoin in 2026. What Could Go Wrong in 2027?",
+      "title": "Why Is Coinbase Stock Falling on Monday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Cybersecurity ETFs Are Breaking Records, But Investors May Be Walking Into the Same Trap",
-      "tickers": [],
-      "sentiment_score": 0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Leveraged ETFs Lost Nearly Their Entire Value in 2026: Why AI, Quantum and Nuclear Bets Backfired",
-      "tickers": [],
+      "title": "Abercrombie & Fitch Stock Hits 52-Week High \u2014 What's Going On?",
+      "tickers": [
+        "FITCH"
+      ],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "SGOV ETF Beat Bitcoin, Nvidia and Gold in 2026: Should Investors Buy Treasury ETFs for 2027?",
-      "tickers": [],
-      "sentiment_score": 0.6,
-      "pub_date": ""
-    },
-    {
-      "title": "Ripple Is Bigger Than Ever: So Why Is XRP Losing Ground to Bitcoin, Solana?",
+      "title": "Why Bitcoin, Ethereum Crashed in 2026 Despite Increasing Adoption",
       "tickers": [],
       "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "4 Executives With Generous Pay Packages Despite Falling Stock Prices",
-      "tickers": [],
-      "sentiment_score": -0.6,
       "pub_date": ""
     }
   ]

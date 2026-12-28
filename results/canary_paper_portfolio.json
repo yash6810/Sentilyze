@@ -1,11 +1,11 @@
 {
   "version": "v4_1_canary",
   "manifest_ref": "models/production_v4_1/manifest.json",
-  "last_session_timestamp": "2026-12-27T14:47:31.344595+00:00",
+  "last_session_timestamp": "2026-12-28T23:58:22.299985+00:00",
   "initial_cash": 70000.0,
   "cash": 14254.91,
-  "total_equity": 69966.57,
-  "gross_exposure": 0.7963,
+  "total_equity": 70260.23,
+  "gross_exposure": 0.7971,
   "net_realized_pnl": 0.0,
   "gross_realized_pnl": 0.0,
   "total_frictions_paid": 0.0,
@@ -20,10 +20,10 @@
       "take_profit_price": 220.09160714285716,
       "atr14_entry": 4.124642857142866,
       "entry_cost": 10.447044000000002,
-      "current_price": 209.78,
-      "mtm_value": 17411.74,
-      "unrealized_pnl": 0.0,
-      "high_water_mark": 209.78,
+      "current_price": 213.21,
+      "mtm_value": 17696.43,
+      "unrealized_pnl": 284.6899999999987,
+      "high_water_mark": 213.365,
       "breakeven_locked": false
     },
     "RTX": {
@@ -35,10 +35,10 @@
       "take_profit_price": 220.82642857142858,
       "atr14_entry": 3.778571428571435,
       "entry_cost": 10.399896,
-      "current_price": 211.38,
-      "mtm_value": 17333.16,
-      "unrealized_pnl": 0.0,
-      "high_water_mark": 211.38,
+      "current_price": 210.21,
+      "mtm_value": 17237.22,
+      "unrealized_pnl": -95.93999999999869,
+      "high_water_mark": 212.55,
       "breakeven_locked": false
     },
     "XOM": {
@@ -50,10 +50,10 @@
       "take_profit_price": 168.45196428571427,
       "atr14_entry": 3.3167857142857105,
       "entry_cost": 10.09008,
-      "current_price": 160.16,
-      "mtm_value": 16816.8,
-      "unrealized_pnl": 0.0,
-      "high_water_mark": 160.16,
+      "current_price": 161.39,
+      "mtm_value": 16945.949999999997,
+      "unrealized_pnl": 129.14999999999782,
+      "high_water_mark": 161.51,
       "breakeven_locked": false
     },
     "AAPL": {
@@ -65,10 +65,10 @@
       "take_profit_price": 362.2585714285714,
       "atr14_entry": 6.57142857142856,
       "entry_cost": 2.489976,
-      "current_price": 345.83,
-      "mtm_value": 4149.96,
-      "unrealized_pnl": 0.0,
-      "high_water_mark": 345.83,
+      "current_price": 343.81,
+      "mtm_value": 4125.72,
+      "unrealized_pnl": -24.23999999999978,
+      "high_water_mark": 347.99,
       "breakeven_locked": false
     }
   },
@@ -151,6 +151,15 @@
       "cash": 14254.91,
       "holdings_value": 55711.66,
       "gross_exposure": 0.7963,
+      "net_realized_pnl": 0.0,
+      "spy_bull": true
+    },
+    {
+      "date": "2026-12-28",
+      "total_equity": 70260.23,
+      "cash": 14254.91,
+      "holdings_value": 56005.32,
+      "gross_exposure": 0.7971,
       "net_realized_pnl": 0.0,
       "spy_bull": true
     }
