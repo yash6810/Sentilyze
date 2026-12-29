@@ -1,65 +1,59 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-29T03:15:40.037650+00:00",
-  "latest_bar_date": "2026-12-28",
-  "portfolio_equity": 70260.23,
+  "timestamp": "2026-12-29T21:29:39.339889+00:00",
+  "latest_bar_date": "2026-12-29",
+  "portfolio_equity": 70468.21,
   "cash_balance": 14254.91,
-  "gross_exposure": 0.7971,
+  "gross_exposure": 0.7977,
   "spy_bull": true,
-  "admitted_count": 2,
+  "admitted_count": 0,
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
     {
-      "title": "Ethereum's AI Threat: Developers Are Speeding Up 2027 Security Upgrades",
-      "tickers": [],
-      "sentiment_score": 0.8,
-      "pub_date": ""
-    },
-    {
-      "title": "Bitcoin Could Lag 'Slightly More Bullish' ETH in 2027, Analyst Predicts",
-      "tickers": [
-        "ETH"
-      ],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "XRP's Binance Deposit Collapse Was a Data Gap, Not an Exodus",
-      "tickers": [
-        "XRP"
-      ],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Grant Cardone Hints at 2027 Bitcoin Rebound but Bloomberg Analyst Sticks to $10,000 Call",
+      "title": "QUICK SPARK: Trump's Tariffs Sank the Dollar. Now It's on a 1998-Style Run",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "What's Going On With Target Stock Monday?",
+      "title": "SpaceX and Anthropic Are Cramer\u2019s Latest Bets: 4 ETFs to Ride the AI and Space Boom",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Why Is Coinbase Stock Falling on Monday?",
+      "title": "Wells Fargo Sees a Commodity Comeback in 2027: 3 ETFs to Watch as Supply Risks Mount",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Abercrombie & Fitch Stock Hits 52-Week High \u2014 What's Going On?",
-      "tickers": [
-        "FITCH"
-      ],
+      "title": "SentinelOne Stock Hits 52-Week High \u2014 What's Going On?",
+      "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Why Bitcoin, Ethereum Crashed in 2026 Despite Increasing Adoption",
+      "title": "Oracle Stock Is Falling Tuesday: What's Going On?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "What's Going On With Nebius Stock Tuesday?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "NGL Energy Exits Crude Oil Logistics Business To Focus on Water Business",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "SES AI Wins Drone Battery Order, Plans to Triple Production Capacity",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
