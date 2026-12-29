@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-12-28T19:48:27.242353-05:00",
+  "timestamp": "2026-12-29T03:11:12.422020-05:00",
   "buys": [],
   "take_profits_tp1": [],
   "take_profits_tp2": [],
   "stop_losses": [],
   "veto_exits": [],
   "committee_resolutions": {},
-  "portfolio_equity": 136483.52,
+  "portfolio_equity": 136531.48,
   "cash_balance": 120319.0688046967,
-  "unrealized_pnl": 0.0,
+  "unrealized_pnl": 47.96,
   "kill_switch_active": false,
   "self_improvement": {
     "total_cycles": 21,
@@ -21,10 +21,10 @@
     "kelly_multiplier": 1.08,
     "new_autopsies_count": 0
   },
-  "elapsed_seconds": 25.21,
+  "elapsed_seconds": 29.27,
   "execution_telemetry": {
-    "cycle_latency_ns": 25205385604,
-    "cycle_latency_us": 25205385.6,
-    "cycle_latency_ms": 25205.386
+    "cycle_latency_ns": 29271051404,
+    "cycle_latency_us": 29271051.4,
+    "cycle_latency_ms": 29271.051
   }
 }
