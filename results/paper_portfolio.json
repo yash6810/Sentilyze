@@ -1,8 +1,8 @@
 {
   "initial_capital": 100000.0,
   "cash": 120319.0688046967,
-  "total_equity": 136531.48,
-  "unrealized_pnl": 47.96,
+  "total_equity": 136501.78,
+  "unrealized_pnl": 18.26,
   "realized_pnl": 54092.71963990819,
   "win_rate": 62.6,
   "total_trades": 91,
@@ -14,7 +14,7 @@
       "shares": 22,
       "initial_shares": 22,
       "entry_price": 243.03,
-      "current_price": 243.02,
+      "current_price": 241.48,
       "entry_date": "2026-12-28",
       "tp1_target": 258.03,
       "tp2_target": 269.43,
@@ -29,14 +29,14 @@
       "atr_14": 5.7,
       "highest_price_seen": 243.78,
       "high_water_mark": 243.78,
-      "last_eval_price": 243.02
+      "last_eval_price": 241.48
     },
     "HWM": {
       "ticker": "HWM",
       "shares": 22,
       "initial_shares": 22,
       "entry_price": 247.23,
-      "current_price": 249.42,
+      "current_price": 249.61,
       "entry_date": "2026-12-28",
       "tp1_target": 263.72,
       "tp2_target": 276.3,
@@ -49,9 +49,9 @@
       "target_units": 3,
       "unit_shares": 22,
       "atr_14": 6.29,
-      "highest_price_seen": 249.42,
-      "high_water_mark": 249.42,
-      "last_eval_price": 249.42
+      "highest_price_seen": 249.61,
+      "high_water_mark": 249.61,
+      "last_eval_price": 249.61
     },
     "CHD": {
       "ticker": "CHD",
@@ -1601,11 +1601,11 @@
     {
       "date": "2026-12-29",
       "timestamp": "2026-12-29T03:11:12.422020-05:00",
-      "total_equity": 136531.48,
+      "total_equity": 136501.78,
       "cash": 120319.07,
-      "invested": 16212.41,
-      "daily_return": 0.0
+      "invested": 16182.71,
+      "daily_return": -0.02
     }
   ],
-  "last_updated": "2026-12-29T08:11:41.693494+00:00"
+  "last_updated": "2026-12-29T16:52:51.098847+00:00"
 }
