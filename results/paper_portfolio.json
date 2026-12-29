@@ -1,8 +1,8 @@
 {
   "initial_capital": 100000.0,
   "cash": 120319.0688046967,
-  "total_equity": 136483.52,
-  "unrealized_pnl": 0.0,
+  "total_equity": 136531.48,
+  "unrealized_pnl": 47.96,
   "realized_pnl": 54092.71963990819,
   "win_rate": 62.6,
   "total_trades": 91,
@@ -14,7 +14,7 @@
       "shares": 22,
       "initial_shares": 22,
       "entry_price": 243.03,
-      "current_price": 243.03,
+      "current_price": 243.02,
       "entry_date": "2026-12-28",
       "tp1_target": 258.03,
       "tp2_target": 269.43,
@@ -27,18 +27,20 @@
       "target_units": 3,
       "unit_shares": 22,
       "atr_14": 5.7,
-      "highest_price_seen": 243.78
+      "highest_price_seen": 243.78,
+      "high_water_mark": 243.78,
+      "last_eval_price": 243.02
     },
     "HWM": {
       "ticker": "HWM",
       "shares": 22,
       "initial_shares": 22,
       "entry_price": 247.23,
-      "current_price": 247.23,
+      "current_price": 249.42,
       "entry_date": "2026-12-28",
       "tp1_target": 263.72,
       "tp2_target": 276.3,
-      "sl_target": 243.91,
+      "sl_target": 247.72,
       "scaled_out": false,
       "confidence": 0.85,
       "regime": "Committee_Turtle_Pyramid_Kelly",
@@ -47,7 +49,9 @@
       "target_units": 3,
       "unit_shares": 22,
       "atr_14": 6.29,
-      "highest_price_seen": 247.99
+      "highest_price_seen": 249.42,
+      "high_water_mark": 249.42,
+      "last_eval_price": 249.42
     },
     "CHD": {
       "ticker": "CHD",
@@ -1589,11 +1593,11 @@
     {
       "date": "2026-12-28",
       "timestamp": "2026-12-28T01:02:03.780430-05:00",
-      "total_equity": 136483.52,
+      "total_equity": 136531.48,
       "cash": 120319.07,
-      "invested": 16164.45,
-      "daily_return": 0.0
+      "invested": 16212.41,
+      "daily_return": 0.04
     }
   ],
-  "last_updated": "2026-12-28T16:27:46.615391+00:00"
+  "last_updated": "2026-12-29T00:48:52.448043+00:00"
 }
