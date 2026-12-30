@@ -1,0 +1,80 @@
+{
+  "initial_capital": 25000.0,
+  "cash": 25000.0,
+  "total_equity": 25000.0,
+  "unrealized_pnl": 0,
+  "realized_pnl": 0.0,
+  "win_rate": 0.0,
+  "total_trades": 0,
+  "winning_trades": 0,
+  "losing_trades": 0,
+  "open_positions": {},
+  "closed_trades": [],
+  "equity_history": [
+    {
+      "date": "2026-10-16",
+      "timestamp": "2026-10-16T11:03:19.229910+00:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-18",
+      "timestamp": "2026-10-18T16:17:17.453338-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-19",
+      "timestamp": "2026-10-19T05:35:20.611580-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-20",
+      "timestamp": "2026-10-20T01:41:14.056302-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-21",
+      "timestamp": "2026-10-21T05:07:34.135657-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-22",
+      "timestamp": "2026-10-22T05:10:04.903079-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-23",
+      "timestamp": "2026-10-23T05:05:58.754036-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    },
+    {
+      "date": "2026-10-24",
+      "timestamp": "2026-10-24T04:46:10.637260-04:00",
+      "total_equity": 25000.0,
+      "cash": 25000.0,
+      "invested": 0,
+      "daily_return": 0.0
+    }
+  ],
+  "last_updated": "2026-10-24T11:42:27.232569+00:00"
+}

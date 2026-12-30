@@ -1,0 +1,54 @@
+{
+  "tag": "v4-final-ledger",
+  "archived_at_utc": "2026-12-30T12:17:53.185951+00:00",
+  "files": {
+    "autonomous_execution_log.json": {
+      "sha256": "cb4ea323a39412e6eb95816368347676f1f8d6abd7f9d7d47928317bca608798",
+      "bytes": 754
+    },
+    "canary_brain_telemetry.json": {
+      "sha256": "9e05bb5beede5f5b2a18e07be72df295e900ea42d72e4fc38dbd10e7beaa2fed",
+      "bytes": 1686
+    },
+    "canary_executed_trades.csv": {
+      "sha256": "06bac42f3c253756aec620463830c79c4f613580393fe2f934699b63975180aa",
+      "bytes": 108
+    },
+    "canary_paper_portfolio.json": {
+      "sha256": "27d776bc9b6022f633eab82b749e8b63285e671e53e1f3d3e1c5be80a5429de4",
+      "bytes": 4654
+    },
+    "cvar_stress_report.json": {
+      "sha256": "91ef8f0df7d3cb90429b73eccc12277250dd9e032aeeb05bc8348edd0ce97196",
+      "bytes": 367
+    },
+    "executed_trades.csv": {
+      "sha256": "90a8adcbff9e9302ff6c20d4ccd8a371e45229edffa5a3e72195df79879593e0",
+      "bytes": 7086
+    },
+    "executed_trades.parquet": {
+      "sha256": "9638d9b4a00e9abda5bd0fff66a7775089f767b7f48a8d5f5fc84c0b7baafc65",
+      "bytes": 9973
+    },
+    "paper_portfolio.json": {
+      "sha256": "65a911195ab5ec3446be8a9e50137b2ba64da6b0ffe9fa4abbed04b8ccc78c56",
+      "bytes": 39702
+    },
+    "pilot_crypto_portfolio.json": {
+      "sha256": "cc661f3f45edd08d739c7e03879c6be685f05b7abdeca453e111c4b424f978bf",
+      "bytes": 1912
+    },
+    "portfolio_monte_carlo.json": {
+      "sha256": "2d85f14d4a8a23fe46e9607193c2473823e01e3a7271103c388c5e8ec60693d0",
+      "bytes": 1007
+    },
+    "scorecard.md": {
+      "sha256": "0577509956af090fcd84c63236e0f855639480d18357fc82a032574bc655522a",
+      "bytes": 2203
+    },
+    "trade_autopsy_summary.json": {
+      "sha256": "c43bff1e06fba4f35b6057176027388ec9da1e702c7514981d832a9106ad1b78",
+      "bytes": 2437
+    }
+  }
+}

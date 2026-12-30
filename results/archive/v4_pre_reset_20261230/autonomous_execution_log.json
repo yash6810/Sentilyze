@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-30T06:13:43.734655-05:00",
+  "buys": [],
+  "take_profits_tp1": [],
+  "take_profits_tp2": [],
+  "stop_losses": [],
+  "veto_exits": [],
+  "committee_resolutions": {},
+  "portfolio_equity": 136477.14,
+  "cash_balance": 120319.0688046967,
+  "unrealized_pnl": -6.38,
+  "kill_switch_active": false,
+  "self_improvement": {
+    "total_cycles": 21,
+    "agent_weights": {
+      "technicals_weight": 0.288,
+      "sentiment_weight": 0.374,
+      "valuation_weight": 0.146,
+      "cro_weight": 0.192
+    },
+    "kelly_multiplier": 1.08,
+    "new_autopsies_count": 0
+  },
+  "elapsed_seconds": 18.9,
+  "execution_telemetry": {
+    "cycle_latency_ns": 18898474494,
+    "cycle_latency_us": 18898474.49,
+    "cycle_latency_ms": 18898.474
+  }
+}

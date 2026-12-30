@@ -1,0 +1,62 @@
+{
+  "engine": "CANARY_V4_1",
+  "timestamp": "2026-12-30T01:38:58.925432+00:00",
+  "latest_bar_date": "2026-12-29",
+  "portfolio_equity": 70468.21,
+  "cash_balance": 14254.91,
+  "gross_exposure": 0.7977,
+  "spy_bull": true,
+  "admitted_count": 0,
+  "buys": [],
+  "closed_exits": [],
+  "benzinga_headlines": [
+    {
+      "title": "How Bitcoin Could Capture up to 10% of a $600 Trillion Global Asset Market",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "QUICK SPARK: Trump's Tariffs Sank the Dollar. Now It's on a 1998-Style Run",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "SpaceX and Anthropic Are Cramer\u2019s Latest Bets: 4 ETFs to Ride the AI and Space Boom",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Wells Fargo Sees a Commodity Comeback in 2027: 3 ETFs to Watch as Supply Risks Mount",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "SentinelOne Stock Hits 52-Week High \u2014 What's Going On?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Oracle Stock Is Falling Tuesday: What's Going On?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "What's Going On With Nebius Stock Tuesday?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "NGL Energy Exits Crude Oil Logistics Business To Focus on Water Business",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+trade_id,ticker,side,shares,entry_price,exit_price,entry_time,exit_time,pnl_gross,costs,pnl_net,exit_reason

@@ -1,9 +1,8 @@
 name: 🤖 Autonomous Live Trading & Self-Improving Agent Daemon
 
 on:
-  schedule:
-    # Runs every 30 minutes across the 23h US market session (Mon-Fri 00:00-23:59 UTC)
-    - cron: '7,37 * * * 1-5'
+  # Phase 0 (v5.0 Clean Start): 48x/day legacy cron paused to stop split-brain ledger writes.
+  # Trigger manually via workflow_dispatch if needed.
   workflow_dispatch:
 
 concurrency:
