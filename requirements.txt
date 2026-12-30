@@ -1,4 +1,4 @@
-﻿streamlit==1.68.0
+streamlit==1.68.0
 nicegui==4.2.0
 fastapi==0.168.0
 uvicorn==0.40.0
