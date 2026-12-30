@@ -16,7 +16,7 @@ import pandas as pd
 from nicegui import run, ui
 
 
-def _kv_row(label: str, value: str, value_cls: str = "text-[#E2E8F0]") -> None:
+def _kv_row(label: str, value: str, value_cls: str = "text-[#F1F5F9]") -> None:
     with ui.row().classes("w-full items-center justify-between py-2 ruled-row gap-2"):
         ui.label(label).classes("text-xs text-[#94A3B8] shrink-0")
         ui.label(value).classes(
@@ -24,7 +24,7 @@ def _kv_row(label: str, value: str, value_cls: str = "text-[#E2E8F0]") -> None:
         )
 
 
-def _kpi_card(label: str, value: str, value_cls: str = "text-[#E2E8F0]") -> None:
+def _kpi_card(label: str, value: str, value_cls: str = "text-[#F1F5F9]") -> None:
     with ui.row().classes("items-center gap-1.5 min-w-0"):
         ui.label(label).classes("text-[11px] text-[#94A3B8] shrink-0")
         ui.label(value).classes(
@@ -34,10 +34,10 @@ def _kpi_card(label: str, value: str, value_cls: str = "text-[#E2E8F0]") -> None
 
 def _section_header(title: str, badge: str = "") -> None:
     with ui.row().classes("w-full items-center justify-between pt-0.5 gap-2"):
-        ui.label(title).classes("text-xs font-semibold text-[#E2E8F0] truncate")
+        ui.label(title).classes("text-xs font-semibold text-[#F1F5F9] truncate")
         if badge:
             ui.label(badge).classes(
-                "mono-num text-[10px] px-2 py-0.5 rounded border border-[#242A38] text-[#94A3B8] shrink-0"
+                "mono-num text-[10px] px-2 py-0.5 rounded border border-[#1F2633] text-[#94A3B8] shrink-0"
             )
 
 
@@ -57,9 +57,9 @@ def _build_volatility_corridor_echart(ticker: str) -> Dict[str, Any]:
         "backgroundColor": "transparent",
         "tooltip": {
             "trigger": "axis",
-            "backgroundColor": "#131722",
-            "borderColor": "#242A38",
-            "textStyle": {"color": "#E2E8F0", "fontSize": 10},
+            "backgroundColor": "#10141D",
+            "borderColor": "#1F2633",
+            "textStyle": {"color": "#F1F5F9", "fontSize": 10},
         },
         "legend": {
             "top": 0,
@@ -94,7 +94,7 @@ def _build_volatility_corridor_echart(ticker: str) -> Dict[str, Any]:
                     round(float(m + 1.5 * s), 2)
                     for m, s in zip(sma20.iloc[-20:], std20.iloc[-20:])
                 ],
-                "lineStyle": {"color": "#00C076", "width": 1, "type": "dashed"},
+                "lineStyle": {"color": "#10B981", "width": 1, "type": "dashed"},
             },
             {
                 "name": "-1.5σ Lower",
@@ -104,7 +104,7 @@ def _build_volatility_corridor_echart(ticker: str) -> Dict[str, Any]:
                     round(float(m - 1.5 * s), 2)
                     for m, s in zip(sma20.iloc[-20:], std20.iloc[-20:])
                 ],
-                "lineStyle": {"color": "#F23645", "width": 1, "type": "dashed"},
+                "lineStyle": {"color": "#F43F5E", "width": 1, "type": "dashed"},
             },
         ],
     }
@@ -114,30 +114,30 @@ def render_smart_money_view(selected_ticker: str) -> None:
     """Render Cockpit 2 in a full-bleed 3-column institutional terminal split."""
     with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
         with ui.row().classes(
-            "w-full items-center justify-between border-b border-[#242A38] bg-[#0D1017] px-4 py-1.5"
+            "w-full items-center justify-between border-b border-[#1F2633] bg-[#080A0F] px-4 py-1.5"
         ):
             ui.label(f"Smart Money & Catalysts — {selected_ticker}").classes(
-                "text-xs font-semibold text-[#E2E8F0]"
+                "text-xs font-semibold text-[#F1F5F9]"
             )
             ui.label("Options GEX · SEC Form 4 · Anomaly Screener · Benzinga").classes(
                 "mono-num text-[11px] text-[#94A3B8]"
             )
 
         kpi_strip = ui.element("div").classes(
-            "w-full border-b border-[#242A38] bg-[#131722] px-4 py-1.5 flex flex-wrap items-center gap-6"
+            "w-full border-b border-[#1F2633] bg-[#10141D] px-4 py-1.5 flex flex-wrap items-center gap-6"
         )
         with kpi_strip:
             _kpi_card("Active Ticker", selected_ticker, "text-[#4C82FB]")
-            _kpi_card("Insider Score", "Loading...", "text-[#E2E8F0]")
-            _kpi_card("Insider Signal", "Loading...", "text-[#00C076]")
-            _kpi_card("Pre-IPO S-1", "Loading...", "text-[#E2E8F0]")
+            _kpi_card("Insider Score", "Loading...", "text-[#F1F5F9]")
+            _kpi_card("Insider Signal", "Loading...", "text-[#10B981]")
+            _kpi_card("Pre-IPO S-1", "Loading...", "text-[#F1F5F9]")
 
         with ui.element("div").classes(
-            "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#242A38]"
+            "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1F2633]"
         ):
             # Col 1 (4 cols): Options GEX / Volatility Corridor + SEC Form 4
             with ui.element("div").classes(
-                "lg:col-span-4 flex flex-col gap-3 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#080A0F] border-b lg:border-b-0 lg:border-r border-[#1F2633] p-4"
             ):
                 _section_header("GEX & Volatility Corridor", selected_ticker)
                 gex_box = ui.column().classes("w-full gap-1")
@@ -175,7 +175,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                             _kv_row(
                                 "Net GEX / Put-Call OI",
                                 f"{net_m:+.2f}M / {float(g.get('put_call_oi_ratio', 0.0)):.2f}",
-                                "text-[#00C076]" if net_m >= 0 else "text-[#F23645]",
+                                "text-[#10B981]" if net_m >= 0 else "text-[#F43F5E]",
                             )
                             _kv_row(
                                 "Gamma Regime",
@@ -214,7 +214,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                             "Call Wall",
                                         ],
                                         "axisLabel": {
-                                            "color": "#E2E8F0",
+                                            "color": "#F1F5F9",
                                             "fontSize": 10,
                                         },
                                     },
@@ -227,7 +227,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                                     "value": float(
                                                         g.get("put_wall", 0.0)
                                                     ),
-                                                    "itemStyle": {"color": "#F23645"},
+                                                    "itemStyle": {"color": "#F43F5E"},
                                                 },
                                                 {
                                                     "value": float(
@@ -245,13 +245,13 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                                     "value": float(
                                                         g.get("call_wall", 0.0)
                                                     ),
-                                                    "itemStyle": {"color": "#00C076"},
+                                                    "itemStyle": {"color": "#10B981"},
                                                 },
                                             ],
                                             "label": {
                                                 "show": True,
                                                 "position": "right",
-                                                "color": "#E2E8F0",
+                                                "color": "#F1F5F9",
                                                 "fontSize": 10,
                                                 "formatter": "${c}",
                                             },
@@ -276,7 +276,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                 ui.button("Refresh GEX", on_click=_load_gex).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#1A1F2E] border border-[#31394D] text-[#E2E8F0]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#181E2C] border border-[#2E3749] text-[#F1F5F9]"
                 )
 
                 _section_header("SEC Form 4 & Pre-IPO", selected_ticker)
@@ -322,33 +322,45 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                 else "N/A"
                             ),
                             (
-                                "text-[#00C076]"
+                                "text-[#10B981]"
                                 if float(ins.get("score", 0.0)) >= 0
-                                else "text-[#F23645]"
+                                else "text-[#F43F5E]"
                             ),
                         )
-                        _kpi_card("Insider Signal", raw_sig, "text-[#00C076]")
+                        _sig_up = raw_sig.upper()
+                        _sig_col = (
+                            "text-[#10B981]"
+                            if any(
+                                w in _sig_up for w in ("BUY", "ACCUM", "BULL", "STRONG")
+                            )
+                            else (
+                                "text-[#F43F5E]"
+                                if any(w in _sig_up for w in ("SELL", "BEAR", "DIST"))
+                                else "text-[#9BA8BC]"
+                            )
+                        )
+                        _kpi_card("Insider Signal", raw_sig, _sig_col)
                         _kpi_card(
                             "Pre-IPO S-1",
                             f"{res.get('ipo_count', 0)} filings",
-                            "text-[#E2E8F0]",
+                            "text-[#F1F5F9]",
                         )
 
                     insider_box.clear()
                     with insider_box:
                         if isinstance(ins, dict) and ins:
-                            _kv_row("Form 4 Signal", raw_sig, "text-[#00C076]")
+                            _kv_row("Form 4 Signal", raw_sig, _sig_col)
                         _kv_row("Tracked S-1 Filings", f"{res.get('ipo_count', 0)}")
 
                 ui.button("Refresh Insider", on_click=_load_insider_ipo).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#1A1F2E] border border-[#31394D] text-[#E2E8F0]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#181E2C] border border-[#2E3749] text-[#F1F5F9]"
                 )
 
             # Col 2 (4 cols): Universe Anomaly Screener
             with ui.element("div").classes(
-                "lg:col-span-4 flex flex-col gap-3 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#080A0F] border-b lg:border-b-0 lg:border-r border-[#1F2633] p-4"
             ):
                 _section_header("Universe Anomaly Screener", "RVOL")
                 anomaly_box = ui.column().classes("w-full gap-1")
@@ -406,12 +418,12 @@ def render_smart_money_view(selected_ticker: str) -> None:
                 ui.button("Scan Anomalies", on_click=_run_screener_only).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#1A1F2E] border border-[#31394D] text-[#E2E8F0]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#181E2C] border border-[#2E3749] text-[#F1F5F9]"
                 )
 
             # Col 3 (4 cols): Live Benzinga Wire & Sentiment Chart
             with ui.element("div").classes(
-                "lg:col-span-4 flex flex-col gap-3 bg-[#0D1017] p-4"
+                "lg:col-span-4 flex flex-col gap-3 bg-[#080A0F] p-4"
             ):
                 _section_header("Live Benzinga Catalyst Wire", "RSS")
                 bz_box = ui.column().classes("w-full gap-2")
@@ -480,7 +492,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                                     ),
                                                     "itemStyle": {
                                                         "color": (
-                                                            "#00C076"
+                                                            "#10B981"
                                                             if float(
                                                                 a.get(
                                                                     "sentiment_score",
@@ -488,7 +500,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                                                 )
                                                             )
                                                             >= 0
-                                                            else "#F23645"
+                                                            else "#F43F5E"
                                                         )
                                                     },
                                                 }
@@ -506,7 +518,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                                     "w-full gap-0.5 py-1.5 ruled-row"
                                 ):
                                     ui.label(str(art.get("title", ""))).classes(
-                                        "text-xs text-[#E2E8F0]"
+                                        "text-xs text-[#F1F5F9]"
                                     )
                                     ui.label(
                                         f"{tks} · sent {float(art.get('sentiment_score', 0.0)):+.2f}"
@@ -519,7 +531,7 @@ def render_smart_money_view(selected_ticker: str) -> None:
                 ui.button("Refresh Benzinga", on_click=_run_bz).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#00C076]/15 border border-[#00C076]/40 text-[#00C076]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
                 )
                 ui.timer(0.05, _load_gex, once=True)
                 ui.timer(0.08, _load_insider_ipo, once=True)
@@ -533,11 +545,11 @@ def render_risk_quant_view(selected_ticker: str) -> None:
     """Render Cockpits 3, 4 & 5 in a full-bleed institutional terminal split."""
     with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
         with ui.row().classes(
-            "w-full items-center justify-between border-b border-[#242A38] bg-[#0D1017] px-4 py-1.5"
+            "w-full items-center justify-between border-b border-[#1F2633] bg-[#080A0F] px-4 py-1.5"
         ):
             ui.label(
                 f"Portfolio Risk, Backtest & Deep Quant — {selected_ticker}"
-            ).classes("text-xs font-semibold text-[#E2E8F0]")
+            ).classes("text-xs font-semibold text-[#F1F5F9]")
             ui.label("WFO Equity · Feature Drivers · Macro · Merton · Audio").classes(
                 "mono-num text-[11px] text-[#94A3B8]"
             )
@@ -551,28 +563,28 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                 mdata = {}
 
         kpi_strip = ui.element("div").classes(
-            "w-full border-b border-[#242A38] bg-[#131722] px-4 py-1.5 flex flex-wrap items-center gap-6"
+            "w-full border-b border-[#1F2633] bg-[#10141D] px-4 py-1.5 flex flex-wrap items-center gap-6"
         )
         with kpi_strip:
             _kpi_card(
                 "WFO Sharpe",
                 f"{float(mdata.get('sharpe_ratio', 0.0)):.2f}",
-                "text-[#00C076]",
+                "text-[#10B981]",
             )
             _kpi_card(
                 "WFO Return",
                 f"{float(mdata.get('strategy_return', mdata.get('total_return', 0.0))):.2%}",
                 "text-[#4C82FB]",
             )
-            _kpi_card("Merton Solvency", "Evaluating...", "text-[#E2E8F0]")
-            _kpi_card("Macro Liquidity", "Evaluating...", "text-[#E2E8F0]")
+            _kpi_card("Merton Solvency", "Evaluating...", "text-[#F1F5F9]")
+            _kpi_card("Macro Liquidity", "Evaluating...", "text-[#F1F5F9]")
 
         with ui.element("div").classes(
-            "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#242A38]"
+            "w-full grid grid-cols-1 lg:grid-cols-12 border-b border-[#1F2633]"
         ):
             # Left 7 cols: WFO Equity Curve + Top Feature Importances EChart
             with ui.element("div").classes(
-                "lg:col-span-7 flex flex-col gap-4 bg-[#0D1017] border-b lg:border-b-0 lg:border-r border-[#242A38] p-4"
+                "lg:col-span-7 flex flex-col gap-4 bg-[#080A0F] border-b lg:border-b-0 lg:border-r border-[#1F2633] p-4"
             ):
                 _section_header("Walk-Forward Equity vs. Buy & Hold", selected_ticker)
                 port_csv = Path(f"results/{selected_ticker}_portfolio.csv")
@@ -595,9 +607,9 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                 "backgroundColor": "transparent",
                                 "tooltip": {
                                     "trigger": "axis",
-                                    "backgroundColor": "#131722",
-                                    "borderColor": "#242A38",
-                                    "textStyle": {"color": "#E2E8F0", "fontSize": 11},
+                                    "backgroundColor": "#10141D",
+                                    "borderColor": "#1F2633",
+                                    "textStyle": {"color": "#F1F5F9", "fontSize": 11},
                                 },
                                 "legend": {
                                     "top": 0,
@@ -631,7 +643,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                         "data": [
                                             round(float(v), 2) for v in pdf[strat_col]
                                         ],
-                                        "lineStyle": {"color": "#00C076", "width": 2},
+                                        "lineStyle": {"color": "#10B981", "width": 2},
                                     },
                                     {
                                         "name": "Buy & Hold",
@@ -641,7 +653,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                             round(float(v), 2) for v in pdf[bh_col]
                                         ],
                                         "lineStyle": {
-                                            "color": "#64748B",
+                                            "color": "#7E8CA0",
                                             "width": 1.5,
                                             "type": "dashed",
                                         },
@@ -650,7 +662,17 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                             }
                         ).classes("w-full h-[200px]")
                     except Exception:
-                        pass
+                        ui.label(
+                            f"DATA_UNAVAILABLE — Could not parse results/{selected_ticker}_portfolio.csv."
+                        ).classes(
+                            "mono-num text-xs text-[#9BA8BC] py-6 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
+                        )
+                else:
+                    ui.label(
+                        f"DATA_UNAVAILABLE — Per-ticker WFO equity curve not cached locally for {selected_ticker}. Live portfolio metrics come from Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])."
+                    ).classes(
+                        "mono-num text-xs text-[#9BA8BC] py-8 px-4 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
+                    )
 
                 fi_csv = Path(f"results/{selected_ticker}_feature_importances.csv")
                 if fi_csv.exists():
@@ -680,7 +702,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                 "yAxis": {
                                     "type": "category",
                                     "data": [str(x) for x in fdf[f_col]],
-                                    "axisLabel": {"color": "#E2E8F0", "fontSize": 10},
+                                    "axisLabel": {"color": "#F1F5F9", "fontSize": 10},
                                 },
                                 "series": [
                                     {
@@ -698,11 +720,21 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                             }
                         ).classes("w-full h-[170px]")
                     except Exception:
-                        pass
+                        ui.label(
+                            f"DATA_UNAVAILABLE — Could not parse results/{selected_ticker}_portfolio.csv."
+                        ).classes(
+                            "mono-num text-xs text-[#9BA8BC] py-6 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
+                        )
+                else:
+                    ui.label(
+                        f"DATA_UNAVAILABLE — Per-ticker WFO equity curve not cached locally for {selected_ticker}. Live portfolio metrics come from Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])."
+                    ).classes(
+                        "mono-num text-xs text-[#9BA8BC] py-8 px-4 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
+                    )
 
             # Right 5 cols: Macro, Merton, Fundamentals & Audio Briefing
             with ui.element("div").classes(
-                "lg:col-span-5 flex flex-col gap-4 bg-[#0D1017] p-4"
+                "lg:col-span-5 flex flex-col gap-4 bg-[#080A0F] p-4"
             ):
                 _section_header("Macro Liquidity, Credit & Fundamentals")
                 risk_box = ui.column().classes("w-full gap-1")
@@ -752,7 +784,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                         _kpi_card(
                             "WFO Sharpe",
                             f"{float(mdata.get('sharpe_ratio', 0.0)):.2f}",
-                            "text-[#00C076]",
+                            "text-[#10B981]",
                         )
                         _kpi_card(
                             "WFO Return",
@@ -766,7 +798,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                                 if isinstance(c, dict)
                                 else "N/A"
                             ),
-                            "text-[#00C076]",
+                            "text-[#10B981]",
                         )
                         _kpi_card(
                             "Macro Liquidity",
@@ -807,7 +839,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                 ui.button(
                     "Refresh Macro & Fundamentals", on_click=_load_all_risk
                 ).props("flat dense no-caps").classes(
-                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#1A1F2E] border border-[#31394D] text-[#E2E8F0]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#181E2C] border border-[#2E3749] text-[#F1F5F9]"
                 )
 
                 _section_header("Morning AI Audio Briefing")
@@ -844,6 +876,6 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                 ui.button("Generate Morning Audio Briefing", on_click=_gen_audio).props(
                     "flat dense no-caps"
                 ).classes(
-                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#00C076]/15 border border-[#00C076]/40 text-[#00C076]"
+                    "btn-tactile self-start text-[11px] px-2.5 py-1 rounded bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981]"
                 )
                 ui.timer(0.05, _load_all_risk, once=True)

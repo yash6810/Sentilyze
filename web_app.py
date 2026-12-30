@@ -371,7 +371,13 @@ def load_spy_regime_status() -> Dict[str, Any]:
     }
 
 
-def _build_sparkline_svg(closes: List[float]) -> str:
+def _fmt_usd_signed(val: float) -> str:
+    """Format signed USD cleanly with sign before dollar: +$185.09 / -$95.71."""
+    v = float(val)
+    return f"+${v:,.2f}" if v >= 0 else f"-${abs(v):,.2f}"
+
+
+def _build_sparkline_svg(closes: List[float], positive: Optional[bool] = None) -> str:
     """Render a lightweight 44x16 inline SVG sparkline for watchlist rows."""
     if len(closes) < 2:
         return '<svg width="44" height="16"></svg>'
@@ -383,11 +389,12 @@ def _build_sparkline_svg(closes: List[float]) -> str:
         x = round((i / n) * 42 + 1, 1)
         y = round(14 - ((val - lo) / span) * 12, 1)
         pts.append(f"{x},{y}")
-    color = "#10B981" if closes[-1] >= closes[0] else "#F43F5E"
+    is_pos = (closes[-1] >= closes[0]) if positive is None else bool(positive)
+    color = "#10B981" if is_pos else "#F43F5E"
     return (
         '<svg width="44" height="16" viewBox="0 0 44 16" fill="none">'
         f'<polyline points="{" ".join(pts)}" stroke="{color}" '
-        'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />'
+        'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />'
         "</svg>"
     )
 
@@ -431,7 +438,7 @@ def load_ticker_snapshot(ticker: str) -> Dict[str, Any]:
         "volume": float(last.get("Volume", 0.0)),
         "pct_1d": pct_1d,
         "date": str(df.index[-1].date()),
-        "spark_svg": _build_sparkline_svg(tail_closes),
+        "spark_svg": _build_sparkline_svg(tail_closes, positive=(pct_1d >= 0)),
     }
 
 
@@ -1119,7 +1126,7 @@ def build_echart_benchmark_options(bench: Dict[str, Any]) -> Dict[str, Any]:
     palette = [
         ("baseline_22", "22-Asset Baseline", "#475569"),
         ("all_candidates", "52-Asset Sweep", "#4C82FB"),
-        ("canary_plus_winners", "36-Asset Champion", "#10B981"),
+        ("canary_plus_winners", "Option B Bench Champion", "#10B981"),
     ]
     for key, label, color in palette:
         if key in bench:
@@ -1944,12 +1951,24 @@ def _render_us_ranker_view() -> None:
                 }
                 for r in rows
             ]
-            ui.table(
-                columns=columns,
-                rows=tbl_rows,
-                row_key="ticker",
-                pagination=15,
-            ).props("flat dense dark").classes("w-full mono-num text-xs bg-[#0F131B]")
+            rk_tbl = (
+                ui.table(
+                    columns=columns,
+                    rows=tbl_rows,
+                    row_key="ticker",
+                    pagination=15,
+                )
+                .props("flat dense dark")
+                .classes("w-full mono-num text-xs bg-[#10141D]")
+            )
+            rk_tbl.add_slot(
+                "body-cell-ret_5d_pct",
+                "<q-td :props=\"props\"><span :class=\"String(props.value).startsWith('-') ? 'text-[#FB7185]' : 'text-[#34D399]'\">{{ props.value }}</span></q-td>",
+            )
+            rk_tbl.add_slot(
+                "body-cell-ret_21d_pct",
+                "<q-td :props=\"props\"><span :class=\"String(props.value).startsWith('-') ? 'text-[#FB7185]' : 'text-[#34D399]'\">{{ props.value }}</span></q-td>",
+            )
 
         ui.label(
             f"Note: {bench.get('survivorship_note', '')} · Active live Option B rules: prior_shift · thr=0.58 · 30% sector / 20% chip caps."
@@ -1984,7 +2003,7 @@ def index_page() -> None:
 
     state: Dict[str, Any] = {
         "ticker": "NVDA",
-        "view": "terminal",
+        "view": "home",
         "sector_filter": "ALL",
         "query": "",
         "lookback": 180,
@@ -1999,14 +2018,18 @@ def index_page() -> None:
         "fund_cache": {},
     }
 
-    # --- 1. SEAMLESS TOP NAVIGATION BAR ---
+    # --- 1. SLEEK MODERN NAVIGATION BAR (SINGLE CLEAN ROW, NO STACKED BARS) ---
     nav_buttons: Dict[str, Any] = {}
     with ui.header(elevated=False).classes(
-        "bg-[#090B10] border-b border-[#1F2633] px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+        "bg-[#080A0F]/95 backdrop-blur-md border-b border-white/[0.06] px-6 py-3 flex flex-wrap items-center justify-between gap-4"
     ):
         with ui.row().classes("items-center gap-3 flex-nowrap shrink-0"):
+            with ui.element("div").classes(
+                "w-7 h-7 rounded-lg bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center"
+            ):
+                ui.icon("show_chart").classes("text-[#10B981] text-[16px]")
             ui.label("Sentilyze").classes(
-                "text-sm font-semibold tracking-tight text-[#F1F5F9]"
+                "text-[15px] font-semibold tracking-tight text-[#F8FAFC]"
             )
             sess_name = session.get("status", "UNKNOWN")
             sess_time = session.get("time_edt", "")
@@ -2014,15 +2037,15 @@ def index_page() -> None:
                 "text-[#10B981]"
                 if sess_name == "REGULAR_MARKET_OPEN"
                 else (
-                    "text-[#4C82FB]"
+                    "text-[#60A5FA]"
                     if sess_name in {"PRE_MARKET", "AFTER_HOURS"}
-                    else "text-[#94A3B8]"
+                    else "text-[#9BA8BC]"
                 )
             )
             with ui.row().classes(
-                "items-center gap-1.5 px-2 py-0.5 rounded bg-[#0F131B] border border-[#1F2633] flex-nowrap"
+                "items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#10141D] border border-white/[0.07] flex-nowrap"
             ):
-                ui.label("●").classes(f"mono-num text-[9px] {sess_color} live-dot")
+                ui.label("●").classes(f"mono-num text-[8px] {sess_color} live-dot")
                 short_sess = (
                     "OPEN"
                     if sess_name == "REGULAR_MARKET_OPEN"
@@ -2033,7 +2056,7 @@ def index_page() -> None:
                     )
                 )
                 clock_label = ui.label(f"{short_sess} {sess_time}".strip()).classes(
-                    f"mono-num text-[11px] font-medium {sess_color} whitespace-nowrap"
+                    f"mono-num text-[10px] font-medium {sess_color} whitespace-nowrap"
                 )
 
                 def _tick_clock() -> None:
@@ -2052,85 +2075,28 @@ def index_page() -> None:
 
                 ui.timer(30.0, _tick_clock)
 
-            if regime["available"]:
-                reg_text = (
-                    f"SPY ${regime['close']:.2f} > ${regime['sma200']:.2f} · Bull"
-                    if regime["bull"]
-                    else f"SPY ${regime['close']:.2f} < ${regime['sma200']:.2f} · Bear"
-                )
-                reg_cls = (
-                    "text-[#10B981] bg-[#0F131B] border-[#10B981]/40"
-                    if regime["bull"]
-                    else "text-[#F59E0B] bg-[#0F131B] border-[#F59E0B]/40"
-                )
-                ui.label(reg_text).classes(
-                    f"mono-num text-[11px] px-2 py-0.5 rounded border {reg_cls} whitespace-nowrap"
-                )
-
-        with ui.row().classes("items-center gap-2 flex-wrap"):
-            with ui.row().classes("items-center gap-1 flex-wrap"):
-                for key, label in [
-                    ("terminal", "Workspace"),
-                    ("universe", f"Universe ({len(watchlist_rows)})"),
-                    ("us_ranker", "US Ranker (1K)"),
-                    ("smart_money", "Smart Money"),
-                    ("broker", "Execution"),
-                    ("risk_quant", "Risk & Quant"),
-                    ("brain", "Research"),
-                ]:
-                    btn = ui.button(
-                        label, on_click=lambda k=key: switch_view(k), color=None
-                    ).props("flat dense no-caps")
-                    nav_buttons[key] = btn
+        with ui.row().classes("items-center gap-1.5 flex-wrap"):
+            for key, label in [
+                ("home", "Home"),
+                ("terminal", "Markets"),
+                ("universe", f"Universe ({len(watchlist_rows)})"),
+                ("us_ranker", "US Ranker"),
+                ("smart_money", "Smart Money"),
+                ("broker", "Execution"),
+                ("risk_quant", "Risk"),
+                ("brain", "Research"),
+            ]:
+                btn = ui.button(
+                    label, on_click=lambda k=key: switch_view(k), color=None
+                ).props("flat dense no-caps")
+                nav_buttons[key] = btn
 
             ui.button(icon="refresh", on_click=lambda: ui.navigate.reload()).props(
                 'flat dense round size=sm color=secondary aria-label="Reload dashboard"'
             )
 
-    # --- 2. STATIC SCANNABLE 6-INDEX MACRO PULSE STRIP (STOCKANALYSIS / YAHOO STYLE) ---
     pulse_tickers = ["SPY", "NVDA", "GLD", "BTC-USD", "ETH-USD", "SOL-USD"]
     pulse_snapshots = [(st_t, load_ticker_snapshot(st_t)) for st_t in pulse_tickers]
-    with ui.element("div").classes(
-        "w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-b border-[#1F2633] bg-[#090B10]"
-    ):
-        for idx_i, (st_t, snap) in enumerate(pulse_snapshots):
-            is_pos = snap["pct_1d"] >= 0
-            c_cls = "text-[#10B981]" if is_pos else "text-[#F43F5E]"
-            bg_tint = (
-                "bg-[#10B981]/10 text-[#10B981]"
-                if is_pos
-                else "bg-[#F43F5E]/10 text-[#F43F5E]"
-            )
-            b_r = (
-                "border-r border-[#1F2633]" if idx_i < len(pulse_snapshots) - 1 else ""
-            )
-            sp_svg = snap.get("spark_svg", "")
-            with (
-                ui.row()
-                .classes(
-                    f"items-center justify-between flex-nowrap px-3 py-1.5 {b_r} hover:bg-[#0F131B] cursor-pointer transition-colors"
-                )
-                .on(
-                    "click",
-                    lambda _, tk=st_t: (
-                        state.__setitem__("ticker", tk),
-                        switch_view("terminal"),
-                    ),
-                )
-            ):
-                with ui.column().classes("gap-0"):
-                    ui.label(st_t).classes(
-                        "mono-num text-[11px] font-semibold text-[#F1F5F9] leading-tight"
-                    )
-                    ui.label(f"${snap['close']:,.2f}").classes(
-                        "mono-num text-[10px] text-[#94A3B8] leading-tight"
-                    )
-                with ui.row().classes("items-center gap-1.5"):
-                    if sp_svg:
-                        ui.html(sp_svg, sanitize=False)
-                    ui.label(f"{snap['pct_1d']:+.2f}%").classes(
-                        f"mono-num text-[10px] font-semibold px-1.5 py-0.5 rounded-sm {bg_tint}"
-                    )
 
     # --- 3. KEYBOARD SHORTCUTS (/ TO SEARCH, ESC TO CLEAR) ---
     watchlist_refresh_cb: Dict[str, Any] = {"fn": None}
@@ -2139,13 +2105,14 @@ def index_page() -> None:
         if not e.action.keydown:
             return
         tab_keys = {
-            "1": "terminal",
-            "2": "universe",
-            "3": "us_ranker",
-            "4": "smart_money",
-            "5": "broker",
-            "6": "risk_quant",
-            "7": "brain",
+            "1": "home",
+            "2": "terminal",
+            "3": "universe",
+            "4": "us_ranker",
+            "5": "smart_money",
+            "6": "broker",
+            "7": "risk_quant",
+            "8": "brain",
         }
         if e.key == "/" and state["search_ref"] is not None:
             state["search_ref"].run_method("focus")
@@ -2163,15 +2130,18 @@ def index_page() -> None:
 
     ui.keyboard(on_key=handle_key)
 
-    # Shared live Alpaca sync callback holder so Workspace strip, Dock & Execution stay in sync
+    # Shared live Alpaca sync callback holder so Home, Workspace, Dock & Execution stay in sync
+    home_refresh_cb: Dict[str, Any] = {"fn": None}
     ws_strip_cb: Dict[str, Any] = {"fn": None}
     dock_refresh_cb: Dict[str, Any] = {"fn": None}
 
     async def sync_alpaca_global() -> None:
         alpaca_cache["snap"] = await run.io_bound(fetch_alpaca_snapshot)
-        if ws_strip_cb["fn"] is not None:
+        if home_refresh_cb["fn"] is not None and state["view"] == "home":
+            home_refresh_cb["fn"]()
+        if ws_strip_cb["fn"] is not None and state["view"] == "terminal":
             ws_strip_cb["fn"]()
-        if dock_refresh_cb["fn"] is not None:
+        if dock_refresh_cb["fn"] is not None and state["view"] == "terminal":
             dock_refresh_cb["fn"]()
         if state["view"] == "broker":
             render_active_view()
@@ -2186,18 +2156,381 @@ def index_page() -> None:
         for k, btn in nav_buttons.items():
             if k == target:
                 btn.classes(
-                    replace="btn-tactile text-xs px-2.5 py-1.5 rounded-none border-b-2 border-[#4C82FB] text-[#F1F5F9] font-semibold whitespace-nowrap"
+                    replace="btn-tactile text-xs font-medium px-3 py-1.5 rounded-full bg-white/[0.10] text-[#F8FAFC] whitespace-nowrap"
                 )
             else:
                 btn.classes(
-                    replace="btn-tactile text-xs px-2.5 py-1.5 rounded-none border-b-2 border-transparent text-[#94A3B8] hover:text-[#F1F5F9] whitespace-nowrap"
+                    replace="btn-tactile text-xs font-medium px-3 py-1.5 rounded-full text-[#9BA8BC] hover:text-[#F8FAFC] hover:bg-white/[0.04] whitespace-nowrap"
                 )
         render_active_view()
+
+    def _render_home_view() -> None:
+        """Spacious modern fintech Bento Overview (Robinhood/Fey-inspired)."""
+        home_box = ui.column().classes(
+            "w-full max-w-[1380px] mx-auto px-6 py-6 gap-5 animate-enter"
+        )
+
+        def _draw_home() -> None:
+            home_box.clear()
+            snap_live = alpaca_cache.get("snap")
+            is_live = bool(snap_live and snap_live.get("connected"))
+            rk_data = _load_us_ranker_latest() or {}
+            rk_alloc = rk_data.get("target_allocation", {})
+            rk_bull = bool(rk_data.get("spy_bull", False))
+            rk_top5 = (rk_data.get("top_30") or [])[:5]
+
+            with home_box:
+                # Top Bento Row: Hero Portfolio (8 cols) + Market Regime Shield (4 cols)
+                with ui.element("div").classes(
+                    "w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
+                ):
+                    with ui.column().classes(
+                        "lg:col-span-8 bg-[#10141D] border border-white/[0.06] rounded-2xl p-6 justify-between gap-5"
+                    ):
+                        with ui.row().classes("w-full items-center justify-between"):
+                            with ui.row().classes("items-center gap-2.5"):
+                                ui.label("Portfolio Value").classes(
+                                    "text-xs font-medium text-[#9BA8BC]"
+                                )
+                                ui.label("Alpaca Paper · [REDACTED_ALPACA_ACCOUNT_ID]").classes(
+                                    "mono-num text-[10px] text-[#7E8CA0]"
+                                )
+                            if is_live:
+                                _status_badge("LIVE", "live")
+                            elif snap_live is None:
+                                _status_badge("SYNCING", "info")
+                            else:
+                                _status_badge("DATA_UNAVAILABLE", "error")
+
+                        if is_live and snap_live is not None:
+                            eq = float(snap_live.get("equity") or 0.0)
+                            cash = float(snap_live.get("cash") or 0.0)
+                            bp = float(snap_live.get("buying_power") or 0.0)
+                            pos = snap_live.get("positions", []) or []
+                            upl = sum(float(p.get("unrealized_pl", 0.0)) for p in pos)
+                            upl_pct = (upl / eq * 100.0) if eq > 0 else 0.0
+                            is_up = upl >= 0
+                            pill_cls = (
+                                "bg-[#10B981]/12 text-[#34D399]"
+                                if is_up
+                                else "bg-[#F43F5E]/12 text-[#FB7185]"
+                            )
+                            with ui.column().classes("gap-1.5"):
+                                ui.label(f"${eq:,.2f}").classes(
+                                    "mono-num text-4xl sm:text-5xl font-semibold tracking-tight text-[#F8FAFC]"
+                                )
+                                with ui.row().classes("items-center gap-3 flex-wrap"):
+                                    ui.label(
+                                        f"{_fmt_usd_signed(upl)} ({upl_pct:+.2f}%) unrealized"
+                                    ).classes(
+                                        f"mono-num text-xs font-medium px-2.5 py-1 rounded-full {pill_cls}"
+                                    )
+                                    ui.label(f"Cash ${cash:,.2f}").classes(
+                                        "mono-num text-xs text-[#9BA8BC]"
+                                    )
+                                    ui.label(f"Buying Power ${bp:,.2f}").classes(
+                                        "mono-num text-xs text-[#7E8CA0]"
+                                    )
+
+                            # Smooth Composition Bar + Energy Cap Warning
+                            sec_vals: Dict[str, float] = {}
+                            for p in pos:
+                                sym = str(p.get("symbol", "")).upper()
+                                sec = GICS_SECTOR_MAP.get(sym, "OTHER")
+                                sec_vals[sec] = sec_vals.get(sec, 0.0) + float(
+                                    p.get("market_value", 0.0)
+                                )
+                            cash_pct = (cash / eq * 100.0) if eq > 0 else 0.0
+                            sec_palette = {
+                                "ENERGY": "#F59E0B",
+                                "INDUSTRIALS": "#4C82FB",
+                                "TECH": "#10B981",
+                                "HEALTHCARE": "#8B5CF6",
+                                "FINANCIALS": "#06B6D4",
+                            }
+                            overweight = [
+                                (k, v / eq * 100.0)
+                                for k, v in sec_vals.items()
+                                if eq > 0 and (v / eq * 100.0) > 30.0
+                            ]
+                            with ui.column().classes("w-full gap-2 pt-1"):
+                                with ui.element("div").classes(
+                                    "w-full h-2.5 rounded-full bg-white/[0.06] overflow-hidden flex gap-0.5"
+                                ):
+                                    for sk, sv in sorted(
+                                        sec_vals.items(), key=lambda x: -x[1]
+                                    ):
+                                        pct = (sv / eq * 100.0) if eq > 0 else 0.0
+                                        col = sec_palette.get(sk, "#64748B")
+                                        ui.element("div").classes(
+                                            "h-full first:rounded-l-full"
+                                        ).style(f"width:{pct:.1f}%;background:{col}")
+                                    ui.element("div").classes(
+                                        "h-full rounded-r-full bg-[#334155]"
+                                    ).style(f"width:{cash_pct:.1f}%")
+                                with ui.row().classes(
+                                    "w-full items-center justify-between flex-wrap gap-2"
+                                ):
+                                    with ui.row().classes(
+                                        "items-center gap-4 flex-wrap"
+                                    ):
+                                        for sk, sv in sorted(
+                                            sec_vals.items(), key=lambda x: -x[1]
+                                        ):
+                                            pct = (sv / eq * 100.0) if eq > 0 else 0.0
+                                            col = sec_palette.get(sk, "#64748B")
+                                            with ui.row().classes(
+                                                "items-center gap-1.5"
+                                            ):
+                                                ui.element("span").classes(
+                                                    "w-2 h-2 rounded-full"
+                                                ).style(f"background:{col}")
+                                                ui.label(
+                                                    f"{sk.title()} {pct:.1f}%"
+                                                ).classes(
+                                                    "mono-num text-[11px] text-[#9BA8BC]"
+                                                )
+                                        ui.label(f"Cash {cash_pct:.1f}%").classes(
+                                            "mono-num text-[11px] text-[#7E8CA0]"
+                                        )
+                                    if overweight:
+                                        ow_name, ow_pct = overweight[0]
+                                        _status_badge(
+                                            f"{ow_name} {ow_pct:.1f}% > 30% CAP",
+                                            "stale",
+                                        )
+                        else:
+                            msg = (
+                                "Syncing live Alpaca Paper account…"
+                                if snap_live is None
+                                else "Live Alpaca Paper connection unavailable."
+                            )
+                            ui.label(msg).classes(
+                                "text-lg font-medium text-[#9BA8BC] py-6"
+                            )
+
+                    # Right Regime & Breadth Card
+                    _adv = sum(
+                        1 for r in watchlist_rows if float(r.get("pct_1d", 0.0)) >= 0
+                    )
+                    _dec = max(0, len(watchlist_rows) - _adv)
+                    _adv_w = round(_adv / max(1, len(watchlist_rows)) * 100.0, 1)
+                    with ui.column().classes(
+                        "lg:col-span-4 bg-[#10141D] border border-white/[0.06] rounded-2xl p-6 justify-between gap-4"
+                    ):
+                        with ui.row().classes("w-full items-center justify-between"):
+                            ui.label("Market Regime").classes(
+                                "text-xs font-medium text-[#9BA8BC]"
+                            )
+                            _status_badge(
+                                "BULL" if regime.get("bull") else "DEFENSIVE",
+                                "live" if regime.get("bull") else "stale",
+                            )
+                        with ui.column().classes("gap-1"):
+                            ui.label(
+                                f"SPY ${regime['close']:,.2f}"
+                                if regime.get("available")
+                                else "SPY N/A"
+                            ).classes("mono-num text-2xl font-semibold text-[#F8FAFC]")
+                            ui.label(
+                                f"SMA200 ${regime['sma200']:,.2f}"
+                                if regime.get("available")
+                                else "SMA200 unavailable"
+                            ).classes("mono-num text-xs text-[#9BA8BC]")
+                        with ui.column().classes(
+                            "w-full gap-1.5 pt-2 border-t border-white/[0.06]"
+                        ):
+                            ui.label("US Ranker Shadow Mix (1K)").classes(
+                                "text-[11px] text-[#9BA8BC]"
+                            )
+                            ui.label(
+                                f"SPY {float(rk_alloc.get('SPY', 0.5))*100:.0f}%  ·  "
+                                f"Ranker {float(rk_alloc.get('RANKER_T30', 0.0))*100:.0f}%  ·  "
+                                f"SGOV {float(rk_alloc.get('SGOV', 0.5))*100:.0f}%"
+                            ).classes("mono-num text-xs font-medium text-[#F1F5F9]")
+                            ui.label(
+                                "OOS 3-seed: +96.11% (SR 1.40 · MDD -12.21%)"
+                                if not rk_bull
+                                else "Bull regime active — Top-30 sleeve ON"
+                            ).classes("mono-num text-[10px] text-[#7E8CA0]")
+                        with ui.column().classes(
+                            "w-full gap-1.5 pt-2 border-t border-white/[0.06]"
+                        ):
+                            with ui.row().classes(
+                                "w-full items-center justify-between text-[11px]"
+                            ):
+                                ui.label("Universe Breadth").classes("text-[#9BA8BC]")
+                                ui.label(f"{_adv} up · {_dec} down").classes(
+                                    "mono-num text-[#F1F5F9]"
+                                )
+                            with ui.element("div").classes(
+                                "w-full h-2 rounded-full bg-[#F43F5E]/60 overflow-hidden"
+                            ):
+                                ui.element("div").classes(
+                                    "h-full bg-[#10B981] rounded-full"
+                                ).style(f"width:{_adv_w}%")
+
+                # Live Open Positions Grid (4 clean rounded clickable cards)
+                if is_live and snap_live is not None and snap_live.get("positions"):
+                    with ui.column().classes("w-full gap-3"):
+                        with ui.row().classes("w-full items-center justify-between"):
+                            ui.label("Open Positions").classes(
+                                "text-sm font-semibold text-[#F8FAFC]"
+                            )
+                            ui.button(
+                                "View Execution →",
+                                on_click=lambda: switch_view("broker"),
+                                color=None,
+                            ).props("flat dense no-caps").classes(
+                                "text-xs text-[#60A5FA] hover:text-[#93C5FD]"
+                            )
+                        with ui.element("div").classes(
+                            "w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+                        ):
+                            for p in snap_live.get("positions", []):
+                                sym = str(p.get("symbol", "")).upper()
+                                qty = float(p.get("qty", 0.0))
+                                mv = float(p.get("market_value", 0.0))
+                                upl = float(p.get("unrealized_pl", 0.0))
+                                sec = GICS_SECTOR_MAP.get(sym, "EQUITY")
+                                up = upl >= 0
+                                p_cls = (
+                                    "bg-[#10B981]/12 text-[#34D399]"
+                                    if up
+                                    else "bg-[#F43F5E]/12 text-[#FB7185]"
+                                )
+                                with (
+                                    ui.column()
+                                    .classes(
+                                        "bg-[#10141D] border border-white/[0.06] hover:border-white/[0.16] rounded-2xl p-5 gap-3 cursor-pointer btn-tactile"
+                                    )
+                                    .on(
+                                        "click",
+                                        lambda _, tk=sym: (
+                                            state.__setitem__("ticker", tk),
+                                            switch_view("terminal"),
+                                        ),
+                                    )
+                                ):
+                                    with ui.row().classes(
+                                        "w-full items-center justify-between"
+                                    ):
+                                        ui.label(sym).classes(
+                                            "mono-num text-base font-semibold text-[#F8FAFC]"
+                                        )
+                                        ui.label(sec).classes(
+                                            "mono-num text-[9px] px-2 py-0.5 rounded-full bg-white/[0.06] text-[#9BA8BC]"
+                                        )
+                                    ui.label(f"${mv:,.2f}").classes(
+                                        "mono-num text-xl font-semibold text-[#F8FAFC]"
+                                    )
+                                    with ui.row().classes(
+                                        "w-full items-center justify-between"
+                                    ):
+                                        ui.label(f"{qty:g} shares").classes(
+                                            "mono-num text-[11px] text-[#7E8CA0]"
+                                        )
+                                        ui.label(_fmt_usd_signed(upl)).classes(
+                                            f"mono-num text-[11px] font-medium px-2 py-0.5 rounded-full {p_cls}"
+                                        )
+
+                # Market Pulse Bento Cards (6 rounded cards with FIXED sparkline colors)
+                with ui.column().classes("w-full gap-3"):
+                    ui.label("Market Pulse").classes(
+                        "text-sm font-semibold text-[#F8FAFC]"
+                    )
+                    with ui.element("div").classes(
+                        "w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+                    ):
+                        for st_t, snap in pulse_snapshots:
+                            is_pos = snap["pct_1d"] >= 0
+                            bg_tint = (
+                                "bg-[#10B981]/12 text-[#34D399]"
+                                if is_pos
+                                else "bg-[#F43F5E]/12 text-[#FB7185]"
+                            )
+                            with (
+                                ui.column()
+                                .classes(
+                                    "bg-[#10141D] border border-white/[0.06] hover:border-white/[0.16] rounded-2xl p-4 gap-2 cursor-pointer btn-tactile"
+                                )
+                                .on(
+                                    "click",
+                                    lambda _, tk=st_t: (
+                                        state.__setitem__("ticker", tk),
+                                        switch_view("terminal"),
+                                    ),
+                                )
+                            ):
+                                with ui.row().classes(
+                                    "w-full items-center justify-between"
+                                ):
+                                    ui.label(st_t).classes(
+                                        "mono-num text-xs font-semibold text-[#F8FAFC]"
+                                    )
+                                    ui.label(f"{snap['pct_1d']:+.2f}%").classes(
+                                        f"mono-num text-[10px] font-medium px-1.5 py-0.5 rounded-full {bg_tint}"
+                                    )
+                                ui.label(f"${snap['close']:,.2f}").classes(
+                                    "mono-num text-base font-semibold text-[#F8FAFC]"
+                                )
+                                if snap.get("spark_svg"):
+                                    ui.html(snap["spark_svg"], sanitize=False)
+
+                # Top 5 US Ranker Preview Strip
+                if rk_top5:
+                    with ui.column().classes(
+                        "w-full bg-[#10141D] border border-white/[0.06] rounded-2xl p-5 gap-3"
+                    ):
+                        with ui.row().classes("w-full items-center justify-between"):
+                            with ui.row().classes("items-center gap-2.5"):
+                                ui.label("US Liquid Ranker — Top 5 Picks").classes(
+                                    "text-sm font-semibold text-[#F8FAFC]"
+                                )
+                                _status_badge("SHADOW ONLY", "info")
+                            ui.button(
+                                "See all 30 →",
+                                on_click=lambda: switch_view("us_ranker"),
+                                color=None,
+                            ).props("flat dense no-caps").classes(
+                                "text-xs text-[#60A5FA] hover:text-[#93C5FD]"
+                            )
+                        with ui.element("div").classes(
+                            "w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+                        ):
+                            for r in rk_top5:
+                                r21 = float(r.get("ret_21d_pct", 0.0))
+                                rcol = (
+                                    "text-[#34D399]" if r21 >= 0 else "text-[#FB7185]"
+                                )
+                                with ui.column().classes(
+                                    "bg-white/[0.03] border border-white/[0.05] rounded-xl p-3.5 gap-1"
+                                ):
+                                    with ui.row().classes(
+                                        "w-full items-center justify-between"
+                                    ):
+                                        ui.label(str(r["ticker"])).classes(
+                                            "mono-num text-sm font-semibold text-[#F8FAFC]"
+                                        )
+                                        ui.label(f"{r21:+.1f}%").classes(
+                                            f"mono-num text-[11px] font-medium {rcol}"
+                                        )
+                                    ui.label(
+                                        f"${float(r['close']):,.2f} · RSI {float(r['rsi_14']):.0f}"
+                                    ).classes("mono-num text-[11px] text-[#9BA8BC]")
+                                    ui.label(
+                                        f"Score {float(r['score']):.3f} · Sleeve {float(r['sleeve_weight_pct']):.1f}%"
+                                    ).classes("mono-num text-[10px] text-[#7E8CA0]")
+
+        home_refresh_cb["fn"] = _draw_home
+        _draw_home()
 
     def render_active_view() -> None:
         main_views.clear()
         with main_views:
-            if state["view"] == "terminal":
+            if state["view"] == "home":
+                _render_home_view()
+            elif state["view"] == "terminal":
                 _render_fluid_workspace()
             elif state["view"] == "universe":
                 _render_models_view()
@@ -2618,7 +2951,7 @@ def index_page() -> None:
 
                                 champ = bench.get("canary_plus_winners", {})
                                 ui.label(
-                                    f"36-Asset Champion: +${champ.get('net_pnl', 0.0):,.0f} ({champ.get('total_return_pct', 0.0):+.1f}% · SR {champ.get('sharpe_ratio', 0.0):.2f})"
+                                    f"Bench Champion: +${champ.get('net_pnl', 0.0):,.0f} ({champ.get('total_return_pct', 0.0):+.1f}% · SR {champ.get('sharpe_ratio', 0.0):.2f})"
                                 ).classes(
                                     "mono-num text-[10px] text-[#10B981] hidden md:block"
                                 )
@@ -2829,7 +3162,7 @@ def index_page() -> None:
                                 ("Total Equity", equity_str, "text-[#F1F5F9]"),
                                 (
                                     pnl_lbl,
-                                    f"${net_pnl:+,.2f}",
+                                    _fmt_usd_signed(net_pnl),
                                     (
                                         "text-[#10B981]"
                                         if net_pnl >= 0
@@ -3562,6 +3895,49 @@ def index_page() -> None:
                     ).classes("w-full h-[220px]")
 
             u_filter_state: Dict[str, str] = {"guard": "ALL", "q": ""}
+
+            # Filter bar placed ABOVE table (fixes bug where it appeared below pagination)
+            with ui.row().classes(
+                "w-full items-center justify-between gap-3 px-4 py-2.5 bg-[#10141D] border-b border-white/[0.06] flex-wrap"
+            ):
+                u_btns: Dict[str, Any] = {}
+
+                def _set_guard(g_val: str) -> None:
+                    u_filter_state["guard"] = g_val
+                    for gk, gb in u_btns.items():
+                        gb.classes(
+                            replace=(
+                                "btn-tactile mono-num text-[10px] px-2.5 py-1 rounded-full border border-[#4C82FB]/50 bg-[#4C82FB]/15 text-[#F8FAFC]"
+                                if gk == g_val
+                                else "btn-tactile mono-num text-[10px] px-2.5 py-1 rounded-full border border-white/[0.08] text-[#9BA8BC] hover:text-[#F8FAFC]"
+                            )
+                        )
+                    _render_universe_table()
+
+                with ui.row().classes("items-center gap-1.5"):
+                    ui.label("Overfit Guard:").classes("text-[11px] text-[#9BA8BC]")
+                    for gk, glbl in [
+                        ("ALL", f"ALL ({len(watchlist_rows)})"),
+                        ("PASS", f"PASS ({certified_cnt})"),
+                        ("FLAG", f"FLAG ({len(watchlist_rows) - certified_cnt})"),
+                    ]:
+                        u_btns[gk] = ui.button(
+                            glbl, on_click=lambda _, v=gk: _set_guard(v), color=None
+                        ).props("flat dense no-caps")
+                u_search = (
+                    ui.input(placeholder="Filter ticker or sector…")
+                    .props(
+                        'dark dense outlined clearable aria-label="Filter universe models"'
+                    )
+                    .classes("w-56 mono-num text-xs")
+                )
+                u_search.on_value_change(
+                    lambda e: (
+                        u_filter_state.__setitem__("q", str(e.value or "")),
+                        _render_universe_table(),
+                    )
+                )
+
             u_table_box = ui.column().classes("w-full gap-0")
 
             def _render_universe_table() -> None:
@@ -3594,7 +3970,7 @@ def index_page() -> None:
                         "overfit_gap": f"{float(r.get('overfit_gap', 0.0)):+.4f}",
                         "guard": "PASS" if r.get("overfit_ok", True) else "FLAG",
                         "train_end": str(r.get("train_end", "N/A")),
-                        "bt_pnl": f"${float(r['bt_pnl']):+,.2f}",
+                        "bt_pnl": _fmt_usd_signed(float(r["bt_pnl"])),
                         "sha": r["sha"],
                     }
                     for r in filtered
@@ -3677,7 +4053,19 @@ def index_page() -> None:
                             pagination=15,
                         )
                         .props("dark flat bordered dense")
-                        .classes("w-full bg-[#0F131B]")
+                        .classes("w-full bg-[#10141D]")
+                    )
+                    tbl.add_slot(
+                        "body-cell-pct_1d",
+                        "<q-td :props=\"props\"><span :class=\"String(props.value).startsWith('-') ? 'text-[#FB7185]' : 'text-[#34D399]'\">{{ props.value }}</span></q-td>",
+                    )
+                    tbl.add_slot(
+                        "body-cell-bt_pnl",
+                        "<q-td :props=\"props\"><span :class=\"String(props.value).startsWith('-') ? 'text-[#FB7185]' : 'text-[#34D399]'\">{{ props.value }}</span></q-td>",
+                    )
+                    tbl.add_slot(
+                        "body-cell-guard",
+                        "<q-td :props=\"props\"><span :class=\"props.value === 'PASS' ? 'px-1.5 py-0.5 rounded bg-[#10B981]/12 text-[#34D399] text-[10px]' : 'px-1.5 py-0.5 rounded bg-[#F59E0B]/15 text-[#FBBF24] text-[10px]'\">{{ props.value }}</span></q-td>",
                     )
 
                     def _on_tbl_click(e: Any) -> None:
@@ -3690,47 +4078,7 @@ def index_page() -> None:
 
                     tbl.on("rowClick", _on_tbl_click)
 
-            with ui.row().classes(
-                "w-full items-center justify-between gap-3 px-4 py-2 bg-[#0F131B] border-b border-[#1F2633] flex-wrap"
-            ):
-                u_btns: Dict[str, Any] = {}
-
-                def _set_guard(g_val: str) -> None:
-                    u_filter_state["guard"] = g_val
-                    for gk, gb in u_btns.items():
-                        gb.classes(
-                            replace=(
-                                "btn-tactile mono-num text-[10px] px-2.5 py-1 rounded border border-[#4C82FB]/50 bg-[#4C82FB]/15 text-[#F1F5F9]"
-                                if gk == g_val
-                                else "btn-tactile mono-num text-[10px] px-2.5 py-1 rounded border border-[#1F2633] text-[#9BA8BC] hover:text-[#F1F5F9]"
-                            )
-                        )
-                    _render_universe_table()
-
-                with ui.row().classes("items-center gap-1.5"):
-                    ui.label("Overfit Guard:").classes("text-[11px] text-[#9BA8BC]")
-                    for gk, glbl in [
-                        ("ALL", f"ALL ({len(watchlist_rows)})"),
-                        ("PASS", f"PASS ({certified_cnt})"),
-                        ("FLAG", f"FLAG ({len(watchlist_rows) - certified_cnt})"),
-                    ]:
-                        u_btns[gk] = ui.button(
-                            glbl, on_click=lambda _, v=gk: _set_guard(v), color=None
-                        ).props("flat dense no-caps")
-                u_search = (
-                    ui.input(placeholder="Filter ticker or sector…")
-                    .props(
-                        'dark dense outlined clearable aria-label="Filter universe models"'
-                    )
-                    .classes("w-56 mono-num text-xs")
-                )
-                u_search.on_value_change(
-                    lambda e: (
-                        u_filter_state.__setitem__("q", str(e.value or "")),
-                        _render_universe_table(),
-                    )
-                )
-                _set_guard("ALL")
+            _set_guard("ALL")
 
     def _render_broker_view() -> None:
         with ui.column().classes("w-full flex flex-col gap-0 animate-enter"):
@@ -3978,7 +4326,9 @@ def index_page() -> None:
                                     "symbol": str(p.get("symbol", "")),
                                     "qty": f"{float(p.get('qty', 0.0)):g}",
                                     "market_value": f"${float(p.get('market_value', 0.0)):,.2f}",
-                                    "unrealized_pl": f"${float(p.get('unrealized_pl', 0.0)):+,.2f}",
+                                    "unrealized_pl": _fmt_usd_signed(
+                                        float(p.get("unrealized_pl", 0.0))
+                                    ),
                                 }
                                 for p in pos
                             ]
@@ -4484,7 +4834,7 @@ def index_page() -> None:
                                 "btn-tactile mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-white/[0.04] text-[#94A3B8] hover:text-[#F1F5F9]"
                             )
 
-    switch_view("terminal")
+    switch_view("home")
 
     # --- PERSISTENT BINANCE-STYLE 26PX BOTTOM STATUS DOCK ---
     with ui.element("div").classes(
