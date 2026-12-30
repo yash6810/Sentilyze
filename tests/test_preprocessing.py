@@ -156,23 +156,17 @@ def test_preprocess_data_orchestrates_correctly(mocker):
     assert not result_df.empty
 
 
-def test_load_sentiment_analyzer_caches(mocker):
+def test_load_sentiment_analyzer_caches():
     import src.preprocessing
 
     old_instance = src.preprocessing._SENTIMENT_ANALYZER_INSTANCE
     try:
         src.preprocessing._SENTIMENT_ANALYZER_INSTANCE = None
-        mock_pipe = MagicMock()
-        mocker.patch("src.preprocessing.AutoTokenizer.from_pretrained")
-        mocker.patch(
-            "src.preprocessing.AutoModelForSequenceClassification.from_pretrained"
-        )
-        mocker.patch("src.preprocessing.pipeline", return_value=mock_pipe)
-
-        # Call it twice to ensure caching works
         analyzer1 = _load_sentiment_analyzer()
         analyzer2 = _load_sentiment_analyzer()
         assert analyzer1 is analyzer2
-        assert analyzer1 is mock_pipe
+        out = analyzer1("Record quarterly profits and revenue beat expectations")
+        assert isinstance(out, list) and len(out) == 1
+        assert {x["label"] for x in out[0]} == {"positive", "negative", "neutral"}
     finally:
         src.preprocessing._SENTIMENT_ANALYZER_INSTANCE = old_instance

@@ -19,21 +19,10 @@ _ANALYZER_LOCK = threading.Lock()
 _SENTIMENT_ANALYZER_INSTANCE = None
 
 
-def __getattr__(name: str):
-    """Lazy-loads heavy transformers components on-demand to protect Streamlit memory."""
-    if name in ("AutoTokenizer", "AutoModelForSequenceClassification", "pipeline"):
-        import transformers
-
-        attr = getattr(transformers, name)
-        globals()[name] = attr
-        return attr
-    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
-
-
 def _load_sentiment_analyzer() -> Any:
     """
-    Thread-safely loads the FinBERT sentiment analysis model and tokenizer once
-    into memory as a shared singleton, preventing multi-threaded reloading races.
+    Thread-safely returns a lightweight cached headline sentiment callable
+    backed by `EventClassifierModel` (zero Hugging Face / `transformers` dependency).
     """
     global _SENTIMENT_ANALYZER_INSTANCE
     if _SENTIMENT_ANALYZER_INSTANCE is not None:
@@ -43,103 +32,33 @@ def _load_sentiment_analyzer() -> Any:
         if _SENTIMENT_ANALYZER_INSTANCE is not None:
             return _SENTIMENT_ANALYZER_INSTANCE
 
-        import sys
-        import torch
-        from transformers import (
-            AutoTokenizer as _DefaultTok,
-            AutoModelForSequenceClassification as _DefaultModel,
-            pipeline as _DefaultPipe,
-        )
+        from src.fast_finbert import get_fast_finbert_engine
 
-        mod = sys.modules.get(__name__)
-        tok_cls = getattr(mod, "AutoTokenizer", _DefaultTok)
-        model_cls = getattr(mod, "AutoModelForSequenceClassification", _DefaultModel)
-        pipe_fn = getattr(mod, "pipeline", _DefaultPipe)
+        engine = get_fast_finbert_engine()
 
-        try:
-            torch.set_num_threads(2)
-        except Exception:
-            pass
+        def _score_callable(text: Any, **_kwargs: Any) -> Any:
+            if isinstance(text, list):
+                return [
+                    [
+                        {"label": "positive", "score": r["prob_positive"]},
+                        {"label": "negative", "score": r["prob_negative"]},
+                        {"label": "neutral", "score": r["prob_neutral"]},
+                    ]
+                    for r in engine.predict_batch([str(x) for x in text])
+                ]
+            r = engine.predict_single(str(text))
+            return [
+                [
+                    {"label": "positive", "score": r["prob_positive"]},
+                    {"label": "negative", "score": r["prob_negative"]},
+                    {"label": "neutral", "score": r["prob_neutral"]},
+                ]
+            ]
 
-        device = 0 if torch.cuda.is_available() else -1
         logger.info(
-            f"Loading FinBERT sentiment analysis model for preprocessing (device={device})..."
+            "Loaded lightweight EventClassifier sentiment callable (transformers removed)."
         )
-        local_path = "./models/finbert-fine-tuned"
-        try:
-            if os.path.exists(local_path):
-                tokenizer = tok_cls.from_pretrained(
-                    local_path, local_files_only=True
-                )  # nosec B615
-                model = model_cls.from_pretrained(
-                    local_path, local_files_only=True
-                )  # nosec B615
-                if device == -1:
-                    try:
-                        import torch.quantization
-
-                        model = torch.quantization.quantize_dynamic(
-                            model, {torch.nn.Linear}, dtype=torch.qint8
-                        )
-                        logger.info(
-                            "⚡ PyTorch INT8 Dynamic Quantization enabled for FinBERT on CPU."
-                        )
-                    except Exception as q_err:
-                        logger.debug(f"INT8 quantization skipped: {q_err}")
-                pipe_kwargs = {
-                    "task": "sentiment-analysis",
-                    "model": model,
-                    "tokenizer": tokenizer,
-                    "top_k": None,
-                    "truncation": True,
-                    "max_length": 512,
-                }
-                if (
-                    device is not None
-                    and device >= 0
-                    and getattr(model, "hf_device_map", None) is None
-                ):
-                    pipe_kwargs["device"] = device
-                _SENTIMENT_ANALYZER_INSTANCE = pipe_fn(**pipe_kwargs)
-                return _SENTIMENT_ANALYZER_INSTANCE
-        except Exception as e:
-            logger.warning(
-                f"Could not load local fine-tuned model at {local_path}: {e}. Falling back to ProsusAI/finbert..."
-            )
-
-        tokenizer = tok_cls.from_pretrained(
-            "ProsusAI/finbert", revision="main", use_fast=True
-        )  # nosec B615
-        model = model_cls.from_pretrained(
-            "ProsusAI/finbert", revision="main"
-        )  # nosec B615
-        if device == -1:
-            try:
-                import torch.quantization
-
-                model = torch.quantization.quantize_dynamic(
-                    model, {torch.nn.Linear}, dtype=torch.qint8
-                )
-                logger.info(
-                    "⚡ PyTorch INT8 Dynamic Quantization enabled for FinBERT on CPU."
-                )
-            except Exception as q_err:
-                logger.debug(f"INT8 quantization skipped: {q_err}")
-        pipe_kwargs = {
-            "task": "sentiment-analysis",
-            "model": model,
-            "tokenizer": tokenizer,
-            "top_k": None,
-            "truncation": True,
-            "max_length": 512,
-        }
-        if (
-            device is not None
-            and device >= 0
-            and getattr(model, "hf_device_map", None) is None
-        ):
-            pipe_kwargs["device"] = device
-        _SENTIMENT_ANALYZER_INSTANCE = pipe_fn(**pipe_kwargs)
+        _SENTIMENT_ANALYZER_INSTANCE = _score_callable
         return _SENTIMENT_ANALYZER_INSTANCE
 
 
