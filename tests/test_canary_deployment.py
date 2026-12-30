@@ -398,3 +398,61 @@ def test_predict_calibrated_prob_opt_in_prior_shift(monkeypatch):
     p_override = trader.predict_calibrated_prob("TEST", feat)
     expected_override = 1.0 / (1.0 + math.exp(-(logit_75 - 0.20)))
     assert abs(p_override - expected_override) < 1e-6
+
+
+def test_reconcile_open_positions_with_alpaca():
+    """Verify Canary entry prices & breakeven stop state align to real Alpaca fills."""
+    from src.canary_trader import CanaryPosition
+
+    trader = CanaryAutonomousTrader.__new__(CanaryAutonomousTrader)
+    trader.params = {"breakeven_trigger_atr": 1.0}
+
+    open_positions = {
+        "CVX": CanaryPosition(
+            ticker="CVX",
+            shares=83,
+            entry_price=209.78,
+            entry_timestamp="2026-12-27T14:46:27Z",
+            trailing_stop_price=209.78,
+            take_profit_price=220.09,
+            atr14_entry=4.12,
+            entry_cost=10.45,
+            current_price=215.17,
+            mtm_value=17859.11,
+            unrealized_pnl=447.37,
+            high_water_mark=216.04,
+            breakeven_locked=True,
+        ),
+        "XOM": CanaryPosition(
+            ticker="XOM",
+            shares=105,
+            entry_price=160.16,
+            entry_timestamp="2026-12-27T14:46:48Z",
+            trailing_stop_price=160.16,
+            take_profit_price=168.45,
+            atr14_entry=3.32,
+            entry_cost=10.09,
+            current_price=162.84,
+            mtm_value=17097.68,
+            unrealized_pnl=280.88,
+            high_water_mark=163.64,
+            breakeven_locked=True,
+        ),
+    }
+
+    broker_positions = [
+        {"symbol": "CVX", "avg_entry_price": "211.02"},
+        {"symbol": "XOM", "avg_entry_price": "161.0114"},
+    ]
+
+    adj = trader.reconcile_open_positions_with_alpaca(
+        open_positions, broker_positions=broker_positions
+    )
+    assert len(adj) == 2
+    # CVX HWM 216.04 - 211.02 = 5.02 >= 1.0 * 4.12 -> breakeven stays locked AT true fill 211.02!
+    assert open_positions["CVX"].entry_price == 211.02
+    assert open_positions["CVX"].breakeven_locked is True
+    assert open_positions["CVX"].trailing_stop_price == 211.02
+    # XOM HWM 163.64 - 161.0114 = 2.63 < 1.0 * 3.32 -> false breakeven unlocked!
+    assert open_positions["XOM"].entry_price == 161.0114
+    assert open_positions["XOM"].breakeven_locked is False

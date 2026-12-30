@@ -67,6 +67,60 @@ KNOWN_HEADLINE_TICKERS: Set[str] = set(UNIFIED_PORTFOLIO_TICKERS) | {
     "CSCO",
 }
 
+# Company-name -> ticker mapping for headlines that omit parenthesized/exchange tickers
+COMPANY_NAME_TO_TICKER: Dict[str, str] = {
+    "nvidia": "NVDA",
+    "apple": "AAPL",
+    "microsoft": "MSFT",
+    "alphabet": "GOOGL",
+    "google": "GOOGL",
+    "amazon": "AMZN",
+    "tesla": "TSLA",
+    "broadcom": "AVGO",
+    "oracle": "ORCL",
+    "sentinelone": "S",
+    "palantir": "PLTR",
+    "micron": "MU",
+    "intel": "INTC",
+    "coinbase": "COIN",
+    "robinhood": "HOOD",
+    "microstrategy": "MSTR",
+    "super micro": "SMCI",
+    "crowdstrike": "CRWD",
+    "palo alto": "PANW",
+    "arista": "ANET",
+    "salesforce": "CRM",
+    "netflix": "NFLX",
+    "walmart": "WMT",
+    "costco": "COST",
+    "chevron": "CVX",
+    "exxon": "XOM",
+    "exxonmobil": "XOM",
+    "boeing": "BA",
+    "caterpillar": "CAT",
+    "jpmorgan": "JPM",
+    "goldman sachs": "GS",
+    "unitedhealth": "UNH",
+    "eli lilly": "LLY",
+    "taiwan semiconductor": "TSM",
+    "general electric": "GE",
+    "raytheon": "RTX",
+    "cameco": "CCJ",
+    "bitcoin": "BTC",
+    "ethereum": "ETH",
+    "solana": "SOL",
+    "ripple": "XRP",
+    "qualcomm": "QCOM",
+    "nike": "NKE",
+    "disney": "DIS",
+    "uber": "UBER",
+    "snowflake": "SNOW",
+    "marvell": "MRVL",
+    "lam research": "LRCX",
+    "applied materials": "AMAT",
+    "kla corp": "KLAC",
+}
+
 # Stop-words that look like uppercase tickers but are common headline words
 NON_TICKER_WORDS: Set[str] = {
     "AI",
@@ -241,6 +295,12 @@ def extract_tickers_from_headline(headline: str) -> List[str]:
     for m in standalone_matches:
         sym = m.upper().strip()
         if sym in KNOWN_HEADLINE_TICKERS and sym not in NON_TICKER_WORDS:
+            extracted.add(sym)
+
+    # Pattern 6: Known company names (e.g. "Oracle Stock Is Falling", "SentinelOne Stock Hits 52-Week High")
+    lower_headline = headline.lower()
+    for name, sym in COMPANY_NAME_TO_TICKER.items():
+        if re.search(rf"\b{re.escape(name)}\b", lower_headline):
             extracted.add(sym)
 
     return sorted(list(extracted))

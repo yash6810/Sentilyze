@@ -20,10 +20,11 @@ import os
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
+import requests
 import xgboost as xgb
 
 from src.agent_committee import convene_trading_committee
@@ -320,6 +321,92 @@ class CanaryAutonomousTrader:
             json.dump(state, f, indent=2)
         os.replace(tmp_path, self.portfolio_path)
 
+    def reconcile_open_positions_with_alpaca(
+        self,
+        open_positions: Dict[str, CanaryPosition],
+        broker_positions: Optional[List[Dict[str, Any]]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Sync Canary open-position cost basis & breakeven stop state to real Alpaca fills."""
+        if not open_positions:
+            return []
+
+        if broker_positions is None:
+            api_key = os.getenv("ALPACA_API_KEY") or os.getenv("APCA_API_KEY_ID")
+            secret_key = os.getenv("ALPACA_SECRET_KEY") or os.getenv(
+                "APCA_API_SECRET_KEY"
+            )
+            if not api_key or not secret_key:
+                return []
+            try:
+                resp = requests.get(
+                    "https://paper-api.alpaca.markets/v2/positions",
+                    headers={
+                        "APCA-API-KEY-ID": api_key,
+                        "APCA-API-SECRET-KEY": secret_key,
+                    },
+                    timeout=8,
+                )
+                if resp.status_code != 200:
+                    logger.debug(
+                        f"Alpaca position reconciliation skipped (HTTP {resp.status_code})."
+                    )
+                    return []
+                data = resp.json()
+                broker_positions = data if isinstance(data, list) else []
+            except Exception as exc:
+                logger.warning(f"Alpaca position reconciliation notice: {exc}")
+                return []
+
+        adjustments: List[Dict[str, Any]] = []
+        trigger = float(self.params["breakeven_trigger_atr"])
+        for bp in broker_positions:
+            sym = str(bp.get("symbol", "")).upper().strip()
+            if sym not in open_positions:
+                continue
+            raw_entry = bp.get("avg_entry_price")
+            if raw_entry is None:
+                continue
+            try:
+                broker_entry = float(raw_entry)
+            except (TypeError, ValueError):
+                continue
+            if broker_entry <= 0:
+                continue
+
+            pos = open_positions[sym]
+            if abs(broker_entry - pos.entry_price) > 0.01:
+                old_entry = pos.entry_price
+                pos.entry_price = round(broker_entry, 4)
+                # Re-verify breakeven stop against TRUE broker fill price
+                if (pos.high_water_mark - pos.entry_price) >= (
+                    trigger * pos.atr14_entry
+                ):
+                    pos.trailing_stop_price = max(
+                        pos.trailing_stop_price, pos.entry_price
+                    )
+                    pos.breakeven_locked = True
+                else:
+                    pos.breakeven_locked = False
+                    if pos.trailing_stop_price < pos.entry_price:
+                        pos.trailing_stop_price = min(
+                            pos.trailing_stop_price,
+                            round(pos.entry_price - 2.0 * pos.atr14_entry, 4),
+                        )
+                adjustments.append(
+                    {
+                        "ticker": sym,
+                        "old_entry": old_entry,
+                        "new_entry": pos.entry_price,
+                        "breakeven_locked": pos.breakeven_locked,
+                        "trailing_stop_price": pos.trailing_stop_price,
+                    }
+                )
+                logger.info(
+                    f"[{sym}] Reconciled Canary entry ${old_entry:.2f} -> Alpaca fill ${pos.entry_price:.2f} "
+                    f"(breakeven_locked={pos.breakeven_locked}, SL=${pos.trailing_stop_price:.2f})"
+                )
+        return adjustments
+
     def predict_calibrated_prob(
         self,
         ticker: str,
@@ -427,6 +514,9 @@ class CanaryAutonomousTrader:
             k: CanaryPosition(**v)
             for k, v in self.state.get("open_positions", {}).items()
         }
+
+        if not self.dry_run and open_positions:
+            self.reconcile_open_positions_with_alpaca(open_positions)
 
         closed_trades_this_session = []
         executed_orders_this_session = []

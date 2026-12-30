@@ -35,9 +35,24 @@ def test_extract_tickers_from_headline():
     h5 = "Best AI Tech Stocks Under $10 Right Now - Benzinga"
     assert extract_tickers_from_headline(h5) == []
 
-    # Comma-separated standalone known tickers & crypto symbols
+    # Comma-separated standalone known tickers & crypto symbols (+ company name "Bitcoin" -> "BTC")
     h6 = "HOOD, COIN, MSTR Vs. Bitcoin, ETH, XRP: Which Bets Paid in 2026?"
-    assert extract_tickers_from_headline(h6) == ["COIN", "ETH", "HOOD", "MSTR", "XRP"]
+    assert extract_tickers_from_headline(h6) == [
+        "BTC",
+        "COIN",
+        "ETH",
+        "HOOD",
+        "MSTR",
+        "XRP",
+    ]
+
+    # Company-name mapping for Benzinga headlines lacking parenthesized tickers
+    assert extract_tickers_from_headline(
+        "SentinelOne Stock Hits 52-Week High — What's Going On?"
+    ) == ["S"]
+    assert extract_tickers_from_headline(
+        "Oracle Stock Is Falling Tuesday: What's Going On?"
+    ) == ["ORCL"]
 
     # Cashtag pattern
     h7 = "$NVDA and $AMD Lead Semiconductor Breakout"
