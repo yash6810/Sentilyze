@@ -721,15 +721,15 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                         ).classes("w-full h-[170px]")
                     except Exception:
                         ui.label(
-                            f"DATA_UNAVAILABLE — Could not parse results/{selected_ticker}_portfolio.csv."
+                            f"DATA_UNAVAILABLE — Could not parse results/{selected_ticker}_feature_importances.csv."
                         ).classes(
-                            "mono-num text-xs text-[#9BA8BC] py-6 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
+                            "mono-num text-xs text-[#9BA8BC] py-4 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
                         )
                 else:
                     ui.label(
-                        f"DATA_UNAVAILABLE — Per-ticker WFO equity curve not cached locally for {selected_ticker}. Live portfolio metrics come from Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])."
+                        f"Feature importance breakdown not cached locally for {selected_ticker}."
                     ).classes(
-                        "mono-num text-xs text-[#9BA8BC] py-8 px-4 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
+                        "mono-num text-xs text-[#9BA8BC] py-4 px-4 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
                     )
 
             # Right 5 cols: Macro, Merton, Fundamentals & Audio Briefing
