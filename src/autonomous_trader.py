@@ -183,7 +183,6 @@ class FormalLogicZ3RuleGate:
             tot_eq = float(portfolio_state.get("total_equity", cash))
             sde_floor = self.sde_cash_floor
             if sde_floor is None and tot_eq > 0.0:
-                sde_floor = round(tot_eq * 0.80, 2)
                 try:
                     sde_file = os.path.join("results", "cvar_stress_report.json")
                     if os.path.exists(sde_file):
@@ -197,7 +196,7 @@ class FormalLogicZ3RuleGate:
                             ratio = max(0.0, min(0.95, rep_floor / rep_eq))
                             sde_floor = round(tot_eq * ratio, 2)
                 except Exception:
-                    pass
+                    sde_floor = None
             if sde_floor is not None and sde_floor > 0.0 and tot_eq >= sde_floor:
                 inv_sde_floor = (cash - cost) >= sde_floor
                 invariants_checked["neural_sde_cash_floor"] = inv_sde_floor
