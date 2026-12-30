@@ -47,6 +47,7 @@ jobs:
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY || secrets.APCA_API_SECRET_KEY }}
           ALPACA_BASE_URL: https://paper-api.alpaca.markets
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SENTILYZE_CALIBRATION_METHOD: prior_shift
         run: |
           python scripts/run_canary_paper_session.py --execute-paper --notify-discord --sync-alpaca-paper
 

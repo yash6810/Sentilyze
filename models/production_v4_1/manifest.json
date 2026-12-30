@@ -29,7 +29,7 @@
     "alpha_range_vol_ratio"
   ],
   "parameters": {
-    "prob_threshold": 0.6,
+    "prob_threshold": 0.58,
     "take_profit_atr_mult": 2.5,
     "trailing_stop_atr_mult_bull": 3.0,
     "trailing_stop_atr_mult_bear": 1.5,

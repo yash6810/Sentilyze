@@ -167,7 +167,7 @@ SEMICONDUCTOR_TICKERS = {
 
 # Certified Production Champion Strategy Parameters (v5.0 Risk Caps)
 CHAMPION_STRATEGY_PARAMS: Dict[str, Any] = {
-    "prob_threshold": 0.60,
+    "prob_threshold": 0.58,
     "take_profit_atr_mult": 2.5,
     "trailing_stop_atr_mult_bull": 3.0,
     "trailing_stop_atr_mult_bear": 1.5,
