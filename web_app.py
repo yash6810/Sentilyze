@@ -233,7 +233,8 @@ TERMINAL_CSS = """
     background-color: var(--bg-hover) !important;
   }
   .md-viewer {
-    max-width: 74ch;
+    width: 100%;
+    max-width: 100%;
     overflow-x: hidden !important;
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
@@ -868,7 +869,7 @@ def build_echart_price_options(
         "silent": True,
         "symbol": ["none", "none"],
         "label": {
-            "position": "insideEndTop",
+            "position": "insideStartTop",
             "fontSize": 10,
             "fontFamily": "JetBrains Mono",
         },
@@ -876,11 +877,12 @@ def build_echart_price_options(
             {
                 "yAxis": tp_lvl,
                 "lineStyle": {
-                    "color": "rgba(0, 192, 118, 0.55)",
+                    "color": "rgba(16, 185, 129, 0.55)",
                     "type": "dashed",
                     "width": 1,
                 },
                 "label": {
+                    "position": "insideStartTop",
                     "formatter": f"TP +2.5 ATR ${tp_lvl:.2f}",
                     "color": "#10B981",
                 },
@@ -888,11 +890,12 @@ def build_echart_price_options(
             {
                 "yAxis": sl_lvl,
                 "lineStyle": {
-                    "color": "rgba(239, 68, 68, 0.55)",
+                    "color": "rgba(244, 63, 94, 0.55)",
                     "type": "dashed",
                     "width": 1,
                 },
                 "label": {
+                    "position": "insideStartBottom",
                     "formatter": f"SL -1.5 ATR ${sl_lvl:.2f}",
                     "color": "#F43F5E",
                 },
@@ -2295,10 +2298,12 @@ def index_page() -> None:
                 with ui.column().classes("w-full gap-1.5"):
                     search_inp = (
                         ui.input(
-                            placeholder="Filter... (/)",
+                            placeholder="Filter… (/)",
                             value=state["query"],
                         )
-                        .props("dense borderless clearable")
+                        .props(
+                            'dense borderless clearable aria-label="Filter watchlist tickers"'
+                        )
                         .classes(
                             "text-xs w-full bg-[#0F131B] border border-[#1F2633] rounded px-2.5 py-0.5"
                         )
@@ -2396,12 +2401,15 @@ def index_page() -> None:
 
                 watchlist_refresh_cb["fn"] = populate_watchlist
 
-                search_inp.on_value_change(
-                    lambda e: (
-                        state.__setitem__("query", e.value or ""),
-                        populate_watchlist(),
-                    )
-                )
+                def _on_search_change(e: Any) -> None:
+                    val = str(e.value or "")
+                    if val == "/":
+                        search_inp.set_value("")
+                        val = ""
+                    state["query"] = val
+                    populate_watchlist()
+
+                search_inp.on_value_change(_on_search_change)
                 sector_sel.on_value_change(
                     lambda e: (
                         state.__setitem__("sector_filter", e.value),
@@ -2768,6 +2776,7 @@ def index_page() -> None:
                             if is_live:
                                 live_eq = float(snap_live.get("equity") or 0.0)
                                 live_cash = float(snap_live.get("cash") or 0.0)
+                                live_positions = snap_live.get("positions", []) or []
                                 equity_str = f"${live_eq:,.2f}"
                                 cash_str = f"${live_cash:,.2f}"
                                 live_pos_val = max(0.0, live_eq - live_cash)
@@ -2776,6 +2785,29 @@ def index_page() -> None:
                                     if live_eq > 0
                                     else 0.0
                                 )
+                                net_pnl = sum(
+                                    float(p.get("unrealized_pl", 0.0))
+                                    for p in live_positions
+                                )
+                                pnl_lbl = "Unrealized P&L"
+                                sec_totals: Dict[str, float] = {}
+                                for p in live_positions:
+                                    sym = str(p.get("symbol", "")).upper()
+                                    sec = GICS_SECTOR_MAP.get(sym, "OTHER")
+                                    sec_totals[sec] = sec_totals.get(sec, 0.0) + float(
+                                        p.get("market_value", 0.0)
+                                    )
+                                sec_exp = (
+                                    {
+                                        k: round(v / live_eq * 100.0, 1)
+                                        for k, v in sorted(
+                                            sec_totals.items(),
+                                            key=lambda kv: -kv[1],
+                                        )
+                                    }
+                                    if live_eq > 0
+                                    else {}
+                                )
                                 ledger_hdr = "ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID]) · LIVE"
                             else:
                                 equity_str = "Syncing…" if snap_live == {} else "N/A"
@@ -2783,8 +2815,10 @@ def index_page() -> None:
                                 gross_exp = float(
                                     telemetry.get("gross_exposure_pct") or 0.0
                                 )
+                                net_pnl = float(telemetry.get("net_pnl") or 0.0)
+                                pnl_lbl = "Net P&L"
+                                sec_exp = telemetry.get("sector_exposures", {})
                                 ledger_hdr = "ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID]) · SYNCING"
-                            net_pnl = float(telemetry.get("net_pnl") or 0.0)
                             max_dd = float(telemetry.get("max_drawdown_pct") or 0.0)
                             gates = telemetry.get("graduation_gates", {})
 
@@ -2794,7 +2828,7 @@ def index_page() -> None:
                             for lbl, val, col in [
                                 ("Total Equity", equity_str, "text-[#F1F5F9]"),
                                 (
-                                    "Net P&L",
+                                    pnl_lbl,
                                     f"${net_pnl:+,.2f}",
                                     (
                                         "text-[#10B981]"
@@ -2818,7 +2852,6 @@ def index_page() -> None:
                                     )
 
                             # GICS Sector Exposure Bar
-                            sec_exp = telemetry.get("sector_exposures", {})
                             ui.label("GICS SECTOR CAP (30% MAX · 20% CHIP)").classes(
                                 "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-2"
                             )
@@ -3940,26 +3973,43 @@ def index_page() -> None:
                                     )
                         pos = snap.get("positions", [])
                         if pos:
+                            fmt_pos = [
+                                {
+                                    "symbol": str(p.get("symbol", "")),
+                                    "qty": f"{float(p.get('qty', 0.0)):g}",
+                                    "market_value": f"${float(p.get('market_value', 0.0)):,.2f}",
+                                    "unrealized_pl": f"${float(p.get('unrealized_pl', 0.0)):+,.2f}",
+                                }
+                                for p in pos
+                            ]
                             ui.table(
                                 columns=[
                                     {
                                         "name": "symbol",
                                         "label": "Symbol",
                                         "field": "symbol",
+                                        "align": "left",
                                     },
-                                    {"name": "qty", "label": "Qty", "field": "qty"},
+                                    {
+                                        "name": "qty",
+                                        "label": "Qty",
+                                        "field": "qty",
+                                        "align": "right",
+                                    },
                                     {
                                         "name": "market_value",
                                         "label": "Market Value",
                                         "field": "market_value",
+                                        "align": "right",
                                     },
                                     {
                                         "name": "unrealized_pl",
                                         "label": "Unrealized P&L",
                                         "field": "unrealized_pl",
+                                        "align": "right",
                                     },
                                 ],
-                                rows=pos,
+                                rows=fmt_pos,
                             ).classes("w-full")
                     else:
                         ui.label(snap.get("error", "Disconnected")).classes(
@@ -4155,12 +4205,28 @@ def index_page() -> None:
                     "lg:col-span-6 flex flex-col gap-4 bg-[#090B10] border-b lg:border-b-0 lg:border-r border-[#1F2633] p-4"
                 ):
                     if cb:
-                        with ui.row().classes("w-full items-center justify-between"):
-                            ui.label("Canary v4.1 Live Telemetry").classes(
-                                "text-sm font-semibold text-[#F1F5F9]"
+                        cb_bar = str(cb.get("latest_bar_date", "N/A"))[:10]
+                        cb_stale = True
+                        try:
+                            cb_dt = datetime.strptime(cb_bar, "%Y-%m-%d").replace(
+                                tzinfo=timezone.utc
                             )
-                            ui.label(f"Bar {cb.get('latest_bar_date', 'N/A')}").classes(
-                                "mono-num text-[11px] px-2 py-0.5 rounded border border-[#10B981]/40 text-[#10B981]"
+                            cb_stale = (datetime.now(timezone.utc) - cb_dt).days > 3
+                        except Exception:
+                            cb_stale = True
+                        with ui.row().classes("w-full items-center justify-between"):
+                            ui.label(
+                                "Canary v4.1 Snapshot"
+                                if cb_stale
+                                else "Canary v4.1 Live Telemetry"
+                            ).classes("text-sm font-semibold text-[#F1F5F9]")
+                            _status_badge(
+                                (
+                                    f"STALE_LEGACY ({cb_bar})"
+                                    if cb_stale
+                                    else f"LIVE · BAR {cb_bar}"
+                                ),
+                                "stale" if cb_stale else "live",
                             )
                         for c_lbl, c_val in [
                             (
