@@ -2,8 +2,8 @@
   "model_type": "xgboost_ranker_ndcg",
   "model_format": "xgboost_native_json",
   "model_file": "xgb_ranker.json",
-  "model_sha256": "28780e79597b412356c86691a8b374781617f9776d6b94d15d6360a3e6791951",
-  "trained_at_utc": "2026-12-30T14:20:48.609748+00:00",
+  "model_sha256": "28f75929bed177940c4247e00428b2ddb4ec05fb77248452f7906c807cd9aaf7",
+  "trained_at_utc": "2026-12-30T14:25:05.865651+00:00",
   "train_device": "cuda",
   "train_date_range": [
     "2022-10-18",

@@ -91,6 +91,9 @@ def build_causal_panel(raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]:
     ).replace(0, np.nan)
     df["range_pct"] = (df["high"] - df["low"]) / df["close"].replace(0, np.nan)
 
+    # Compute causal forward 5d return BEFORE filtering so shift(-5) stays on true trading bars
+    df["fwd_5d"] = (g["close"].shift(-HOLD_DAYS) / df["close"] - 1.0).clip(-0.5, 0.5)
+
     delta = g["close"].diff()
     up = (
         delta.clip(lower=0)
@@ -102,7 +105,13 @@ def build_causal_panel(raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]:
         .groupby(df["ticker"])
         .transform(lambda s: s.rolling(14).mean())
     )
-    df["rsi_14"] = 100.0 - (100.0 / (1.0 + up / dn.replace(0, np.nan)))
+    rs = up / dn.replace(0, np.nan)
+    rsi_raw = 100.0 - (100.0 / (1.0 + rs))
+    rsi_raw = np.where((dn == 0) & (up > 0), 100.0, rsi_raw)
+    rsi_raw = np.where((dn == 0) & (up == 0), 50.0, rsi_raw)
+    df["rsi_14_raw"] = np.clip(rsi_raw, 0.0, 100.0)
+    # Scale RSI into [-1, 1] so feature clipping [-10, 10] never flattens it to 10.0
+    df["rsi_14"] = (df["rsi_14_raw"] - 50.0) / 50.0
 
     df["mom_vol_5"] = df["ret_5d"] / df["vol_21d"].replace(0, np.nan)
     df["mom_vol_21"] = df["ret_21d"] / df["vol_21d"].replace(0, np.nan)
@@ -118,7 +127,6 @@ def build_causal_panel(raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]:
     df["rank_vol_21"] = df.groupby("date")["vol_21d"].rank(pct=True)
     df["rank_vol_ratio"] = df.groupby("date")["vol_ratio"].rank(pct=True)
 
-    df["fwd_5d"] = (g["close"].shift(-HOLD_DAYS) / df["close"] - 1.0).clip(-0.5, 0.5)
     pct_fwd = df.groupby("date")["fwd_5d"].rank(pct=True)
     df["rel_y"] = np.floor(pct_fwd * 4.999).where(pct_fwd.notna(), np.nan)
     df[FEATURES] = (
@@ -217,7 +225,7 @@ def main() -> None:
                 "ret_5d_pct": round(float(r["ret_5d"]) * 100.0, 2),
                 "ret_21d_pct": round(float(r["ret_21d"]) * 100.0, 2),
                 "vol_21d_pct": round(float(r["vol_21d"]) * 100.0, 1),
-                "rsi_14": round(float(r["rsi_14"]), 1),
+                "rsi_14": round(float(r["rsi_14_raw"]), 1),
                 "score": round(float(r["score"]), 4),
                 "sleeve_weight_pct": round(sw * 100.0, 2),
                 "portfolio_weight_pct": round(sw * alloc["RANKER_T30"] * 100.0, 2),
