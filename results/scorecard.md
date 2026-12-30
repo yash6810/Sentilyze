@@ -1,21 +1,21 @@
 # Sentilyze Forward Execution Scorecard
 
 **Audit Inception Date**: `2026-11-02`  
-**As Of Date**: `2026-12-27` (`55 days / 7.9 weeks elapsed`)  
+**As Of Date**: `2026-12-30` (`58 days / 8.3 weeks elapsed`)  
 **Last Alpaca Data Point Used**: `UNKNOWN`  
-**Audit Status**: **`IN PROGRESS`**  
-**Status Detail**: Evaluation active: 55 days / 7.9 weeks elapsed (7.9/8.0 weeks elapsed). Minimum 8 weeks required.
+**Audit Status**: **`FAIL`**  
+**Status Detail**: Failed audit gates: Insufficient trade count (1/30 trades)
 
 ## Performance Comparison
 
 | Metric | Alpaca Paper Portfolio | SPY Benchmark (Adjusted) | Spread / Delta |
 | :--- | :---: | :---: | :---: |
 | **Starting Equity** | **$100,000.00** | **$100,000.00** | $0.00 |
-| **Current Equity** | **$100,000.00** | **$98,742.64** | $1,257.36 |
-| **Net Total Return** | **+0.00%** | **-1.26%** | **+1.26%** |
-| **Maximum Drawdown** | **0.00%** | **-10.20%** | +10.20% |
-| **Closed Forward Trades** | **0** (min 30 required) | Buy & Hold | — |
-| **Average Invested Exposure** | **0.00%** (min 25% required) | 100.0% | — |
+| **Current Equity** | **$99,979.28** | **$98,214.40** | $1,764.88 |
+| **Net Total Return** | **-0.02%** | **-1.79%** | **+1.76%** |
+| **Maximum Drawdown** | **-0.23%** | **-10.20%** | +9.97% |
+| **Closed Forward Trades** | **1** (min 30 required) | Buy & Hold | — |
+| **Average Invested Exposure** | **54.94%** (min 25% required) | 100.0% | — |
 
 ## Strict Evaluation Gate Rules
 
@@ -26,11 +26,16 @@
 
 ## 📦 Open Alpaca Positions Telemetry
 
-- **Total Open Positions on Alpaca**: **0**
-- **Oldest Open Alpaca Position Age**: **0 days**
-- **Local-Ledger Positions NOT on Alpaca (Phantoms)**: **0** (None)
+- **Total Open Positions on Alpaca**: **4**
+- **Oldest Open Alpaca Position Age**: **90 days**
+- **Local-Ledger Positions NOT on Alpaca (Phantoms)**: **3** (`CHD, FERG, HWM`)
 
-*(No active open positions on Alpaca account — 100% liquid cash reserves)*
+| Symbol | Open Quantity | Entry Date | Position Age | Avg Entry Price |
+| :--- | :---: | :---: | :---: | :---: |
+| `AAPL` | 12.0 | `2026-10-01` | 90 days | $345.70 |
+| `CVX` | 83.0 | `2026-12-28` | 2 days | $211.02 |
+| `RTX` | 82.0 | `2026-12-28` | 2 days | $212.89 |
+| `XOM` | 105.0 | `2026-12-28` | 2 days | $161.01 |
 
 ## 🎯 Bracket Order Leg Exits (Alpaca Brokerage)
 
@@ -38,9 +43,9 @@ Breakdown of all filled sell orders executed by Alpaca exchange-side bracket ord
 
 | Exit Mechanism | Leg Order Type | Orders Closed | Distribution |
 | :--- | :---: | :---: | :---: |
-| **Take-Profit Leg** | `limit` sell | **0** | 0.0% |
-| **Stop-Loss Leg** | `stop` / `stop_limit` sell | **0** | 0.0% |
-| **Discretionary / Other** | `market` sell | **0** | 0.0% |
-| **Total Realized Exits** | — | **0** | 100.0% |
+| **Take-Profit Leg** | `limit` sell | **17** | 77.3% |
+| **Stop-Loss Leg** | `stop` / `stop_limit` sell | **3** | 13.6% |
+| **Discretionary / Other** | `market` sell | **2** | 9.1% |
+| **Total Realized Exits** | — | **22** | 100.0% |
 
-*Generated automatically by `scripts/weekly_scorecard.py` on 2026-12-27.*
+*Generated automatically by `scripts/weekly_scorecard.py` on 2026-12-30.*
