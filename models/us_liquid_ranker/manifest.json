@@ -1,9 +1,24 @@
 {
-  "model_type": "xgboost_ranker_ndcg",
+  "model_type": "xgboost_ranker_ndcg_3seed_bagged",
   "model_format": "xgboost_native_json",
   "model_file": "xgb_ranker.json",
-  "model_sha256": "28f75929bed177940c4247e00428b2ddb4ec05fb77248452f7906c807cd9aaf7",
-  "trained_at_utc": "2026-12-30T14:25:05.865651+00:00",
+  "model_files": [
+    "xgb_ranker.json",
+    "xgb_ranker_s7.json",
+    "xgb_ranker_s13.json"
+  ],
+  "model_file_sha256": {
+    "xgb_ranker.json": "9f577dddaa69ae21fef6c2f6e811e97a4a5612d79a65427a3b82f7e8f1ad1b38",
+    "xgb_ranker_s7.json": "34ddb9cd942556753fb14644d278c84dadc7b98b237fe7025cbd8ccd89cb94f4",
+    "xgb_ranker_s13.json": "0a4dc3c632af0501f4749247370c5d14bf793276cf8d1471fa2dd592efd34afe"
+  },
+  "seeds": [
+    42,
+    7,
+    13
+  ],
+  "model_sha256": "eac9a3d725bf62aab190adaac9257a2081fde803c66d639160e859f50fcec347",
+  "trained_at_utc": "2026-12-30T14:51:01.033813+00:00",
   "train_device": "cuda",
   "train_date_range": [
     "2022-10-18",
@@ -27,7 +42,6 @@
     "px_sma200",
     "vol_21d",
     "vol_ratio",
-    "rsi_14",
     "range_pct",
     "mom_vol_5",
     "mom_vol_21",
@@ -37,14 +51,19 @@
     "rank_vol_21",
     "rank_vol_ratio"
   ],
-  "features_count": 18,
+  "features_count": 17,
   "oos_benchmark_2023_2026": {
     "blend": "50% SPY + 25% Ranker Top-30 Inv-Vol + 25% SGOV",
-    "return_pct": 83.96,
-    "max_drawdown_pct": -11.59,
-    "sharpe": 1.32,
-    "calmar": 7.25,
-    "vs_67_33_spy_sgov_return_pct": 66.61,
+    "evaluation": "3-seed mean (seeds 42/7/13), strict 10d embargo, dividend-adjusted SGOV, 10bps RT cost",
+    "return_pct": 96.11,
+    "return_std_pct": 6.76,
+    "max_drawdown_pct": -12.21,
+    "sharpe": 1.4,
+    "calmar": 7.93,
+    "spy_return_pct": 92.05,
+    "spy_max_drawdown_pct": -17.02,
+    "vs_67_33_spy_sgov_return_pct": 65.64,
+    "vs_67_33_spy_sgov_sharpe": 1.35,
     "survivorship_note": "Top-1,200 screen was as of Nov-Dec 2026; treat live forward paper results as ground truth."
   }
 }

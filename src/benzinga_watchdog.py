@@ -219,11 +219,16 @@ class BenzingaNewsWatchdog:
         )
         self._daemon_thread.start()
 
-    def stop_background_watchdog(self):
+    def stop_background_watchdog(self, timeout: float = 5.0):
         """Stops the continuous watchdog thread."""
         self._stop_event.set()
         if self._daemon_thread:
-            self._daemon_thread.join(timeout=3)
+            self._daemon_thread.join(timeout=timeout)
+            if self._daemon_thread.is_alive():
+                logger.warning(
+                    "🛑 [BENZINGA WATCHDOG] Daemon thread did not exit within %.1fs.",
+                    timeout,
+                )
         logger.info("🛑 [BENZINGA WATCHDOG] Daemon stopped.")
 
 

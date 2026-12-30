@@ -1161,10 +1161,16 @@ def build_echart_agent_radar_options(
 def build_echart_equity_options(telemetry: Dict[str, Any]) -> Dict[str, Any]:
     """Build an Apache ECharts equity curve from Canary portfolio history."""
     hist = telemetry.get("history", []) or []
-    dates = [str(h.get("date", "")) for h in hist] or ["Day 0"]
-    equities = [round(float(h.get("total_equity", 70000.0)), 2) for h in hist] or [
-        round(float(telemetry.get("total_equity", 70000.0)), 2)
-    ]
+    valid_hist = [h for h in hist if h.get("total_equity") is not None]
+    if valid_hist:
+        dates = [str(h.get("date", "")) for h in valid_hist]
+        equities = [round(float(h["total_equity"]), 2) for h in valid_hist]
+    elif telemetry.get("total_equity") is not None:
+        dates = ["Live"]
+        equities = [round(float(telemetry["total_equity"]), 2)]
+    else:
+        dates = ["Unavailable"]
+        equities = [0.0]
     return {
         "backgroundColor": "transparent",
         "tooltip": {
@@ -1731,19 +1737,19 @@ def _render_us_ranker_view() -> None:
                     (
                         "MAX DRAWDOWN",
                         f"{float(bench.get('max_drawdown_pct', 0.0)):.2f}%",
-                        "vs SPY -18.98%",
+                        f"vs SPY {float(bench.get('spy_max_drawdown_pct', -17.02)):.2f}%",
                         "text-[#E2E8F0]",
                     ),
                     (
                         "SHARPE RATIO",
                         f"{float(bench.get('sharpe', 0.0)):.2f}",
-                        "vs 67/33 1.31",
+                        f"vs 67/33 {float(bench.get('vs_67_33_spy_sgov_sharpe', 1.35)):.2f}",
                         "text-[#4C82FB]",
                     ),
                     (
                         "CALMAR RATIO",
                         f"{float(bench.get('calmar', 0.0)):.2f}",
-                        "Weekly T30 Inv-Vol",
+                        "3-Seed Bagged T30",
                         "text-[#E2E8F0]",
                     ),
                 ]:
@@ -2649,18 +2655,30 @@ def index_page() -> None:
                     m = row_by_ticker.get(t, {})
                     with dock_body:
                         if state["dock_tab"] == "desk":
-                            equity = float(telemetry.get("total_equity", 70000.0))
-                            cash = float(telemetry.get("cash", 70000.0))
-                            net_pnl = float(telemetry.get("net_pnl", 0.0))
-                            gross_exp = float(telemetry.get("gross_exposure_pct", 0.0))
-                            max_dd = float(telemetry.get("max_drawdown_pct", 0.0))
+                            raw_eq = telemetry.get("total_equity")
+                            raw_cash = telemetry.get("cash")
+                            equity_str = (
+                                f"${float(raw_eq):,.2f}"
+                                if raw_eq is not None
+                                else "N/A"
+                            )
+                            cash_str = (
+                                f"${float(raw_cash):,.2f}"
+                                if raw_cash is not None
+                                else "N/A"
+                            )
+                            net_pnl = float(telemetry.get("net_pnl") or 0.0)
+                            gross_exp = float(
+                                telemetry.get("gross_exposure_pct") or 0.0
+                            )
+                            max_dd = float(telemetry.get("max_drawdown_pct") or 0.0)
                             gates = telemetry.get("graduation_gates", {})
 
                             ui.label("CANARY LEDGER v4.1").classes(
                                 "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-1"
                             )
                             for lbl, val, col in [
-                                ("Total Equity", f"${equity:,.2f}", "text-[#E2E8F0]"),
+                                ("Total Equity", equity_str, "text-[#E2E8F0]"),
                                 (
                                     "Net P&L",
                                     f"${net_pnl:+,.2f}",
@@ -2670,7 +2688,7 @@ def index_page() -> None:
                                         else "text-[#F23645]"
                                     ),
                                 ),
-                                ("Cash Reserve", f"${cash:,.2f}", "text-[#4C82FB]"),
+                                ("Cash Reserve", cash_str, "text-[#4C82FB]"),
                                 (
                                     "Gross / Max DD",
                                     f"{gross_exp:.1f}% / {max_dd:.1f}%",
@@ -2687,7 +2705,7 @@ def index_page() -> None:
 
                             # GICS Sector Exposure Bar
                             sec_exp = telemetry.get("sector_exposures", {})
-                            ui.label("GICS SECTOR CAP (50% MAX)").classes(
+                            ui.label("GICS SECTOR CAP (30% MAX · 20% CHIP)").classes(
                                 "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-2"
                             )
                             if not sec_exp:
@@ -3550,7 +3568,7 @@ def index_page() -> None:
                                         {
                                             "name": "Canary Cash",
                                             "value": round(
-                                                float(telemetry.get("cash", 70000.0)), 2
+                                                float(telemetry.get("cash") or 0.0), 2
                                             ),
                                             "itemStyle": {"color": "#00C076"},
                                         },
@@ -3805,7 +3823,15 @@ def index_page() -> None:
                                 ui.label(
                                     "Running 400-path Monte Carlo VaR / CVaR & Crisis Replay..."
                                 ).classes("mono-num text-xs text-[#4C82FB]")
-                            eq = float(telemetry.get("total_equity", 70000.0))
+                            raw_eq = telemetry.get("total_equity")
+                            if raw_eq is None or float(raw_eq) <= 0:
+                                crypto_out.clear()
+                                with crypto_out:
+                                    ui.label(
+                                        "Live account equity unavailable — refusing to run stress test on a placeholder balance."
+                                    ).classes("mono-num text-xs text-[#F59E0B]")
+                                return
+                            eq = float(raw_eq)
                             s_res = await run.io_bound(run_portfolio_stress_test, eq)
                             crypto_out.clear()
                             with crypto_out:

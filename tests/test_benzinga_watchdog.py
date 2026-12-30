@@ -98,9 +98,14 @@ def test_watchdog_poll_and_dispatch(mock_temp_broker, monkeypatch, tmp_path):
         assert res2["new_catalysts_detected"] == 0
 
 
-def test_watchdog_background_thread_start_stop(tmp_path):
+def test_watchdog_background_thread_start_stop(tmp_path, monkeypatch):
     s_file = str(tmp_path / "watchdog_state_thread.json")
     watchdog = BenzingaNewsWatchdog(webhook_url=None, state_file=s_file)
+    monkeypatch.setattr(
+        watchdog,
+        "poll_and_dispatch",
+        lambda auto_trade=False: {"status": "COMPLETED"},
+    )
     watchdog.start_background_watchdog(interval_seconds=1, auto_trade=False)
     assert watchdog._daemon_thread is not None
     assert watchdog._daemon_thread.is_alive()
