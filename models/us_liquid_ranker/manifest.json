@@ -1,0 +1,50 @@
+{
+  "model_type": "xgboost_ranker_ndcg",
+  "model_format": "xgboost_native_json",
+  "model_file": "xgb_ranker.json",
+  "model_sha256": "28780e79597b412356c86691a8b374781617f9776d6b94d15d6360a3e6791951",
+  "trained_at_utc": "2026-12-30T14:20:48.609748+00:00",
+  "train_device": "cuda",
+  "train_date_range": [
+    "2022-10-18",
+    "2026-12-21"
+  ],
+  "train_rows": 524000,
+  "unique_stocks_scored": 1176,
+  "latest_bar_date": "2026-12-29",
+  "liquidity_filter": {
+    "min_price_usd": 10.0,
+    "top_n_by_20d_dollar_vol": 1000,
+    "no_penny_stocks": true
+  },
+  "features": [
+    "ret_1d",
+    "ret_5d",
+    "ret_21d",
+    "ret_63d",
+    "px_sma20",
+    "px_sma50",
+    "px_sma200",
+    "vol_21d",
+    "vol_ratio",
+    "rsi_14",
+    "range_pct",
+    "mom_vol_5",
+    "mom_vol_21",
+    "mom_vol_63",
+    "rank_ret_21",
+    "rank_ret_63",
+    "rank_vol_21",
+    "rank_vol_ratio"
+  ],
+  "features_count": 18,
+  "oos_benchmark_2023_2026": {
+    "blend": "50% SPY + 25% Ranker Top-30 Inv-Vol + 25% SGOV",
+    "return_pct": 83.96,
+    "max_drawdown_pct": -11.59,
+    "sharpe": 1.32,
+    "calmar": 7.25,
+    "vs_67_33_spy_sgov_return_pct": 66.61,
+    "survivorship_note": "Top-1,200 screen was as of Nov-Dec 2026; treat live forward paper results as ground truth."
+  }
+}

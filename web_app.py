@@ -10,7 +10,7 @@ Griffin, and Robinhood Legend — built in 100% Python:
   1M/3M/6M/1Y/MAX timeframe pills, fluid Plotly chart, and ruled Expansion Benchmark
 - Right Rail: Unified pill-tabbed Intelligence Dock (Desk & Gates | Alpha & XAI | Catalysts)
   with 4-Agent Committee live scan, CostAwareTradeFilter verdict, XGBoost XAI drivers, & GICS exposure
-- Execution View: Live Alpaca Paper Desk ([REDACTED_ALPACA_ACCOUNT_ID]), 36-Asset Canary Dry-Run Scanner, & Trade Blotter
+- Execution View: Live Alpaca Paper Desk ([REDACTED_ALPACA_ACCOUNT_ID]), 40-Equity Option B Canary Scanner, & Trade Blotter
 
 Run locally with:
     python web_app.py
@@ -26,7 +26,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import defusedxml.ElementTree as ET
 import pandas as pd
@@ -1446,7 +1446,7 @@ def fetch_fundamentals_and_insider(ticker: str) -> Dict[str, Any]:
 
 
 def run_canary_dry_run_scan() -> List[Dict[str, Any]]:
-    """Execute CanaryAutonomousTrader(dry_run=True) across all 36 equities."""
+    """Execute CanaryAutonomousTrader(dry_run=True) across all 40 equities (Option B)."""
     from src.canary_trader import CanaryAutonomousTrader
 
     trader = CanaryAutonomousTrader(dry_run=True)
@@ -1591,6 +1591,277 @@ def _build_watchlist_rows(
     return rows
 
 
+def _load_us_ranker_latest() -> Optional[Dict[str, Any]]:
+    """Read shadow-only full-U.S. XGBoost Ranker output (never fabricates data)."""
+    path = Path("results") / "us_ranker_latest.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _render_us_ranker_view() -> None:
+    """Clean, institutional shadow-only view for the 1,000-stock U.S. XGBoost Ranker."""
+    data = _load_us_ranker_latest()
+    if not data:
+        with ui.column().classes("w-full px-6 py-10 items-center gap-2"):
+            ui.label("US Market Ranker snapshot unavailable").classes(
+                "text-sm font-semibold text-[#E2E8F0]"
+            )
+            ui.label(
+                "Run `python scripts/train_us_liquid_ranker.py` to generate results/us_ranker_latest.json."
+            ).classes("mono-num text-xs text-[#94A3B8]")
+        return
+
+    spy_bull = bool(data.get("spy_bull", False))
+    spy_c = float(data.get("spy_close", 0.0))
+    spy_s = float(data.get("spy_sma200", 0.0))
+    alloc = data.get("target_allocation", {})
+    w_spy = round(float(alloc.get("SPY", 0.0)) * 100.0, 1)
+    w_rk = round(float(alloc.get("RANKER_T30", 0.0)) * 100.0, 1)
+    w_sgov = round(float(alloc.get("SGOV", 0.0)) * 100.0, 1)
+    bench = data.get("oos_benchmark", {})
+    rows = data.get("top_30", [])
+
+    with ui.row().classes(
+        "w-full bg-[#131722] border-b border-[#242A38] px-5 py-2 items-center justify-between gap-4 flex-wrap"
+    ):
+        with ui.row().classes("items-center gap-3 flex-wrap"):
+            ui.label("US LIQUID RANKER").classes(
+                "mono-num text-[11px] font-semibold tracking-wider text-[#E2E8F0]"
+            )
+            ui.label("SHADOW ONLY · NO LIVE ORDERS").classes(
+                "mono-num text-[10px] px-2 py-0.5 rounded border border-[#4C82FB]/40 bg-[#4C82FB]/10 text-[#4C82FB]"
+            )
+            ui.label(
+                f"{data.get('universe_stocks_latest_day', 0):,} stocks · ${data.get('min_price_usd', 10.0):.0f}+ non-penny"
+            ).classes("mono-num text-[11px] text-[#94A3B8]")
+        with ui.row().classes("items-center gap-4 flex-wrap"):
+            reg_col = "text-[#00C076]" if spy_bull else "text-[#F59E0B]"
+            reg_lbl = "BULL (EQUITIES ON)" if spy_bull else "DEFENSIVE (SGOV SHIELD)"
+            ui.label(f"SPY ${spy_c:.2f} / SMA200 ${spy_s:.2f} · {reg_lbl}").classes(
+                f"mono-num text-[11px] {reg_col}"
+            )
+            ui.label(
+                f"BAR {data.get('latest_bar_date', 'N/A')} · SHA {data.get('model_sha256_short', 'N/A')}"
+            ).classes("mono-num text-[11px] text-[#64748B]")
+
+    with ui.column().classes("w-full px-5 py-4 gap-4"):
+        with ui.element("div").classes(
+            "w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
+        ):
+            with ui.column().classes(
+                "lg:col-span-5 bg-[#131722] border border-[#242A38] rounded p-4 gap-2"
+            ):
+                ui.label("TARGET ALLOCATION (CURRENT REGIME)").classes(
+                    "mono-num text-[10px] tracking-wider text-[#94A3B8]"
+                )
+                ui.echart(
+                    {
+                        "backgroundColor": "transparent",
+                        "tooltip": {
+                            "trigger": "axis",
+                            "axisPointer": {"type": "shadow"},
+                        },
+                        "grid": {
+                            "left": 8,
+                            "right": 8,
+                            "top": 10,
+                            "bottom": 22,
+                            "containLabel": True,
+                        },
+                        "xAxis": {
+                            "type": "value",
+                            "max": 100,
+                            "axisLabel": {
+                                "color": "#64748B",
+                                "fontSize": 10,
+                                "formatter": "{value}%",
+                            },
+                            "splitLine": {"lineStyle": {"color": "#1E2430"}},
+                        },
+                        "yAxis": {"type": "category", "data": ["Mix"], "show": False},
+                        "series": [
+                            {
+                                "name": "SPY",
+                                "type": "bar",
+                                "stack": "mix",
+                                "barWidth": 22,
+                                "data": [w_spy],
+                                "itemStyle": {"color": "#4C82FB"},
+                            },
+                            {
+                                "name": "Ranker T30",
+                                "type": "bar",
+                                "stack": "mix",
+                                "barWidth": 22,
+                                "data": [w_rk],
+                                "itemStyle": {"color": "#00C076"},
+                            },
+                            {
+                                "name": "SGOV",
+                                "type": "bar",
+                                "stack": "mix",
+                                "barWidth": 22,
+                                "data": [w_sgov],
+                                "itemStyle": {"color": "#64748B"},
+                            },
+                        ],
+                    }
+                ).classes("w-full h-16")
+                with ui.row().classes(
+                    "items-center justify-between text-[11px] mono-num"
+                ):
+                    ui.label(f"SPY {w_spy:.0f}%").classes("text-[#4C82FB]")
+                    ui.label(f"Ranker T30 {w_rk:.0f}%").classes("text-[#00C076]")
+                    ui.label(f"SGOV T-Bills {w_sgov:.0f}%").classes("text-[#94A3B8]")
+
+            with ui.element("div").classes(
+                "lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3"
+            ):
+                for lbl, val, sub, col in [
+                    (
+                        "OOS RETURN (2023–26)",
+                        f"+{float(bench.get('return_pct', 0.0)):.2f}%",
+                        f"vs 67/33 +{float(bench.get('vs_67_33_spy_sgov_return_pct', 0.0)):.1f}%",
+                        "text-[#00C076]",
+                    ),
+                    (
+                        "MAX DRAWDOWN",
+                        f"{float(bench.get('max_drawdown_pct', 0.0)):.2f}%",
+                        "vs SPY -18.98%",
+                        "text-[#E2E8F0]",
+                    ),
+                    (
+                        "SHARPE RATIO",
+                        f"{float(bench.get('sharpe', 0.0)):.2f}",
+                        "vs 67/33 1.31",
+                        "text-[#4C82FB]",
+                    ),
+                    (
+                        "CALMAR RATIO",
+                        f"{float(bench.get('calmar', 0.0)):.2f}",
+                        "Weekly T30 Inv-Vol",
+                        "text-[#E2E8F0]",
+                    ),
+                ]:
+                    with ui.column().classes(
+                        "bg-[#131722] border border-[#242A38] rounded p-3.5 justify-between gap-1"
+                    ):
+                        ui.label(lbl).classes(
+                            "mono-num text-[10px] tracking-wider text-[#94A3B8]"
+                        )
+                        ui.label(val).classes(f"mono-num text-xl font-semibold {col}")
+                        ui.label(sub).classes("mono-num text-[10px] text-[#64748B]")
+
+        with ui.column().classes(
+            "w-full bg-[#131722] border border-[#242A38] rounded overflow-hidden gap-0"
+        ):
+            with ui.row().classes(
+                "w-full px-4 py-2.5 border-b border-[#242A38] items-center justify-between"
+            ):
+                ui.label(
+                    "TOP 30 RANKED LIQUID U.S. COMPANIES ($10+ NON-PENNY)"
+                ).classes(
+                    "mono-num text-[11px] font-semibold tracking-wider text-[#E2E8F0]"
+                )
+                ui.label(
+                    "Inverse-volatility sleeve weights · Live orders stay on 40-stock Option B"
+                ).classes("mono-num text-[10px] text-[#64748B]")
+
+            columns = [
+                {
+                    "name": "ticker",
+                    "label": "TICKER",
+                    "field": "ticker",
+                    "align": "left",
+                    "sortable": True,
+                },
+                {
+                    "name": "close",
+                    "label": "CLOSE",
+                    "field": "close",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "ret_5d_pct",
+                    "label": "5D %",
+                    "field": "ret_5d_pct",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "ret_21d_pct",
+                    "label": "21D %",
+                    "field": "ret_21d_pct",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "vol_21d_pct",
+                    "label": "21D VOL",
+                    "field": "vol_21d_pct",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "rsi_14",
+                    "label": "RSI-14",
+                    "field": "rsi_14",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "score",
+                    "label": "SCORE",
+                    "field": "score",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "sleeve_weight_pct",
+                    "label": "SLEEVE %",
+                    "field": "sleeve_weight_pct",
+                    "align": "right",
+                    "sortable": True,
+                },
+                {
+                    "name": "portfolio_weight_pct",
+                    "label": "PORTFOLIO %",
+                    "field": "portfolio_weight_pct",
+                    "align": "right",
+                    "sortable": True,
+                },
+            ]
+            tbl_rows = [
+                {
+                    "ticker": r["ticker"],
+                    "close": f"${float(r['close']):,.2f}",
+                    "ret_5d_pct": f"{float(r['ret_5d_pct']):+.2f}%",
+                    "ret_21d_pct": f"{float(r['ret_21d_pct']):+.2f}%",
+                    "vol_21d_pct": f"{float(r['vol_21d_pct']):.1f}%",
+                    "rsi_14": f"{float(r['rsi_14']):.1f}",
+                    "score": f"{float(r['score']):.4f}",
+                    "sleeve_weight_pct": f"{float(r['sleeve_weight_pct']):.2f}%",
+                    "portfolio_weight_pct": f"{float(r['portfolio_weight_pct']):.2f}%",
+                }
+                for r in rows
+            ]
+            ui.table(
+                columns=columns,
+                rows=tbl_rows,
+                row_key="ticker",
+                pagination=15,
+            ).props("flat dense dark").classes("w-full mono-num text-xs bg-[#131722]")
+
+        ui.label(
+            f"Note: {bench.get('survivorship_note', '')} · Active live Option B rules: prior_shift · thr=0.58 · 30% sector / 20% chip caps."
+        ).classes("mono-num text-[10px] text-[#64748B] px-1")
+
+
 @ui.page("/")
 def index_page() -> None:
     """Render the Sentilyze Pure-Python Fluid Fintech Workstation."""
@@ -1706,6 +1977,7 @@ def index_page() -> None:
                 for key, label in [
                     ("terminal", "Workspace"),
                     ("universe", f"Universe ({len(watchlist_rows)})"),
+                    ("us_ranker", "US Ranker (1K)"),
                     ("smart_money", "Smart Money"),
                     ("broker", "Execution"),
                     ("risk_quant", "Risk & Quant"),
@@ -1818,6 +2090,8 @@ def index_page() -> None:
                 _render_fluid_workspace()
             elif state["view"] == "universe":
                 _render_models_view()
+            elif state["view"] == "us_ranker":
+                _render_us_ranker_view()
             elif state["view"] == "smart_money":
                 render_smart_money_view(state["ticker"])
             elif state["view"] == "broker":
@@ -3329,13 +3603,13 @@ def index_page() -> None:
                     sb.clear()
                     with sb:
                         ui.label(
-                            "Running 36-asset Canary dry-run across live Alpaca bars..."
+                            "Running 40-equity Option B dry-run across live Alpaca bars..."
                         ).classes("mono-num text-xs text-[#4C82FB]")
                     decisions = await run.io_bound(run_canary_dry_run_scan)
                     sb.clear()
                     with sb:
                         ui.label(
-                            f"LIVE 36-ASSET SCAN RESULTS ({len(decisions)} ASSETS)"
+                            f"LIVE 40-EQUITY OPTION B SCAN ({len(decisions)} ASSETS)"
                         ).classes(
                             "mono-num text-xs font-semibold tracking-wider text-[#00C076]"
                         )
