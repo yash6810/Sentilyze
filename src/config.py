@@ -148,7 +148,24 @@ CRYPTO_PRODUCTION_TICKERS: List[str] = [
     "XRP-USD",
 ]
 
-# Certified Production Champion Strategy Parameters (Freeze for Run 4.0)
+# Semiconductor / AI sub-industry cluster (capped at 20% in v5.0)
+SEMICONDUCTOR_TICKERS = {
+    "NVDA",
+    "AMD",
+    "AVGO",
+    "KLAC",
+    "LRCX",
+    "AMAT",
+    "MU",
+    "TSM",
+    "ASX",
+    "INTC",
+    "ARM",
+    "QCOM",
+    "MRVL",
+}
+
+# Certified Production Champion Strategy Parameters (v5.0 Risk Caps)
 CHAMPION_STRATEGY_PARAMS: Dict[str, Any] = {
     "prob_threshold": 0.60,
     "take_profit_atr_mult": 2.5,
@@ -156,8 +173,12 @@ CHAMPION_STRATEGY_PARAMS: Dict[str, Any] = {
     "trailing_stop_atr_mult_bear": 1.5,
     "risk_fraction": 0.02,
     "max_single_position_pct": 0.25,
-    "max_single_sector_pct": 0.50,
+    "max_single_sector_pct": 0.30,
+    "max_semiconductor_sub_cap_pct": 0.20,
     "max_gross_leverage": 0.80,
+    "drawdown_warn_pct": 0.10,
+    "drawdown_halt_pct": 0.138,
+    "reentry_cooldown_hours": 72,
     "min_cash_buffer": 50.0,
     "cash_moat": 1000.0,
     "use_cost_filter": True,

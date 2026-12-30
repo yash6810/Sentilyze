@@ -384,20 +384,22 @@ def test_predict_calibrated_prob_opt_in_prior_shift(monkeypatch):
     expected_platt = 1.0 / (1.0 + math.exp(-(0.05 * logit_75 + 0.10)))
     assert abs(p_default - expected_platt) < 1e-6
 
+    # Fail closed when prior_shift_parameters.shift_B is absent (never reuse Platt intercept!)
+    import pytest
+
+    with pytest.raises(ValueError, match="prior_shift_parameters.shift_B"):
+        trader.predict_calibrated_prob("TEST", feat, method="prior_shift")
+
+    # Dedicated prior_shift_parameters.shift_B preserves raw logit slope (1.0)
+    trader.calibration_meta["TEST"]["prior_shift_parameters"] = {"shift_B": -0.20}
     p_prior_arg = trader.predict_calibrated_prob("TEST", feat, method="prior_shift")
-    expected_prior = 1.0 / (1.0 + math.exp(-(logit_75 + 0.10)))
-    assert abs(p_prior_arg - expected_prior) < 1e-6
+    expected_override = 1.0 / (1.0 + math.exp(-(logit_75 - 0.20)))
+    assert abs(p_prior_arg - expected_override) < 1e-6
     assert p_prior_arg > p_default
 
     monkeypatch.setenv("SENTILYZE_CALIBRATION_METHOD", "prior_shift")
     p_prior_env = trader.predict_calibrated_prob("TEST", feat)
-    assert abs(p_prior_env - expected_prior) < 1e-6
-
-    # Dedicated prior_shift_parameters.shift_B overrides intercept_B when present
-    trader.calibration_meta["TEST"]["prior_shift_parameters"] = {"shift_B": -0.20}
-    p_override = trader.predict_calibrated_prob("TEST", feat)
-    expected_override = 1.0 / (1.0 + math.exp(-(logit_75 - 0.20)))
-    assert abs(p_override - expected_override) < 1e-6
+    assert abs(p_prior_env - expected_override) < 1e-6
 
 
 def test_reconcile_open_positions_with_alpaca():

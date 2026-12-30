@@ -32,6 +32,7 @@ from src.config import (
     CHAMPION_FEATURES_24,
     CHAMPION_STRATEGY_PARAMS,
     GICS_SECTOR_MAP,
+    SEMICONDUCTOR_TICKERS,
     UNIFIED_PORTFOLIO_TICKERS,
 )
 from src.cost_filter import CostAwareTradeFilter
@@ -265,8 +266,8 @@ class CanaryAutonomousTrader:
                 return False, resolution
             return True, resolution
         except Exception as exc:
-            logger.debug(f"Full 5-Agent CRO signoff fallback for {ticker}: {exc}")
-            return True, "FAST_MODE_FALLBACK"
+            logger.warning(f"Full 5-Agent CRO signoff exception for {ticker}: {exc}")
+            return False, f"CRO_EXCEPTION:{type(exc).__name__}"
 
     @staticmethod
     def _compute_sha256(filepath: Path) -> str:
@@ -443,11 +444,12 @@ class CanaryAutonomousTrader:
         logit_s = math.log(p_clipped / (1.0 - p_clipped))
 
         if active_method == "prior_shift":
-            shift_b = float(
-                cal_info.get("prior_shift_parameters", {}).get(
-                    "shift_B", cal_info["platt_parameters"]["intercept_B"]
+            ps_params = cal_info.get("prior_shift_parameters")
+            if not isinstance(ps_params, dict) or "shift_B" not in ps_params:
+                raise ValueError(
+                    f"Missing prior_shift_parameters.shift_B for {ticker}; refusing to reuse Platt intercept under slope=1.0."
                 )
-            )
+            shift_b = float(ps_params["shift_B"])
             cal_z = logit_s + shift_b
         else:
             # Platt Sigmoid: logit(s) -> P_cal = 1 / (1 + exp(-(A * logit(s) + B)))
@@ -873,6 +875,21 @@ class CanaryAutonomousTrader:
                 self.params["max_single_sector_pct"] * current_equity
             ) - current_sector_val
             max_allowed_capital = min(max_allowed_gross_val, max_allowed_sector_val)
+            # Enforce 20% semiconductor/AI sub-cap (v5.0 RFC)
+            semi_cap = float(self.params.get("max_semiconductor_sub_cap_pct", 0.20))
+            if ticker in SEMICONDUCTOR_TICKERS:
+                semi_val = sum(
+                    p.mtm_value
+                    for tk, p in open_positions.items()
+                    if tk in SEMICONDUCTOR_TICKERS
+                )
+                max_allowed_semi_val = (semi_cap * current_equity) - semi_val
+                if max_allowed_semi_val <= 0:
+                    logger.warning(
+                        f"[{ticker}] Rejected: Semiconductor sub-cap ({semi_cap:.0%}) reached."
+                    )
+                    continue
+                max_allowed_capital = min(max_allowed_capital, max_allowed_semi_val)
 
             if max_allowed_capital <= 0:
                 continue
@@ -1114,8 +1131,12 @@ def get_canary_telemetry(
         sec: {
             "value": round(val, 2),
             "pct": round(val / max(total_equity, 1.0), 4),
-            "cap_pct": 0.50,
-            "within_cap": (val / max(total_equity, 1.0)) <= 0.50001,
+            "cap_pct": float(
+                CHAMPION_STRATEGY_PARAMS.get("max_single_sector_pct", 0.30)
+            ),
+            "within_cap": (val / max(total_equity, 1.0))
+            <= float(CHAMPION_STRATEGY_PARAMS.get("max_single_sector_pct", 0.30))
+            + 1e-5,
         }
         for sec, val in sorted(sector_values.items())
     }

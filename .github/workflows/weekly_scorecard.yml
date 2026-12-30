@@ -2,8 +2,9 @@ name: Weekly Forward Performance Scorecard
 
 on:
   schedule:
-    # Runs every Sunday at 12:00 UTC (No other triggers permitted by strategy freeze)
+    # Runs every Sunday at 12:00 UTC
     - cron: '0 12 * * 0'
+  workflow_dispatch:
 
 concurrency:
   group: repo-state
@@ -40,8 +41,10 @@ jobs:
           PYTHONPATH: .
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPACA_BASE_URL: https://paper-api.alpaca.markets
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL || secrets.TRADE_BOT }}
         run: |
-          python scripts/weekly_scorecard.py
+          python scripts/weekly_scorecard.py --notify-discord
 
       - name: Commit & Push Forward Scorecard
         run: |

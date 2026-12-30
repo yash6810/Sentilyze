@@ -57,7 +57,7 @@ def fetch_top_news_catalysts(
                         for t in raw_titles
                         if "[Ephemeral_Key]" not in t and "[_0xWhale]" not in t
                     ]
-                    titles = (real_titles or raw_titles)[:max_per_ticker]
+                    titles = real_titles[:max_per_ticker]
                     if titles:
                         catalysts[ticker] = titles
         except Exception as exc:
@@ -170,7 +170,7 @@ def build_discord_briefing_payload(
                 "inline": False,
             },
             {
-                "name": f"🎯 Top {len(top_rows)} Watchlist Signals (19-Asset Universe)",
+                "name": f"🎯 Top {len(top_rows)} Watchlist Signals ({len(summary.get('diagnostic_table', []))}-Asset Universe)",
                 "value": "\n".join(watchlist_lines) if watchlist_lines else "None",
                 "inline": False,
             },
@@ -227,7 +227,10 @@ def main():
     print("=" * 88)
 
     if args.notify_discord and not args.dry_run:
-        dispatch_discord_briefing(payload)
+        ok = dispatch_discord_briefing(payload)
+        if not ok:
+            logger.error("Discord briefing dispatch failed — exiting non-zero.")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

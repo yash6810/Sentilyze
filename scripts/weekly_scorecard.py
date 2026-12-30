@@ -33,31 +33,130 @@ def calculate_max_drawdown(series: pd.Series) -> float:
 
 def fetch_alpaca_history(start_date: str):
     """
-    Attempts to fetch portfolio history from Alpaca API if keys exist;
-    otherwise reads from results/alpaca_equity.csv and results/alpaca_orders.csv.
+    Fetches live portfolio history and orders directly from Alpaca Paper API when
+    credentials exist; falls back to local CSVs ONLY when offline / no keys are set.
     """
-    # Check local CSVs first
+    api_key = os.getenv("ALPACA_API_KEY") or os.getenv("APCA_API_KEY_ID")
+    secret_key = os.getenv("ALPACA_SECRET_KEY") or os.getenv("APCA_API_SECRET_KEY")
+    base_url = (
+        os.getenv("ALPACA_BASE_URL", "https://paper-api.alpaca.markets")
+        .rstrip("/")
+        .removesuffix("/v2")
+    )
+    if api_key and secret_key:
+        try:
+            import requests
+
+            headers = {
+                "APCA-API-KEY-ID": api_key,
+                "APCA-API-SECRET-KEY": secret_key,
+            }
+            h_res = requests.get(
+                f"{base_url}/v2/account/portfolio/history?period=3M&timeframe=1D",
+                headers=headers,
+                timeout=10,
+            )
+            o_res = requests.get(
+                f"{base_url}/v2/orders?status=all&limit=500",
+                headers=headers,
+                timeout=10,
+            )
+            if h_res.status_code == 200 and o_res.status_code == 200:
+                hist = h_res.json()
+                ts = hist.get("timestamp") or []
+                eq = hist.get("equity") or []
+                eq_df = None
+                if ts and eq:
+                    df = pd.DataFrame(
+                        {
+                            "date": [
+                                datetime.datetime.fromtimestamp(
+                                    t, tz=datetime.timezone.utc
+                                ).strftime("%Y-%m-%d")
+                                for t in ts
+                            ],
+                            "equity": [float(v) for v in eq],
+                        }
+                    )
+                    sub = df[df["date"] >= start_date].copy()
+                    if not sub.empty:
+                        eq_df = sub
+                orders_raw = o_res.json()
+                orders_df = (
+                    pd.DataFrame(orders_raw)
+                    if isinstance(orders_raw, list) and orders_raw
+                    else pd.DataFrame()
+                )
+                return eq_df, orders_df
+            print(
+                f"Alpaca API returned HTTP {h_res.status_code}/{o_res.status_code}; checking local CSV fallback."
+            )
+        except Exception as exc:
+            print(f"Alpaca live history fetch notice: {exc}")
+
+    # Offline / local CSV fallback only when API credentials are unset or unreachable
     eq_df = None
     if os.path.exists(EQUITY_CSV):
         try:
             df = pd.read_csv(EQUITY_CSV)
             df["date"] = pd.to_datetime(df["date"]).dt.strftime("%Y-%m-%d")
-            # Filter from start_date forward
             sub = df[df["date"] >= start_date].copy()
             if not sub.empty:
                 eq_df = sub
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"Local equity CSV read notice: {exc}")
 
     orders_df = None
     if os.path.exists(ORDERS_CSV):
         try:
-            df = pd.read_csv(ORDERS_CSV)
-            orders_df = df
-        except Exception:
-            pass
+            orders_df = pd.read_csv(ORDERS_CSV)
+        except Exception as exc:
+            print(f"Local orders CSV read notice: {exc}")
 
     return eq_df, orders_df
+
+
+def compute_live_exposure_pct() -> float:
+    """Computes live Alpaca gross invested % (market value / equity), or 0.0 when unavailable."""
+    api_key = os.getenv("ALPACA_API_KEY") or os.getenv("APCA_API_KEY_ID")
+    secret_key = os.getenv("ALPACA_SECRET_KEY") or os.getenv("APCA_API_SECRET_KEY")
+    base_url = (
+        os.getenv("ALPACA_BASE_URL", "https://paper-api.alpaca.markets")
+        .rstrip("/")
+        .removesuffix("/v2")
+    )
+    if not api_key or not secret_key:
+        return 0.0
+    try:
+        import requests
+
+        headers = {"APCA-API-KEY-ID": api_key, "APCA-API-SECRET-KEY": secret_key}
+        acc_r = requests.get(f"{base_url}/v2/account", headers=headers, timeout=8)
+        pos_r = requests.get(f"{base_url}/v2/positions", headers=headers, timeout=8)
+        if acc_r.status_code == 200 and pos_r.status_code == 200:
+            eq = float(acc_r.json().get("equity") or 0.0)
+            positions = pos_r.json() if isinstance(pos_r.json(), list) else []
+            mv = sum(abs(float(p.get("market_value") or 0.0)) for p in positions)
+            return round((mv / eq) * 100.0, 2) if eq > 0 else 0.0
+    except Exception as exc:
+        print(f"Live exposure calculation notice: {exc}")
+    return 0.0
+
+
+def notify_discord_scorecard(summary_text: str) -> bool:
+    """Posts the weekly scorecard summary to DISCORD_WEBHOOK_URL (returns False on error)."""
+    webhook = os.getenv("DISCORD_WEBHOOK_URL") or os.getenv("TRADE_BOT")
+    if not webhook:
+        print("DISCORD_WEBHOOK_URL not configured.")
+        return False
+    try:
+        import requests
+
+        res = requests.post(webhook, json={"content": summary_text[:1900]}, timeout=10)
+        return res.status_code in (200, 204)
+    except Exception as exc:
+        print(f"Discord scorecard webhook error: {exc}")
+        return False
 
 
 def fetch_spy_history(start_date: str, end_date: str):
@@ -102,7 +201,7 @@ def main():
     current_equity = baseline_equity
     alpaca_return_pct = 0.0
     alpaca_max_dd = 0.0
-    avg_invested_pct = 0.0
+    avg_invested_pct = compute_live_exposure_pct()
     closed_trades_count = 0
 
     # Determine last Alpaca data point used
@@ -545,6 +644,20 @@ def main():
     with open(OUTPUT_MD, "w", encoding="utf-8") as f:
         f.write(content)
     print(f"Wrote scorecard ({status}) to {OUTPUT_MD}")
+
+    import sys
+
+    if "--notify-discord" in sys.argv:
+        summary_msg = (
+            f"**Sentilyze Weekly Scorecard ({today_utc.isoformat()}) — `{status}`**\n"
+            f"• **Alpaca Return:** `{alpaca_return_pct:+.2f}%` (Equity `${current_equity:,.2f}`, MaxDD `{alpaca_max_dd:.2f}%`)\n"
+            f"• **SPY Return:** `{spy_return_pct:+.2f}%` (Diff `{diff_return_pct:+.2f}%`)\n"
+            f"• **Live Exposure:** `{avg_invested_pct:.1f}%` | **Closed Trades:** `{closed_trades_count}`\n"
+            f"• Elapsed: {elapsed_display}"
+        )
+        if not notify_discord_scorecard(summary_msg):
+            print("ERROR: Weekly Discord scorecard delivery failed.")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

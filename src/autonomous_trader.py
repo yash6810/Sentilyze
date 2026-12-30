@@ -178,22 +178,26 @@ class FormalLogicZ3RuleGate:
                 f"Cost (${cost:.2f}) exceeds cash (${cash:.2f}) minus buffer (${self.min_cash_buffer:.2f})"
             )
 
-        # 3b. 1,000,000-Path Continuous Jump-Diffusion Neural SDE Capital Floor Invariant
+        # 3b. Dynamic Jump-Diffusion Capital Floor Invariant (ratio of live equity — never stale dollar amount)
         if not is_crypto_asset(ticker):
+            tot_eq = float(portfolio_state.get("total_equity", cash))
             sde_floor = self.sde_cash_floor
-            if sde_floor is None:
+            if sde_floor is None and tot_eq > 0.0:
+                sde_floor = round(tot_eq * 0.80, 2)
                 try:
                     sde_file = os.path.join("results", "cvar_stress_report.json")
                     if os.path.exists(sde_file):
                         with open(sde_file, "r", encoding="utf-8") as sfp:
-                            sde_floor = float(
-                                json.load(sfp).get(
-                                    "recommended_dynamic_cash_floor", 118014.06
-                                )
-                            )
+                            rep = json.load(sfp)
+                        rep_eq = float(rep.get("portfolio_equity") or 0.0)
+                        rep_floor = float(
+                            rep.get("recommended_dynamic_cash_floor") or 0.0
+                        )
+                        if rep_eq > 0.0 and rep_floor > 0.0:
+                            ratio = max(0.0, min(0.95, rep_floor / rep_eq))
+                            sde_floor = round(tot_eq * ratio, 2)
                 except Exception:
                     pass
-            tot_eq = float(portfolio_state.get("total_equity", cash))
             if sde_floor is not None and sde_floor > 0.0 and tot_eq >= sde_floor:
                 inv_sde_floor = (cash - cost) >= sde_floor
                 invariants_checked["neural_sde_cash_floor"] = inv_sde_floor
@@ -1329,17 +1333,20 @@ class AutonomousTradingEngine:
                 float(portfolio_summary.get("total_equity") or 100000.0), 1.0
             )
 
-            # Neural SDE Dynamic CPPI Survival Floor & Cushion (Black & Jones 1987 / Grossman & Zhou 1993)
-            # Calibrated by 1,000,000 GPU Monte Carlo paths in results/cvar_stress_report.json
-            cppi_floor = 109362.04
+            # Dynamic CPPI Survival Floor & Cushion (ratio of live equity — never stale dollar constant)
+            cppi_floor = round(total_eq * 0.80, 2)
             try:
                 cvar_report_path = os.path.join("results", "cvar_stress_report.json")
                 if os.path.exists(cvar_report_path):
                     with open(cvar_report_path, "r", encoding="utf-8") as cf:
                         cvar_rep = json.load(cf)
-                    cppi_floor = float(
-                        cvar_rep.get("recommended_dynamic_cash_floor", cppi_floor)
+                    rep_eq = float(cvar_rep.get("portfolio_equity") or 0.0)
+                    rep_floor = float(
+                        cvar_rep.get("recommended_dynamic_cash_floor") or 0.0
                     )
+                    if rep_eq > 0.0 and rep_floor > 0.0:
+                        ratio = max(0.0, min(0.95, rep_floor / rep_eq))
+                        cppi_floor = round(total_eq * ratio, 2)
             except Exception as cf_err:
                 logger.debug(f"CVaR report load notice: {cf_err}")
 
