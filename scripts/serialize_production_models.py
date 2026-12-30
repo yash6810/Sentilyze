@@ -140,11 +140,21 @@ def serialize_single_ticker(
     calibrator.fit(oos_raw.loc[oos_valid_idx].values, y_train.loc[oos_valid_idx].values)
     slope_a = float(calibrator.model.coef_[0][0])
     intercept_b = float(calibrator.model.intercept_[0])
+    oos_raw_vals = np.clip(
+        oos_raw.loc[oos_valid_idx].values.astype(float), 1e-4, 1.0 - 1e-4
+    )
+    y_oof_vals = y_train.loc[oos_valid_idx].values.astype(float)
+    base_rate_oof = float(np.clip(y_oof_vals.mean(), 0.05, 0.95))
+    mean_raw_oof = float(np.clip(oos_raw_vals.mean(), 0.05, 0.95))
+    prior_shift_b = float(
+        np.log(base_rate_oof / (1.0 - base_rate_oof))
+        - np.log(mean_raw_oof / (1.0 - mean_raw_oof))
+    )
+
     if slope_a <= 0.0:
         # Shrink toward calibrated base rate rather than fitting overconfident in-sample logits
-        base_rate = float(np.clip(y_train.loc[oos_valid_idx].mean(), 0.05, 0.95))
         slope_a = 0.05
-        intercept_b = float(np.log(base_rate / (1.0 - base_rate)))
+        intercept_b = float(np.log(base_rate_oof / (1.0 - base_rate_oof)))
         calibrator.model.coef_[0][0] = slope_a
         calibrator.model.intercept_[0] = intercept_b
 
@@ -193,6 +203,12 @@ def serialize_single_ticker(
             "slope_A": slope_a,
             "intercept_B": intercept_b,
             "formula": "P_cal = 1 / (1 + exp(-(A * logit(P_raw) + B)))",
+        },
+        "prior_shift_parameters": {
+            "shift_B": round(prior_shift_b, 6),
+            "oof_base_rate": round(base_rate_oof, 6),
+            "oof_mean_raw_prob": round(mean_raw_oof, 6),
+            "formula": "P_cal = 1 / (1 + exp(-(logit(P_raw) + shift_B)))",
         },
         "features": CHAMPION_FEATURES_24,
         "features_count": len(CHAMPION_FEATURES_24),

@@ -58,5 +58,11 @@
     "overfit_gap": 0.06827,
     "brier_score": 0.24828,
     "ece": 0.00224
+  },
+  "prior_shift_parameters": {
+    "shift_B": 0.082608,
+    "oof_base_rate": 0.540191,
+    "oof_mean_raw_prob": 0.519616,
+    "formula": "P_cal = 1 / (1 + exp(-(logit(P_raw) + shift_B)))"
   }
 }
