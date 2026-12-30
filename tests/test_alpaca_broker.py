@@ -75,6 +75,53 @@ def test_alpaca_broker_submit_bracket_order(mock_get, mock_post):
     assert res["order"]["id"] == "order-uuid-12345"
 
 
+def test_alpaca_broker_fail_closed_when_disconnected(monkeypatch):
+    monkeypatch.delenv("ALPACA_API_KEY", raising=False)
+    monkeypatch.delenv("ALPACA_SECRET_KEY", raising=False)
+    broker = AlpacaBrokerBridge(api_key="", secret_key="")
+    summary = broker.get_account_summary()
+    assert summary["status"] == "DISCONNECTED"
+    assert summary["equity"] is None
+    assert summary["cash"] is None
+    assert summary["buying_power"] is None
+
+    res = broker.submit_bracket_order("NVDA", 1, 150.0, 120.0)
+    assert res["status"] == "DISCONNECTED"
+
+
+@patch("src.alpaca_broker.requests.post")
+@patch("src.alpaca_broker.requests.get")
+def test_alpaca_broker_trading_halt_and_limit_collar(mock_get, mock_post, monkeypatch):
+    mock_get.return_value.status_code = 200
+    mock_post.return_value.status_code = 201
+    mock_post.return_value.json.return_value = {"id": "lim-1"}
+    broker = AlpacaBrokerBridge(api_key="K", secret_key="S")
+
+    monkeypatch.setenv("TRADING_HALT", "true")
+    halted = broker.submit_bracket_order("AAPL", 5, 250.0, 210.0)
+    assert halted["status"] == "HALTED"
+    mock_post.assert_not_called()
+
+    monkeypatch.delenv("TRADING_HALT", raising=False)
+    submitted = broker.submit_bracket_order(
+        "AAPL",
+        5,
+        250.0,
+        210.0,
+        limit_price=225.50,
+        time_in_force="day",
+        client_order_id="v5-AAPL-20261230",
+        timeout=10,
+    )
+    assert submitted["status"] == "SUBMITTED"
+    payload = mock_post.call_args.kwargs["json"]
+    assert payload["type"] == "limit"
+    assert payload["limit_price"] == 225.5
+    assert payload["time_in_force"] == "day"
+    assert payload["client_order_id"] == "v5-AAPL-20261230"
+    assert mock_post.call_args.kwargs["timeout"] == 10
+
+
 def test_alpaca_broker_live_connection_integration():
     """
     Real integration test: connects to Alpaca's actual paper API endpoint

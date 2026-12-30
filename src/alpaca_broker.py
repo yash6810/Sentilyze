@@ -52,15 +52,18 @@ class AlpacaBrokerBridge:
             return False
 
     def get_account_summary(self) -> Dict[str, Any]:
-        """Fetches live Alpaca account equity, buying power, and cash."""
+        """Fetches live Alpaca account equity, buying power, and cash. Fails closed when disconnected."""
         if not self.is_connected():
+            logger.error(
+                "Alpaca API disconnected — refusing to return synthetic account balance."
+            )
             return {
                 "status": "DISCONNECTED",
-                "equity": 100000.0,
-                "cash": 100000.0,
-                "buying_power": 200000.0,
+                "equity": None,
+                "cash": None,
+                "buying_power": None,
                 "currency": "USD",
-                "mode": "PAPER (Simulated)",
+                "mode": "DISCONNECTED",
             }
         try:
             res = requests.get(
@@ -73,6 +76,9 @@ class AlpacaBrokerBridge:
                     "equity": float(data.get("equity", 0)),
                     "cash": float(data.get("cash", 0)),
                     "buying_power": float(data.get("buying_power", 0)),
+                    "last_equity": float(
+                        data.get("last_equity", data.get("equity", 0))
+                    ),
                     "currency": data.get("currency", "USD"),
                     "mode": "ALPACA PAPER" if self.is_paper else "ALPACA LIVE",
                     "account_number": data.get("account_number", "N/A"),
@@ -80,7 +86,11 @@ class AlpacaBrokerBridge:
         except Exception as e:
             logger.error(f"Alpaca account fetch error: {e}")
 
-        return {"status": "ERROR"}
+        return {"status": "ERROR", "equity": None, "cash": None, "buying_power": None}
+
+    @staticmethod
+    def _is_trading_halted() -> bool:
+        return os.getenv("TRADING_HALT", "").strip().lower() in ("1", "true", "yes")
 
     def submit_bracket_order(
         self,
@@ -89,42 +99,57 @@ class AlpacaBrokerBridge:
         take_profit_price: float,
         stop_loss_price: float,
         side: str = "buy",
+        limit_price: Optional[float] = None,
+        time_in_force: str = "gtc",
+        client_order_id: Optional[str] = None,
+        timeout: int = 8,
     ) -> Dict[str, Any]:
         """
-        Submits an institutional Bracket Order:
-        - Entry: Market order
+        Submits an institutional Bracket Order (fails closed on kill-switch or disconnect):
+        - Entry: Market order (or collared Limit order when ``limit_price`` is provided)
         - Exit 1: Limit order @ Take-Profit
         - Exit 2: Stop order @ Stop-Loss
         """
-        if not self.is_connected():
-            logger.info(
-                f"[ALPACA SIMULATED] Bracket order for {qty} {ticker} @ TP ${take_profit_price:.2f} / SL ${stop_loss_price:.2f}"
-            )
+        if self._is_trading_halted():
+            logger.warning(f"TRADING_HALT active — blocking order for {qty} {ticker}.")
             return {
-                "status": "SIMULATED_SUCCESS",
+                "status": "HALTED",
+                "reason": "TRADING_HALT active",
                 "ticker": ticker,
-                "qty": qty,
-                "tp": take_profit_price,
-                "sl": stop_loss_price,
             }
 
-        payload = {
+        if not self.is_connected():
+            logger.error(
+                f"Alpaca API disconnected — refusing to simulate bracket order for {qty} {ticker}."
+            )
+            return {
+                "status": "DISCONNECTED",
+                "error": "Alpaca API not connected",
+                "ticker": ticker,
+                "qty": qty,
+            }
+
+        payload: Dict[str, Any] = {
             "symbol": ticker,
             "qty": qty,
             "side": side,
-            "type": "market",
-            "time_in_force": "gtc",
+            "type": "limit" if limit_price is not None else "market",
+            "time_in_force": time_in_force,
             "order_class": "bracket",
             "take_profit": {"limit_price": round(take_profit_price, 2)},
             "stop_loss": {"stop_price": round(stop_loss_price, 2)},
         }
+        if limit_price is not None:
+            payload["limit_price"] = round(limit_price, 2)
+        if client_order_id:
+            payload["client_order_id"] = str(client_order_id)[:48]
 
         try:
             res = requests.post(
                 f"{self.base_url}/v2/orders",
                 headers=self.headers,
                 json=payload,
-                timeout=8,
+                timeout=timeout,
             )
             if res.status_code in [200, 201]:
                 order_data = res.json()
@@ -144,16 +169,16 @@ class AlpacaBrokerBridge:
     ) -> Dict[str, Any]:
         """
         Replaces an open stop-loss order on Alpaca with a new, higher stop price.
-        Used by the Real-Time Trailing Stop Engine to ratchet protective stops.
+        Fails closed when disconnected.
         """
         if not self.is_connected():
-            logger.info(
-                f"[ALPACA SIMULATED] Replaced stop order {order_id} with new price ${new_stop_price:.2f}"
+            logger.error(
+                f"Alpaca API disconnected — refusing to simulate stop replace for {order_id}."
             )
             return {
-                "status": "SIMULATED_REPLACED",
+                "status": "DISCONNECTED",
+                "error": "Alpaca API not connected",
                 "order_id": order_id,
-                "stop_price": new_stop_price,
             }
 
         payload = {"stop_price": round(new_stop_price, 2)}

@@ -490,13 +490,33 @@ def get_news(
             except Exception as re:
                 logger.debug(f"Reddit combining notice for {ticker}: {re}")
 
-        # 11. Fallback: Existing Cache or Synthetic Generation
+        # 11. Fallback: Clean Existing Cache ONLY (never fabricate dummy news)
         if articles_df.empty:
             if os.path.exists(cache_path):
-                logger.warning(f"Using existing cached news for {ticker} as fallback.")
-                articles_df = pd.read_csv(cache_path)
-            else:
-                articles_df = _generate_dummy_news(ticker)
+                cached_df = pd.read_csv(cache_path)
+                # Reject any legacy cache tainted by the removed dummy-news generator
+                if not cached_df.empty:
+                    blob = cached_df.astype(str).to_string()
+                    if (
+                        "Portfolio Fallback Generator" in blob
+                        or "example.com/dummy-news" in blob
+                    ):
+                        logger.warning(
+                            f"Rejected tainted legacy dummy-news cache for {ticker}."
+                        )
+                    else:
+                        logger.warning(
+                            f"Using existing cached news for {ticker} as fallback."
+                        )
+                        articles_df = cached_df
+            if articles_df.empty:
+                logger.warning(
+                    f"DATA_UNAVAILABLE: No real news retrieved for {ticker} (zero synthetic fallback)."
+                )
+                return pd.DataFrame(
+                    columns=["Title", "description", "url", "source"],
+                    index=pd.DatetimeIndex([], tz="UTC", name="publishedAt"),
+                )
 
         # 12. Fast Semantic Deduplication & Authority Weight Assignment
         try:
@@ -519,42 +539,6 @@ def get_news(
         articles_df = articles_df.set_index("publishedAt").sort_index(ascending=False)
 
     return articles_df
-
-
-def _generate_dummy_news(ticker: str) -> pd.DataFrame:
-    """Generates dummy news data for showcase purposes when the API fails."""
-    logger.info(f"Generating dummy news data for {ticker}...")
-    import datetime
-    import random
-
-    today = datetime.datetime.now(datetime.timezone.utc)
-    dummy_articles = []
-
-    # Generate some slightly positive biased news since long-term tech is usually up
-    titles = [
-        f"{ticker} announces record breaking quarterly earnings",
-        f"Analysts upgrade {ticker} following new product launch",
-        f"Market reacts positively to {ticker}'s forward guidance",
-        f"{ticker} faces supply chain concerns in upcoming quarter",
-        f"CEO of {ticker} discusses future AI initiatives",
-        f"{ticker} stock surges on buyout rumors",
-    ]
-
-    for i in range(15):
-        days_ago = random.randint(0, 14)  # nosec B311
-        pub_date = today - datetime.timedelta(days=days_ago)
-
-        dummy_articles.append(
-            {
-                "publishedAt": pub_date.isoformat(),
-                "Title": random.choice(titles),  # nosec B311
-                "description": f"This is a generated dummy description for {ticker} to demonstrate pipeline capabilities without an active API connection.",
-                "url": "https://example.com/dummy-news",
-                "source": {"name": "Portfolio Fallback Generator"},
-            }
-        )
-
-    return pd.DataFrame(dummy_articles)
 
 
 def _fetch_alpaca_price_history(ticker: str, period: str = "10y") -> pd.DataFrame:

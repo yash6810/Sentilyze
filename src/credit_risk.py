@@ -107,19 +107,41 @@ def audit_equity_credit_decoupling(
     """
     Evaluates corporate structural credit risk and flags equity-credit divergence.
     """
-    # 1. Fetch balance sheet for debt & market cap
+    # 1. Fetch balance sheet / info for real debt & market cap (zero synthetic defaults)
     fin_data = fetch_financial_statements(ticker)
-    market_cap = float(fin_data.get("market_cap", 0.0))
-    if market_cap <= 0:
-        quote_p = float(fin_data.get("spot_price", 100.0))
-        market_cap = quote_p * 1e8  # 100M shares fallback
+    if fin_data.get("data_unavailable"):
+        return {
+            "status": "DATA_UNAVAILABLE",
+            "ticker": ticker.upper(),
+            "credit_tier": "DATA_UNAVAILABLE",
+            "distance_to_default": None,
+            "default_probability_1y_pct": None,
+            "synthetic_cds_spread_bps": None,
+            "is_decoupling_divergence": False,
+            "credit_health_verdict": "DATA_UNAVAILABLE (Missing Financials)",
+        }
 
+    market_cap = float(fin_data.get("market_cap") or 0.0)
+    info = fin_data.get("info", {}) or {}
     bs = fin_data.get("balance_sheet", {})
-    total_debt = float(
-        bs.get("Total Debt", bs.get("Long Term Debt", market_cap * 0.35))
-    )
-    if total_debt <= 0:
-        total_debt = market_cap * 0.20  # conservative baseline
+    raw_debt = None
+    if hasattr(bs, "get"):
+        raw_debt = bs.get("Total Debt", bs.get("Long Term Debt"))
+    if raw_debt is None:
+        raw_debt = info.get("totalDebt")
+    total_debt = float(raw_debt) if raw_debt is not None else 0.0
+
+    if market_cap <= 0 or total_debt <= 0:
+        return {
+            "status": "DATA_UNAVAILABLE",
+            "ticker": ticker.upper(),
+            "credit_tier": "DATA_UNAVAILABLE",
+            "distance_to_default": None,
+            "default_probability_1y_pct": None,
+            "synthetic_cds_spread_bps": None,
+            "is_decoupling_divergence": False,
+            "credit_health_verdict": "DATA_UNAVAILABLE (Missing Market Cap or Debt)",
+        }
 
     # 2. Fetch price series for annualized equity volatility & momentum
     try:
@@ -127,13 +149,21 @@ def audit_equity_credit_decoupling(
     except Exception:
         df = pd.DataFrame()
 
-    if not df.empty and len(df) >= 30:
-        rets = df["Close"].pct_change().dropna()
-        equity_vol = float(rets.std() * np.sqrt(252))
-        ret_30d = float(df["Close"].pct_change(min(30, len(df) - 1)).iloc[-1] * 100.0)
-    else:
-        equity_vol = 0.30
-        ret_30d = 0.0
+    if df.empty or len(df) < 30:
+        return {
+            "status": "DATA_UNAVAILABLE",
+            "ticker": ticker.upper(),
+            "credit_tier": "DATA_UNAVAILABLE",
+            "distance_to_default": None,
+            "default_probability_1y_pct": None,
+            "synthetic_cds_spread_bps": None,
+            "is_decoupling_divergence": False,
+            "credit_health_verdict": "DATA_UNAVAILABLE (Insufficient Price History)",
+        }
+
+    rets = df["Close"].pct_change().dropna()
+    equity_vol = float(rets.std() * np.sqrt(252))
+    ret_30d = float(df["Close"].pct_change(min(30, len(df) - 1)).iloc[-1] * 100.0)
 
     # 3. Solve Merton structural credit model
     merton_res = solve_merton_model(
@@ -184,7 +214,8 @@ def audit_equity_credit_decoupling(
     }
 
 
-def get_synthetic_cds_spread(ticker: str) -> float:
-    """Helper returning synthetic CDS spread in basis points."""
+def get_synthetic_cds_spread(ticker: str) -> Optional[float]:
+    """Helper returning Merton-implied CDS spread in bps, or None when data is unavailable."""
     res = audit_equity_credit_decoupling(ticker)
-    return float(res.get("synthetic_cds_spread_bps", 100.0))
+    val = res.get("synthetic_cds_spread_bps")
+    return float(val) if val is not None else None

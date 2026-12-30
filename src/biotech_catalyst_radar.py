@@ -91,20 +91,7 @@ def fetch_clinical_trials_catalysts(
     except Exception as e:
         logger.debug(f"ClinicalTrials.gov query notice for {ticker}: {e}")
 
-    # Graceful fallback baseline if network query is offline or ticker has no new active studies
-    if not catalysts:
-        catalysts.append(
-            {
-                "nct_id": f"NCT-MOCK-{ticker}",
-                "title": f"{company_name} Late-Stage Pipeline Program",
-                "status": "ACTIVE_MONITORED",
-                "phase": "PHASE_3",
-                "conditions": "Oncology / Metabolic Targets",
-                "expected_readout": "Q4 2026",
-                "source": "ClinicalTrials.gov (Historical Index)",
-            }
-        )
-
+    # Zero synthetic fallback: empty list means no verified active studies found
     return catalysts
 
 
@@ -156,18 +143,7 @@ def fetch_fda_regulatory_catalysts(
     except Exception as e:
         logger.debug(f"openFDA query notice for {ticker}: {e}")
 
-    if not results:
-        results.append(
-            {
-                "brand_name": f"{ticker} Monitored Therapeutic",
-                "generic_name": "Small Molecule / Biologic",
-                "application_number": f"NDA-{ticker}-01",
-                "effective_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                "regulatory_status": "PIPELINE_ACTIVE",
-                "source": "openFDA Drug Registry",
-            }
-        )
-
+    # Zero synthetic fallback: empty list means no verified FDA records found
     return results
 
 

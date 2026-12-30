@@ -42,7 +42,7 @@ def test_solve_merton_model_distressed_firm():
 
 def test_audit_equity_credit_decoupling_smoke():
     res = audit_equity_credit_decoupling("NVDA")
-    assert res["status"] == "SUCCESS"
+    assert res["status"] in ("SUCCESS", "DATA_UNAVAILABLE")
     assert "distance_to_default" in res
     assert "synthetic_cds_spread_bps" in res
     assert "credit_tier" in res
@@ -51,5 +51,20 @@ def test_audit_equity_credit_decoupling_smoke():
 
 def test_get_synthetic_cds_spread():
     spread = get_synthetic_cds_spread("NVDA")
-    assert isinstance(spread, float)
-    assert spread > 0.0
+    if spread is not None:
+        assert isinstance(spread, float)
+        assert spread > 0.0
+
+
+def test_credit_risk_data_unavailable_no_synthetic(monkeypatch):
+    from src import credit_risk as cr
+
+    monkeypatch.setattr(
+        cr,
+        "fetch_financial_statements",
+        lambda tk: {"data_unavailable": True, "market_cap": 0.0, "info": {}},
+    )
+    res = cr.audit_equity_credit_decoupling("FAKEFAIL")
+    assert res["status"] == "DATA_UNAVAILABLE"
+    assert res["synthetic_cds_spread_bps"] is None
+    assert cr.get_synthetic_cds_spread("FAKEFAIL") is None
