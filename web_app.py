@@ -1652,7 +1652,7 @@ def _render_us_ranker_view() -> None:
             )
             ui.label(
                 f"BAR {data.get('latest_bar_date', 'N/A')} · SHA {data.get('model_sha256_short', 'N/A')}"
-            ).classes("mono-num text-[11px] text-[#64748B]")
+            ).classes("mono-num text-[11px] text-[#8592A6]")
 
     with ui.column().classes("w-full px-5 py-4 gap-4"):
         with ui.element("div").classes(
@@ -1673,7 +1673,7 @@ def _render_us_ranker_view() -> None:
                         },
                         "grid": {
                             "left": 8,
-                            "right": 8,
+                            "right": 32,
                             "top": 10,
                             "bottom": 22,
                             "containLabel": True,
@@ -1682,7 +1682,7 @@ def _render_us_ranker_view() -> None:
                             "type": "value",
                             "max": 100,
                             "axisLabel": {
-                                "color": "#64748B",
+                                "color": "#8592A6",
                                 "fontSize": 10,
                                 "formatter": "{value}%",
                             },
@@ -1760,7 +1760,7 @@ def _render_us_ranker_view() -> None:
                             "mono-num text-[10px] tracking-wider text-[#94A3B8]"
                         )
                         ui.label(val).classes(f"mono-num text-xl font-semibold {col}")
-                        ui.label(sub).classes("mono-num text-[10px] text-[#64748B]")
+                        ui.label(sub).classes("mono-num text-[10px] text-[#8592A6]")
 
         with ui.column().classes(
             "w-full bg-[#131722] border border-[#242A38] rounded overflow-hidden gap-0"
@@ -1775,7 +1775,7 @@ def _render_us_ranker_view() -> None:
                 )
                 ui.label(
                     "Inverse-volatility sleeve weights · Live orders stay on 40-stock Option B"
-                ).classes("mono-num text-[10px] text-[#64748B]")
+                ).classes("mono-num text-[10px] text-[#8592A6]")
 
             columns = [
                 {
@@ -1865,7 +1865,7 @@ def _render_us_ranker_view() -> None:
 
         ui.label(
             f"Note: {bench.get('survivorship_note', '')} · Active live Option B rules: prior_shift · thr=0.58 · 30% sector / 20% chip caps."
-        ).classes("mono-num text-[10px] text-[#64748B] px-1")
+        ).classes("mono-num text-[10px] text-[#8592A6] px-1")
 
 
 @ui.page("/")
@@ -1892,6 +1892,7 @@ def index_page() -> None:
         "watchlist", 60.0, lambda: _build_watchlist_rows(manifest, bench)
     )
     row_by_ticker = {r["ticker"]: r for r in watchlist_rows}
+    alpaca_cache: Dict[str, Any] = {"snap": None}
 
     state: Dict[str, Any] = {
         "ticker": "NVDA",
@@ -1913,7 +1914,7 @@ def index_page() -> None:
     # --- 1. SEAMLESS TOP NAVIGATION BAR ---
     nav_buttons: Dict[str, Any] = {}
     with ui.header(elevated=False).classes(
-        "bg-[#0D1017] border-b border-[#242A38] px-5 py-2 flex flex-nowrap items-center justify-between gap-4"
+        "bg-[#0D1017] border-b border-[#242A38] px-5 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
     ):
         with ui.row().classes("items-center gap-3 flex-nowrap shrink-0"):
             ui.label("Sentilyze").classes(
@@ -1978,8 +1979,8 @@ def index_page() -> None:
                     f"mono-num text-[11px] px-2 py-0.5 rounded border {reg_cls} whitespace-nowrap"
                 )
 
-        with ui.row().classes("items-center gap-2 flex-nowrap shrink-0"):
-            with ui.row().classes("items-center gap-1 flex-nowrap"):
+        with ui.row().classes("items-center gap-2 flex-wrap"):
+            with ui.row().classes("items-center gap-1 flex-wrap"):
                 for key, label in [
                     ("terminal", "Workspace"),
                     ("universe", f"Universe ({len(watchlist_rows)})"),
@@ -2599,7 +2600,6 @@ def index_page() -> None:
             ):
                 dock_buttons: Dict[str, Any] = {}
                 dock_body = ui.column().classes("w-full gap-2 animate-enter")
-                alpaca_cache: Dict[str, Any] = {"snap": None}
 
                 with ui.row().classes(
                     "w-full border-b border-[#242A38] items-center justify-between flex-nowrap"
@@ -2655,26 +2655,32 @@ def index_page() -> None:
                     m = row_by_ticker.get(t, {})
                     with dock_body:
                         if state["dock_tab"] == "desk":
-                            raw_eq = telemetry.get("total_equity")
-                            raw_cash = telemetry.get("cash")
-                            equity_str = (
-                                f"${float(raw_eq):,.2f}"
-                                if raw_eq is not None
-                                else "N/A"
-                            )
-                            cash_str = (
-                                f"${float(raw_cash):,.2f}"
-                                if raw_cash is not None
-                                else "N/A"
-                            )
+                            snap_live = alpaca_cache.get("snap") or {}
+                            is_live = bool(snap_live.get("connected"))
+                            if is_live:
+                                live_eq = float(snap_live.get("equity") or 0.0)
+                                live_cash = float(snap_live.get("cash") or 0.0)
+                                equity_str = f"${live_eq:,.2f}"
+                                cash_str = f"${live_cash:,.2f}"
+                                live_pos_val = max(0.0, live_eq - live_cash)
+                                gross_exp = (
+                                    (live_pos_val / live_eq * 100.0)
+                                    if live_eq > 0
+                                    else 0.0
+                                )
+                                ledger_hdr = "ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID]) · LIVE"
+                            else:
+                                equity_str = "Syncing…" if snap_live == {} else "N/A"
+                                cash_str = "Syncing…" if snap_live == {} else "N/A"
+                                gross_exp = float(
+                                    telemetry.get("gross_exposure_pct") or 0.0
+                                )
+                                ledger_hdr = "ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID]) · SYNCING"
                             net_pnl = float(telemetry.get("net_pnl") or 0.0)
-                            gross_exp = float(
-                                telemetry.get("gross_exposure_pct") or 0.0
-                            )
                             max_dd = float(telemetry.get("max_drawdown_pct") or 0.0)
                             gates = telemetry.get("graduation_gates", {})
 
-                            ui.label("CANARY LEDGER v4.1").classes(
+                            ui.label(ledger_hdr).classes(
                                 "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8] pt-1"
                             )
                             for lbl, val, col in [
@@ -3503,25 +3509,44 @@ def index_page() -> None:
             blotter = load_canary_trade_blotter()
             scan_box_holder: Dict[str, Any] = {"el": None}
 
+            snap_live = alpaca_cache.get("snap") or {}
+            is_live = bool(snap_live.get("connected"))
+            brk_eq = float(snap_live.get("equity") or 0.0) if is_live else None
+            brk_cash = float(snap_live.get("cash") or 0.0) if is_live else None
+            brk_hold = max(0.0, (brk_eq or 0.0) - (brk_cash or 0.0)) if is_live else 0.0
+            brk_eq_lbl = (
+                f"${brk_eq:,.2f}"
+                if brk_eq is not None
+                else ("Syncing…" if snap_live == {} else "N/A")
+            )
+            brk_cash_lbl = (
+                f"${brk_cash:,.2f}"
+                if brk_cash is not None
+                else ("Syncing…" if snap_live == {} else "N/A")
+            )
             with ui.row().classes(
                 "w-full items-center justify-between border-b border-[#242A38] bg-[#131722] px-4 py-1.5"
             ):
                 with ui.row().classes("items-center gap-6 flex-wrap"):
                     for k_lbl, k_val, k_col in [
                         (
-                            "Canary Equity",
-                            f"${telemetry['total_equity']:,.2f}",
+                            "Alpaca Equity",
+                            brk_eq_lbl,
                             "text-[#E2E8F0]",
                         ),
-                        ("Canary Cash", f"${telemetry['cash']:,.2f}", "text-[#4C82FB]"),
+                        ("Alpaca Cash", brk_cash_lbl, "text-[#4C82FB]"),
                         (
                             "Crypto Pilot Cash",
                             f"${float(crypto_snap.get('data', {}).get('cash', 25000.0)):,.2f}",
                             "text-[#E2E8F0]",
                         ),
                         (
-                            "Closed Trades",
-                            str(telemetry.get("closed_trades_count", 0)),
+                            "Open Positions",
+                            (
+                                str(len(snap_live.get("positions", [])))
+                                if is_live
+                                else "—"
+                            ),
                             "text-[#00C076]",
                         ),
                     ]:
@@ -3566,20 +3591,13 @@ def index_page() -> None:
                                     "label": {"color": "#E2E8F0", "fontSize": 10},
                                     "data": [
                                         {
-                                            "name": "Canary Cash",
-                                            "value": round(
-                                                float(telemetry.get("cash") or 0.0), 2
-                                            ),
+                                            "name": "Alpaca Cash",
+                                            "value": round(float(brk_cash or 0.0), 2),
                                             "itemStyle": {"color": "#00C076"},
                                         },
                                         {
-                                            "name": "Canary Holdings",
-                                            "value": round(
-                                                float(
-                                                    telemetry.get("holdings_value", 0.0)
-                                                ),
-                                                2,
-                                            ),
+                                            "name": "Alpaca Holdings",
+                                            "value": round(float(brk_hold), 2),
                                             "itemStyle": {"color": "#4C82FB"},
                                         },
                                         {
