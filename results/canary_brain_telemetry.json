@@ -1,59 +1,64 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2026-12-30T01:38:58.925432+00:00",
-  "latest_bar_date": "2026-12-29",
-  "portfolio_equity": 70468.21,
+  "timestamp": "2026-12-30T20:53:27.304132+00:00",
+  "latest_bar_date": "2026-12-30",
+  "portfolio_equity": 70181.36,
   "cash_balance": 14254.91,
-  "gross_exposure": 0.7977,
-  "spy_bull": true,
-  "admitted_count": 0,
+  "gross_exposure": 0.7969,
+  "spy_bull": false,
+  "admitted_count": 1,
   "buys": [],
   "closed_exits": [],
   "benzinga_headlines": [
     {
-      "title": "How Bitcoin Could Capture up to 10% of a $600 Trillion Global Asset Market",
+      "title": "Bitcoin Could Hit $88,000 Before Summer Slump, Analyst Says",
+      "tickers": [
+        "BTC"
+      ],
+      "sentiment_score": -0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Wall Street Sinks 1%, Santa Rally Vanishes as Fed Minutes Strike Hawkish Tone",
+      "tickers": [],
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Why Is Galaxy Digital Stock Falling on Wednesday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "QUICK SPARK: Trump's Tariffs Sank the Dollar. Now It's on a 1998-Style Run",
+      "title": "Why Is Fiserv Stock Falling Today?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "SpaceX and Anthropic Are Cramer\u2019s Latest Bets: 4 ETFs to Ride the AI and Space Boom",
+      "title": "Tokenized Stocks Surge Nearly 8-Fold as Bitcoin, Ethereum Enter New Era",
+      "tickers": [
+        "BTC",
+        "ETH"
+      ],
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "Who Bought What, Who Went Bust? A Look Back at 2026's Biggest Deals and Bankruptcies",
+      "tickers": [],
+      "sentiment_score": 0.6,
+      "pub_date": ""
+    },
+    {
+      "title": "American Airlines Stock Rises as Oil Prices Decline, Lifts Airline Sector Rebound",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
     },
     {
-      "title": "Wells Fargo Sees a Commodity Comeback in 2027: 3 ETFs to Watch as Supply Risks Mount",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "SentinelOne Stock Hits 52-Week High \u2014 What's Going On?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Oracle Stock Is Falling Tuesday: What's Going On?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "What's Going On With Nebius Stock Tuesday?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "NGL Energy Exits Crude Oil Logistics Business To Focus on Water Business",
+      "title": "What's Going On With Riot Platforms Stock on Wednesday?",
       "tickers": [],
       "sentiment_score": 0.0,
       "pub_date": ""
