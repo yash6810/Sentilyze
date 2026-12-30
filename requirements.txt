@@ -1,4 +1,4 @@
-streamlit==1.68.0
+﻿streamlit==1.68.0
 nicegui==4.2.0
 fastapi==0.168.0
 uvicorn==0.40.0
@@ -24,7 +24,6 @@ requests==2.34.2
 pytest-cov==7.1.0
 plotly==7.0.0
 defusedxml==0.7.1
-lightgbm==4.7.0
 catboost==1.2.10
 tzdata==2025.2
 tornado==6.6.2

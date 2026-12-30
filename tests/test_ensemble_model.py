@@ -1,16 +1,15 @@
 """
-Unit tests for 3-Way Super-Ensemble (XGBoost + LightGBM + CatBoost).
+Unit tests for 3-Way Super-Ensemble (XGBoost depth-wise + XGBoost lossguide + CatBoost).
 """
 
-import pytest
+import os
+import tempfile
 
-pytest.importorskip("lightgbm")
-
-import pytest
 import numpy as np
 import pandas as pd
-import tempfile
-import os
+import pytest
+
+pytest.importorskip("catboost")
 
 from src.ensemble_model import SuperEnsembleClassifier
 
@@ -37,7 +36,7 @@ def test_super_ensemble_fit_predict():
     assert "consensus_agreement" in consensus
     assert consensus["total_models"] == 3
     assert "xgboost" in consensus["individual_models"]
-    assert "lightgbm" in consensus["individual_models"]
+    assert "xgb_lossguide" in consensus["individual_models"]
     assert "catboost" in consensus["individual_models"]
 
 
@@ -50,6 +49,13 @@ def test_super_ensemble_save_load():
         ensemble = SuperEnsembleClassifier()
         ensemble.fit(X, y)
         ensemble.save(base_path)
+
+        # Verify native safe artifacts (no LightGBM .txt, no pickle)
+        assert os.path.exists(os.path.join(tmp_dir, "test_ensemble_model_xgb.json"))
+        assert os.path.exists(
+            os.path.join(tmp_dir, "test_ensemble_model_xgb_lossguide.json")
+        )
+        assert os.path.exists(os.path.join(tmp_dir, "test_ensemble_model_catboost.cbm"))
 
         # Load back
         loaded = SuperEnsembleClassifier()
