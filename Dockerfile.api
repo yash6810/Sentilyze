@@ -1,0 +1,57 @@
+# Sentilyze v5.0 — Minimal FastAPI-only container sized for Render Free (512 MB RAM).
+# Leaves the existing Dockerfile untouched.
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HOST=0.0.0.0 \
+    PORT=8000 \
+    OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    NUMEXPR_NUM_THREADS=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system appgroup \
+    && useradd --system --gid appgroup --home /app --shell /usr/sbin/nologin appuser
+
+COPY requirements-api.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements-api.txt
+
+# Strict allowlist COPY — excludes all ledgers, archives, secrets, tests, docs, and broker modules.
+COPY api.py ./api.py
+COPY src/__init__.py ./src/__init__.py
+COPY src/config.py ./src/config.py
+COPY src/conformal_calibration.py ./src/conformal_calibration.py
+COPY src/data_ingestion.py ./src/data_ingestion.py
+COPY src/event_classifier_model.py ./src/event_classifier_model.py
+COPY src/fast_finbert.py ./src/fast_finbert.py
+COPY src/feature_engineering.py ./src/feature_engineering.py
+COPY src/fractional_diff.py ./src/fractional_diff.py
+COPY src/modeling.py ./src/modeling.py
+COPY src/news_filter.py ./src/news_filter.py
+COPY src/preprocessing.py ./src/preprocessing.py
+COPY src/purged_cv.py ./src/purged_cv.py
+COPY src/sentiment_analysis.py ./src/sentiment_analysis.py
+COPY src/utils.py ./src/utils.py
+COPY models/production_v4_1/ ./models/production_v4_1/
+COPY results/us_ranker_latest.json ./results/us_ranker_latest.json
+
+RUN mkdir -p /app/data/raw /app/data/processed \
+    && chown -R appuser:appgroup /app
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:${PORT}/health || exit 1
+
+CMD ["sh", "-c", "exec uvicorn api:app --host 0.0.0.0 --port ${PORT} --workers 1"]

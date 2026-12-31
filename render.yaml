@@ -1,0 +1,22 @@
+# Render Blueprint — Free tier ($0/month), manual deploys only.
+# Do NOT add Alpaca, Discord, or NewsAPI secrets to this public deployment.
+services:
+  - type: web
+    name: sentilyze-api
+    runtime: docker
+    plan: free
+    autoDeploy: false
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: ""
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      # Protected endpoints (/api/v1/portfolio, /canary/status) return 403 when unset.
+      # Leave unset on this public deployment.

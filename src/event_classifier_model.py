@@ -13,9 +13,18 @@ import html
 import time
 from typing import Dict, Any, List, Optional, Tuple
 import numpy as np
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
+
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    _TORCH_AVAILABLE = True
+except ImportError:  # pragma: no cover - lean API container omits PyTorch
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
+    _TORCH_AVAILABLE = False
 
 from src.utils import get_logger
 
@@ -67,32 +76,37 @@ EVENT_PATTERNS = {
 }
 
 
-class FastNeuralEventClassifier(nn.Module):
-    """
-    Lightweight 2-layer Neural Event & Emotion Head for sub-millisecond classification.
-    """
+if _TORCH_AVAILABLE:
 
-    def __init__(
-        self,
-        vocab_size: int = 2000,
-        embed_dim: int = 32,
-        num_events: int = len(EVENT_TYPES),
-    ):
-        super().__init__()
-        self.embedding = nn.EmbeddingBag(vocab_size, embed_dim, mode="mean")
-        self.fc1 = nn.Linear(embed_dim, 32)
-        self.relu = nn.ReLU()
-        self.fc_events = nn.Linear(32, num_events)
-        self.fc_urgency = nn.Linear(32, 1)
+    class FastNeuralEventClassifier(nn.Module):
+        """
+        Lightweight 2-layer Neural Event & Emotion Head for sub-millisecond classification.
+        """
 
-    def forward(
-        self, text_indices: torch.Tensor, offsets: Optional[torch.Tensor] = None
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
-        emb = self.embedding(text_indices, offsets)
-        h = self.relu(self.fc1(emb))
-        event_logits = self.fc_events(h)
-        urgency = torch.sigmoid(self.fc_urgency(h))
-        return event_logits, urgency
+        def __init__(
+            self,
+            vocab_size: int = 2000,
+            embed_dim: int = 32,
+            num_events: int = len(EVENT_TYPES),
+        ):
+            super().__init__()
+            self.embedding = nn.EmbeddingBag(vocab_size, embed_dim, mode="mean")
+            self.fc1 = nn.Linear(embed_dim, 32)
+            self.relu = nn.ReLU()
+            self.fc_events = nn.Linear(32, num_events)
+            self.fc_urgency = nn.Linear(32, 1)
+
+        def forward(
+            self, text_indices: "torch.Tensor", offsets: Optional["torch.Tensor"] = None
+        ) -> Tuple["torch.Tensor", "torch.Tensor"]:
+            emb = self.embedding(text_indices, offsets)
+            h = self.relu(self.fc1(emb))
+            event_logits = self.fc_events(h)
+            urgency = torch.sigmoid(self.fc_urgency(h))
+            return event_logits, urgency
+
+else:
+    FastNeuralEventClassifier = None  # type: ignore[assignment,misc]
 
 
 class EventClassifierModel:
@@ -106,9 +120,12 @@ class EventClassifierModel:
             event: [re.compile(p, re.IGNORECASE) for p in patterns]
             for event, patterns in EVENT_PATTERNS.items()
         }
-        self.use_neural = use_neural_fallback
-        self.neural_model = FastNeuralEventClassifier()
-        self.neural_model.eval()
+        self.use_neural = bool(use_neural_fallback and _TORCH_AVAILABLE)
+        if self.use_neural and FastNeuralEventClassifier is not None:
+            self.neural_model = FastNeuralEventClassifier()
+            self.neural_model.eval()
+        else:
+            self.neural_model = None
         self._vocab: Dict[str, int] = {}
         self._build_mini_vocab()
 

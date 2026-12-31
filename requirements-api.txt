@@ -1,0 +1,17 @@
+# Minimal API-only dependencies for Render Free Web Service (512 MB RAM budget).
+# Deliberately excludes torch, transformers, shap, numba, llvmlite, duckdb, plotly,
+# streamlit, nicegui, lightgbm, catboost, and mlflow.
+fastapi==0.168.0
+uvicorn==0.40.0
+pydantic==2.12.5
+pandas==2.2.3
+numpy==2.2.4
+xgboost==3.0.5
+scikit-learn==1.7.2
+scipy==1.16.2
+requests==2.34.2
+yfinance==0.2.55
+newsapi-python==0.2.7
+defusedxml==0.7.1
+python-dotenv==1.2.4
+tqdm==4.67.1
