@@ -79,11 +79,16 @@ def _send_canary_discord_report(
         else "Not synced / No broker changes"
     )
 
+    has_alert = any(str(a).startswith("ALERT:") for a in (alpaca_actions or []))
     payload = {
         "embeds": [
             {
                 "title": "🛡️ Sentilyze Canary Production Desk (v4.1) — Daily Report",
-                "color": 0x10B981 if macro["is_bull"] else 0xF59E0B,
+                "color": (
+                    0xEF4444
+                    if has_alert
+                    else (0x10B981 if macro["is_bull"] else 0xF59E0B)
+                ),
                 "fields": [
                     {
                         "name": "Latest Bar Date",
@@ -133,38 +138,109 @@ def _send_canary_discord_report(
         logger.warning(f"Failed to dispatch Discord Canary report: {e}")
 
 
-def _find_open_stop_order_id(
-    open_orders: List[Dict[str, Any]], ticker: str
-) -> Optional[str]:
-    """Locate the open stop/stop_limit child or standalone order ID for a ticker."""
-    tk = ticker.upper()
-    for order in open_orders:
-        if order.get("symbol") == tk and order.get("type") in ("stop", "stop_limit"):
-            return order.get("id")
+_ACTIVE_STOP_STATUSES = {"held", "new", "accepted", "pending_new", "partially_filled"}
+
+
+def _parse_optional_float(val: Any) -> Optional[float]:
+    try:
+        out = float(val)
+    except (TypeError, ValueError):
+        return None
+    return out if math.isfinite(out) else None
+
+
+def _find_matching_stop_leg(
+    orders: List[Dict[str, Any]],
+    ticker: str,
+    expected_qty: Optional[float] = None,
+) -> Optional[Dict[str, Any]]:
+    """Locate an active stop/stop_limit order or nested child leg (including status='held').
+
+    Matches exact symbol AND (when provided) exact quantity. Never returns filled,
+    canceled, expired, rejected, or replaced legs.
+    """
+    tk = ticker.upper().strip()
+    candidates: List[Dict[str, Any]] = []
+
+    def _consider(item: Dict[str, Any], parent_symbol: Optional[str] = None) -> None:
+        item_sym = str(item.get("symbol") or parent_symbol or "").upper().strip()
+        if item_sym != tk:
+            return
+        if str(item.get("type", "")).lower() not in ("stop", "stop_limit"):
+            return
+        status = str(item.get("status", "")).lower()
+        if status not in _ACTIVE_STOP_STATUSES:
+            return
+        if expected_qty is not None:
+            leg_qty = _parse_optional_float(item.get("qty"))
+            if leg_qty is None or abs(leg_qty - float(expected_qty)) > 1e-6:
+                return
+        oid = item.get("id")
+        if not oid:
+            return
+        candidates.append(item)
+
+    for order in orders:
+        parent_sym = str(order.get("symbol", "")).upper().strip()
+        _consider(order, parent_sym)
         for leg in order.get("legs") or []:
-            if leg.get("symbol", tk) == tk and leg.get("type") in (
-                "stop",
-                "stop_limit",
-            ):
-                if leg.get("status") not in ("filled", "canceled", "expired"):
-                    return leg.get("id")
-    return None
+            if isinstance(leg, dict):
+                _consider(leg, parent_sym)
+
+    if not candidates:
+        return None
+    # If multiple matches exist, pick the one with the highest current stop_price
+    # (defensive: never choose a lower stale leg over an active higher one).
+    return max(
+        candidates,
+        key=lambda c: _parse_optional_float(c.get("stop_price")) or 0.0,
+    )
 
 
-def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
+def _find_open_stop_order_id(
+    open_orders: List[Dict[str, Any]],
+    ticker: str,
+    expected_qty: Optional[float] = None,
+) -> Optional[str]:
+    """Locate the active stop/stop_limit child (incl. 'held') or standalone order ID."""
+    leg = _find_matching_stop_leg(open_orders, ticker, expected_qty=expected_qty)
+    return str(leg["id"]) if leg and leg.get("id") else None
+
+
+def _sync_alpaca_paper_orders(
+    summary: Dict[str, Any],
+    trader: Optional[CanaryAutonomousTrader] = None,
+) -> List[str]:
     """Mirror Canary orders, breakeven ratchets, and bear-regime SGOV yield strictly to Alpaca Paper."""
     actions: List[str] = []
     bridge = AlpacaBrokerBridge(base_url=ALPACA_PAPER_BASE_URL, is_paper=True)
     if not bridge.is_connected():
-        logger.warning(
-            "Alpaca Paper API not connected; skipping Alpaca Paper order mirroring."
+        logger.error(
+            "ALERT: Alpaca Paper API not connected; skipping Alpaca Paper order mirroring "
+            "and leaving stop ratchets unconfirmed locally."
         )
-        return ["Alpaca Paper API disconnected"]
+        if trader is not None:
+            for r in summary.get("ratcheted_stops", []):
+                trader.record_stop_sync_confirmation(
+                    r["ticker"],
+                    confirmed=False,
+                    previous_stop_price=r.get("previous_stop_price"),
+                    previous_breakeven_locked=bool(
+                        r.get("previous_breakeven_locked", False)
+                    ),
+                )
+        return ["ALERT: Alpaca Paper API disconnected"]
 
     existing_positions = {
         p.get("symbol"): p for p in bridge.get_open_positions() if p.get("symbol")
     }
     open_orders = bridge.get_open_orders(nested=True)
+    # Include 'held' OCO bracket stop-loss child legs (hidden by status=open on Alpaca).
+    try:
+        all_orders = bridge.get_open_orders(nested=True, status="all", limit=100)
+    except TypeError:
+        # Backward compatibility for simple mocks exposing get_open_orders(nested=True) only.
+        all_orders = open_orders
     open_buy_symbols = {
         o.get("symbol")
         for o in open_orders
@@ -178,20 +254,95 @@ def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
         actions.append(msg)
         logger.info(f"[Alpaca Paper Mirror] {msg}")
 
-    # 2. Mirror +1.0x ATR breakeven stop ratchets onto live stop-loss legs
+    # 2. Mirror +1.0x ATR breakeven stop ratchets onto live stop-loss legs (incl. status='held')
     for r in summary.get("ratcheted_stops", []):
-        stop_id = _find_open_stop_order_id(open_orders, r["ticker"])
-        if stop_id:
-            res = bridge.replace_order_stop_price(stop_id, float(r["new_stop_price"]))
-            msg = f"Ratchet SL {r['ticker']} -> ${r['new_stop_price']:.2f}: {res.get('status')}"
+        tk = str(r["ticker"]).upper()
+        new_sl = round(float(r["new_stop_price"]), 2)
+        prev_sl = r.get("previous_stop_price")
+        prev_locked = bool(r.get("previous_breakeven_locked", False))
+        expected_qty = _parse_optional_float(r.get("shares"))
+        if expected_qty is None and tk in existing_positions:
+            expected_qty = _parse_optional_float(existing_positions[tk].get("qty"))
+
+        stop_leg = _find_matching_stop_leg(all_orders, tk, expected_qty=expected_qty)
+        if not stop_leg:
+            msg = (
+                f"ALERT: Ratchet SL {tk} -> ${new_sl:.2f} FAILED "
+                f"(no matching held/open stop leg for qty={expected_qty}) — NOT marked protected locally"
+            )
+            actions.append(msg)
+            logger.error(f"[Alpaca Paper Mirror] {msg}")
+            if trader is not None:
+                trader.record_stop_sync_confirmation(
+                    tk,
+                    confirmed=False,
+                    previous_stop_price=prev_sl,
+                    previous_breakeven_locked=prev_locked,
+                )
+            continue
+
+        current_sl = _parse_optional_float(stop_leg.get("stop_price")) or 0.0
+        # Safety invariant: NEVER lower an existing broker stop-loss order.
+        if new_sl < current_sl - 1e-6:
+            msg = (
+                f"Skipped SL ratchet {tk}: target ${new_sl:.2f} < existing Alpaca stop "
+                f"${current_sl:.2f} (refusing to lower stop)"
+            )
+            actions.append(msg)
+            logger.warning(f"[Alpaca Paper Mirror] {msg}")
+            if trader is not None:
+                trader.record_stop_sync_confirmation(
+                    tk,
+                    confirmed=True,
+                    broker_stop_price=current_sl,
+                )
+            continue
+        if abs(new_sl - current_sl) <= 1e-6:
+            msg = f"Ratchet SL {tk} already at ${current_sl:.2f} on Alpaca (CONFIRMED)"
             actions.append(msg)
             logger.info(f"[Alpaca Paper Mirror] {msg}")
+            if trader is not None:
+                trader.record_stop_sync_confirmation(
+                    tk,
+                    confirmed=True,
+                    broker_stop_price=current_sl,
+                )
+            continue
+
+        stop_id = str(stop_leg["id"])
+        res = bridge.replace_order_stop_price(stop_id, new_sl)
+        status = str(res.get("status", "UNKNOWN"))
+        if status == "REPLACED":
+            msg = (
+                f"Ratchet SL {tk} ${current_sl:.2f} -> ${new_sl:.2f} "
+                f"(qty={expected_qty}): REPLACED"
+            )
+            actions.append(msg)
+            logger.info(f"[Alpaca Paper Mirror] {msg}")
+            if trader is not None:
+                trader.record_stop_sync_confirmation(
+                    tk,
+                    confirmed=True,
+                    broker_stop_price=new_sl,
+                )
+        else:
+            msg = (
+                f"ALERT: Ratchet SL {tk} ${current_sl:.2f} -> ${new_sl:.2f} FAILED "
+                f"({status}) — NOT marked protected locally"
+            )
+            actions.append(msg)
+            logger.error(f"[Alpaca Paper Mirror] {msg}")
+            if trader is not None:
+                trader.record_stop_sync_confirmation(
+                    tk,
+                    confirmed=False,
+                    previous_stop_price=prev_sl,
+                    previous_breakeven_locked=prev_locked,
+                )
 
     # 3. Bear-Regime Defensive T-Bill Yield (SGOV) vs Bull-Regime Unwind
     session = get_us_market_session()
-    use_extended_limit = not session.get("is_open", False) and session.get(
-        "can_execute_extended", False
-    )
+    market_is_open = bool(session.get("is_open", False))
     is_bull = bool(summary["macro_regime"]["is_bull"])
     open_equity_count = int(summary["portfolio_summary"].get("open_positions_count", 0))
     if is_bull and "SGOV" in existing_positions:
@@ -200,59 +351,55 @@ def _sync_alpaca_paper_orders(summary: Dict[str, Any]) -> List[str]:
         actions.append(msg)
         logger.info(f"[Alpaca Paper Mirror] {msg}")
     elif not is_bull and open_equity_count == 0 and "SGOV" not in existing_positions:
-        acc = bridge.get_account_summary()
-        alpaca_cash = float(acc.get("cash", 0.0))
-        sgov_price = 100.0
-        try:
-            sgov_df = get_price_history("SGOV", period="5d", use_cache=False)
-            if sgov_df is not None and not sgov_df.empty:
-                sgov_price = float(sgov_df["Close"].iloc[-1])
-        except Exception:
-            pass
-        sgov_qty = int(math.floor((alpaca_cash * 0.80) / max(sgov_price, 1.0)))
-        if sgov_qty > 0 and "SGOV" not in open_buy_symbols:
-            if use_extended_limit:
-                res = bridge.submit_extended_hours_limit_order(
-                    "SGOV",
-                    qty=sgov_qty,
-                    side="buy",
-                    limit_price=round(sgov_price * 1.001, 2),
-                )
-            else:
-                res = bridge.submit_market_order("SGOV", qty=sgov_qty, side="buy")
-            msg = f"Park Bear Cash in {sgov_qty} SGOV (~${sgov_qty * sgov_price:,.2f}): {res.get('status')}"
+        if not market_is_open:
+            msg = "Blocked SGOV BUY (market closed — Option A forbids extended-hours entries)"
             actions.append(msg)
             logger.info(f"[Alpaca Paper Mirror] {msg}")
+        else:
+            acc = bridge.get_account_summary()
+            alpaca_cash = float(acc.get("cash", 0.0))
+            sgov_price = 100.0
+            try:
+                sgov_df = get_price_history("SGOV", period="5d", use_cache=False)
+                if sgov_df is not None and not sgov_df.empty:
+                    sgov_price = float(sgov_df["Close"].iloc[-1])
+            except Exception:
+                pass
+            sgov_qty = int(math.floor((alpaca_cash * 0.80) / max(sgov_price, 1.0)))
+            if sgov_qty > 0 and "SGOV" not in open_buy_symbols:
+                res = bridge.submit_market_order("SGOV", qty=sgov_qty, side="buy")
+                msg = f"Park Bear Cash in {sgov_qty} SGOV (~${sgov_qty * sgov_price:,.2f}): {res.get('status')}"
+                actions.append(msg)
+                logger.info(f"[Alpaca Paper Mirror] {msg}")
 
-    # 4. Submit new Bracket BUY (regular hours) or Extended-Hours Limit BUY (23h session)
+    # 4. Submit new Bracket BUY during regular market hours ONLY (Option A).
+    # Extended-hours entries are disabled because Alpaca does not trigger stop legs outside RTH.
     for o in summary.get("executed_orders", []):
         ticker = o["ticker"]
         qty = int(o["shares"])
         if qty <= 0:
+            continue
+        if not market_is_open:
+            msg = (
+                f"Blocked BUY {qty} {ticker} (market closed — Option A forbids "
+                f"unprotected extended-hours entries)"
+            )
+            actions.append(msg)
+            logger.info(f"[Alpaca Paper Mirror] {msg}")
             continue
         if ticker in existing_positions or ticker in open_buy_symbols:
             msg = f"Skipped duplicate BUY {ticker} (already held/pending on Alpaca)"
             actions.append(msg)
             logger.info(f"[Alpaca Paper Mirror] {msg}")
             continue
-        if use_extended_limit:
-            limit_px = round(float(o.get("price", o["initial_tp"] * 0.9)) * 1.001, 2)
-            res = bridge.submit_extended_hours_limit_order(
-                ticker=ticker,
-                qty=qty,
-                side="buy",
-                limit_price=limit_px,
-            )
-            msg = f"Extended Limit BUY {qty} {ticker} @ ${limit_px:.2f}: {res.get('status')}"
-        else:
-            res = bridge.submit_bracket_order(
-                ticker=ticker,
-                qty=qty,
-                take_profit_price=float(o["initial_tp"]),
-                stop_loss_price=float(o["initial_sl"]),
-                side="buy",
-            )
-            msg = f"Bracket BUY {qty} {ticker} (SL ${o['initial_sl']:.2f} / TP ${o['initial_tp']:.2f}): {res.get('status')}"
+        res = bridge.submit_bracket_order(
+            ticker=ticker,
+            qty=qty,
+            take_profit_price=float(o["initial_tp"]),
+            stop_loss_price=float(o["initial_sl"]),
+            side="buy",
+        )
+        msg = f"Bracket BUY {qty} {ticker} (SL ${o['initial_sl']:.2f} / TP ${o['initial_tp']:.2f}): {res.get('status')}"
         actions.append(msg)
         logger.info(f"[Alpaca Paper Mirror] {msg}")
 
@@ -380,7 +527,7 @@ def main():
     if not is_dry_run:
         alpaca_actions: Optional[List[str]] = None
         if args.sync_alpaca_paper:
-            alpaca_actions = _sync_alpaca_paper_orders(summary)
+            alpaca_actions = _sync_alpaca_paper_orders(summary, trader=trader)
         if args.notify_discord:
             _send_canary_discord_report(summary, alpaca_actions=alpaca_actions)
 
