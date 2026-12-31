@@ -1,105 +1,176 @@
-# Sentilyze — Quantitative Equity Trading & Research Workstation
+# Sentilyze
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![UI: NiceGUI](https://img.shields.io/badge/UI-NiceGUI%20%28Pure%20Python%29-4C82FB?style=for-the-badge)](web_app.py)
-[![Models: Native XGBoost JSON](https://img.shields.io/badge/Security-XGBoost%20JSON%20%7C%20Zero%20Pickle-10B981?style=for-the-badge)](models/)
-[![Code Style: Black](https://img.shields.io/badge/Code%20Style-Black%2025.1.0-000000?style=for-the-badge)](https://github.com/psf/black)
-[![Alpaca Paper](https://img.shields.io/badge/Broker-Alpaca%20Paper%20%28[REDACTED_ALPACA_ACCOUNT_ID]%29-F59E0B?style=for-the-badge)](src/alpaca_broker.py)
-[![Discord Alerts](https://img.shields.io/badge/Alerts-Discord%20Weekly%20Scorecard-5865F2?style=for-the-badge&logo=discord&logoColor=white)](scripts/weekly_scorecard.py)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI%20v5.0-009688?style=flat-square&logo=fastapi&logoColor=white)](api.py)
+[![NiceGUI](https://img.shields.io/badge/UI-NiceGUI-4C82FB?style=flat-square)](web_app.py)
+[![XGBoost](https://img.shields.io/badge/Models-XGBoost%20JSON-10B981?style=flat-square)](models/)
+[![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000?style=flat-square)](https://github.com/psf/black)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
 
-A pure-Python algorithmic equity trading research platform powered by **calibrated XGBoost models**, a **3-seed full-U.S. cross-sectional ranker**, **Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`)**, and a modern **NiceGUI** dark workstation (`web_app.py`).
-
-> **Disclaimer:** *Sentilyze is an experimental quantitative research and paper-trading platform. It does not constitute investment advice.*
+A pure-Python quantitative equity trading, ranking, and research platform combining calibrated XGBoost classifiers, a cross-sectional U.S. equity ranker, automated risk controls, Alpaca Paper execution, a FastAPI REST microservice, and a dark-mode NiceGUI workstation.
 
 ---
 
-## Architecture (v5.0 — What Actually Runs)
+## Overview
 
-| Track | Status | Universe | Model / Rules | Schedule |
-| :--- | :---: | :--- | :--- | :--- |
-| **Option B Equity Loop** | **LIVE (Paper)** | `40` equities (`models/production_v4_1/`) | Native XGBoost JSON + OOF `prior_shift` calibration, `prob_threshold = 0.58`, `30%` sector cap / `20%` chip cap, `SPY > SMA200` regime shield | Daily (`canary_paper_daily.yml`) |
-| **U.S. Liquid Ranker (`1K`)** | **SHADOW ONLY** | `1,000` `$10+` non-penny NYSE/NASDAQ stocks (`models/us_liquid_ranker/`) | 3-seed bagged XGBoost `rank:ndcg` (`17` features; noisy `rsi_14` removed after 3-seed ablation), weekly Inv-Vol Top-30 (`50% SPY / 25% T30 / 25% SGOV` in bull, `50/0/50` in bear) | Weekly Sunday `13:00 UTC` (`weekly_us_ranker.yml`) |
-| **Weekly Scorecard** | **LIVE** | Live Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`) vs `SPY` | Equity, drawdown, exposure, Discord embed | Weekly Sunday `12:00 UTC` (`weekly_scorecard.yml`) |
-| **Crypto Pilot** | **PARKED** | `BTC/ETH/SOL-USD` | Isolated simulation ledger — paused while focusing on U.S. equities | Manual only |
+Sentilyze runs two independent systematic equity tracks alongside an automated weekly performance audit and live monitoring dashboard:
 
-### Do We Still Use Hugging Face / FinBERT / Streamlit?
-- **Hugging Face Spaces:** **No.** Dead Spaces YAML metadata was removed from this README.
-- **FinBERT (`transformers`):** **Removed (`b0a41f31`).** `transformers` and `models/finbert-fine-tuned/` were dropped after our ablation study (`results/committee_ablation_study.json`) showed an average **-11.81% return drag** (`-0.18` Sharpe). Legacy headline scoring now uses the zero-dependency `EventClassifierModel` (`src/fast_finbert.py`, `src/preprocessing.py`).
-- **Streamlit (`app.py`):** Kept only as a minimal legacy fallback; **`web_app.py` (NiceGUI)** is the active workstation.
+| Track | Universe | Model & Methodology | Risk Controls | Mode | Schedule |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Systematic Equity Desk** | 40 U.S. large-cap equities (`models/production_v4_1/`) | Native XGBoost JSON classifiers with out-of-fold `prior_shift` calibration (`p ≥ 0.58`), bounded news keyword sentiment (`±0.25`), and SEC Form 4 insider screening | `SPY > SMA200` regime shield, 30% sector cap, 20% semiconductor sub-cap, bracket stop orders | Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`) | Daily (`canary_paper_daily.yml`) |
+| **U.S. Liquid Ranker** | Top 1,000 non-penny stocks (`≥ $10`, `models/us_liquid_ranker/`) | 3-seed bagged XGBoost `rank:ndcg` (`17` momentum, volatility, trend, and cross-sectional rank features) with inverse-volatility Top-30 weighting | Dynamic regime allocation (`50% SPY / 25% Ranker / 25% SGOV` in bull; `50% SPY / 50% SGOV` in bear) | Shadow | Weekly Sunday `13:00 UTC` (`weekly_us_ranker.yml`) |
+| **Forward Scorecard** | Live Alpaca Paper vs. `SPY` | Equity curve, drawdown, gross exposure, and spread attribution | Read-only audit + Discord reporting | Automated | Weekly Sunday `12:00 UTC` (`weekly_scorecard.yml`) |
+
+> **Experimental Research Notice:** Sentilyze is a systematic research and paper-trading platform. Nothing in this repository constitutes investment or financial advice.
 
 ---
 
-## Verified Empirical Results (Strict OOS, Zero Synthetic Data)
+## Architecture
 
-- **U.S. Liquid Ranker (`1K` `$10+` stocks, 2023–2026, 3-seed mean, strict 10-day embargo, dividend-adjusted `SGOV`, 10 bps RT cost):**
-  - `50% SPY + 25% Ranker Top-30 Inv-Vol + 25% SGOV` (**17 features, no `rsi_14`**): **`+96.11%`** (`±6.76%`), **`MDD -12.21%`**, **`Sharpe 1.40`**, **`Calmar 7.93`**
-  - Same model **with `rsi_14` (18 features)**: `+83.98%` (`±7.80%`), `MDD -13.95%`, `Sharpe 1.27`, `Calmar 6.03`
-  - `67% SPY / 33% SGOV` (dividend-adjusted): `+65.64%`, `MDD -11.40%`, `Sharpe 1.35`, `Calmar 5.76`
-  - `SPY` Buy & Hold: `+92.05%`, `MDD -17.02%`, `Sharpe 1.19`, `Calmar 5.41`
-  - *Caveat:* The initial top-1,200 liquidity screen was built as of Nov–Dec 2026 (mild survivorship bias); treat live forward shadow results as ground truth.
-- **Immutable v4 Archive:** Legacy v4 ledgers are archived read-only under [`results/archive/v4_pre_reset_20261230/`](results/archive/v4_pre_reset_20261230/) (tagged `v4-final-ledger` with `SHA256SUMS.json`).
-- **Active Source of Truth:** Live balances, fills, and open positions come strictly from **Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`)** — never from hardcoded fallbacks or synthetic data.
+```text
+Market & Fundamental Data                    Models & Risk Controls                 Execution & Interfaces
+─────────────────────────                    ──────────────────────                 ──────────────────────
+Alpaca Data API (IEX bars)  ───────────────► SPY > SMA200 Regime Shield ──────────► Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])
+Benzinga RSS (live wire)    ───────────────► 40-Equity Option B (XGBoost JSON)      NiceGUI Workstation (web_app.py)
+SEC EDGAR (Form 4 + XBRL)   ───────────────► 1K U.S. Ranker (3-seed NDCG, Shadow)   FastAPI Microservice (api.py)
+NewsAPI / Google News / 8-K ───────────────► EventClassifier + Sector Caps (30%)    Discord Weekly Reports & Briefings
+```
+
+- **Pure-Python Stack:** NiceGUI (`web_app.py`), FastAPI (`api.py`), XGBoost native JSON models, Pandas/NumPy/DuckDB, Plotly/ECharts.
+- **Deterministic Headline Scoring:** Uses `EventClassifierModel` (`src/fast_finbert.py`) for low-latency event detection (earnings, dilution, regulatory/fraud inquiries) without heavy transformer dependencies.
+- **Source of Truth:** Active balances, fills, and open positions come strictly from Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`). Legacy v4 ledgers are archived immutably under [`results/archive/v4_pre_reset_20261230/`](results/archive/v4_pre_reset_20261230/) with `SHA256SUMS.json`.
+
+---
+
+## Out-of-Sample Research Benchmarks
+
+**U.S. Liquid Ranker (`2023–2026`, strict expanding walk-forward, 10-day embargo, weekly rebalance, 10 bps round-trip cost, dividend-adjusted `SGOV`):**
+
+| Strategy | Total Return | Max Drawdown | Sharpe | Calmar |
+| :--- | :---: | :---: | :---: | :---: |
+| **50% SPY / 25% Ranker T30 / 25% SGOV** *(3-seed mean, 17 features)* | **+96.11%** *(±6.76%)* | **-12.21%** | **1.40** | **7.93** |
+| 50% SPY / 25% Ranker T30 / 25% SGOV *(3-seed mean, 18 features w/ RSI-14)* | +83.98% *(±7.80%)* | -13.95% | 1.27 | 6.03 |
+| 67% SPY / 33% SGOV *(dividend-adjusted benchmark)* | +65.64% | -11.40% | 1.35 | 5.76 |
+| SPY Buy & Hold | +92.05% | -17.02% | 1.19 | 5.41 |
+
+*Disclosure: Historical liquidity screening used the Nov–Dec 2026 top-1,200 U.S. stock universe (mild survivorship bias). Live forward shadow runs are tracked as ground truth before promotion to order execution.*
+
+**Model Selection Notes:** Head-to-head GPU out-of-sample testing (`seed=42`, same 17-feature panel) favored **XGBoost `rank:ndcg`** (`+72.05%` blend, `SR 1.21`, `Calmar 6.28`) over **CatBoost `YetiRank`** (`+61.16%`, `SR 1.16`, `Calmar 6.06`) and a 50/50 ensemble (`+61.04%`, `SR 1.12`).
+
+---
+
+## REST API (`api.py` v5.0.0)
+
+Interactive OpenAPI documentation is served at `/docs`.
+
+| Endpoint | Method | Auth | Description |
+| :--- | :---: | :---: | :--- |
+| `/health` | `GET` | Public | Liveness and model artifact readiness |
+| `/api/v1/portfolio` | `GET` | Optional `X-API-Key` | Live Alpaca Paper equity, cash, buying power, positions, and sector cap breaches (`503` when disconnected) |
+| `/api/v1/regime` | `GET` | Public | `SPY` vs. `SMA200` regime classification and target allocation |
+| `/api/v1/ranker` | `GET` | Public | Latest 1,000-stock shadow Top-30 rankings, weights, and model SHA-256 |
+| `/api/v1/universe` | `GET` | Public | Calibration metrics (`OOF Brier`, `ECE`, `Platt Slope`, `Overfit Guard`, `SHA-256`) for all production models |
+| `/api/v1/predict?ticker=NVDA` | `GET` | Optional `X-API-Key` | Single-ticker XGBoost inference and top-5 SHAP feature attributions (`/predict` alias supported) |
+
+---
+
+## Workstation (`web_app.py`)
+
+Built in pure Python with NiceGUI and Tailwind utility styling on a dark obsidian (`#080A0F`) Bento design system:
+
+- **Home:** Live portfolio value, unrealized P&L, sector composition & cap alerts, market regime, clickable open positions, market pulse, and Top-5 ranker preview.
+- **Markets:** Interactive Area/Candles chart (`SMA20/50`, `BB`, `VWAP`, `RSI`, `TP/SL` levels), searchable watchlist (`/` hotkey), and Intelligence Dock.
+- **Universe:** Overfit-Guard filtering (`ALL` / `PASS` / `FLAG`), sector treemap, Brier vs. P&L scatter, and sortable calibration table.
+- **US Ranker:** Current regime allocation mix, OOS KPI strip, and sortable Top-30 shadow table.
+- **Smart Money, Execution, Risk & Research:** Options GEX & Form 4 screening, live Alpaca positions & dry-run scanner, macro/solvency diagnostics, adaptive memory integrity checks, and research report reader.
 
 ---
 
 ## Quickstart
 
+### Local Development
+
 ```bash
-# 1. Install dependencies (Python 3.11+)
+git clone https://github.com/yash6810/Sentilyze.git
+cd Sentilyze
+
+python -m venv .venv
+# Windows: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+
 pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
+```
 
-# 2. Configure environment (.env)
-# ALPACA_API_KEY=...
-# ALPACA_SECRET_KEY=...
-# ALPACA_BASE_URL=https://paper-api.alpaca.markets
-# DISCORD_WEBHOOK_URL=...  (optional)
+Configure `.env`:
 
-# 3. Launch the NiceGUI workstation (http://localhost:8502)
+```env
+ALPACA_API_KEY=your_paper_key
+ALPACA_SECRET_KEY=your_paper_secret
+ALPACA_BASE_URL=https://paper-api.alpaca.markets
+DISCORD_WEBHOOK_URL=your_discord_webhook     # optional
+SENTILYZE_API_KEY=your_api_key               # optional: protects /api/v1/portfolio & /predict
+ALLOWED_ORIGINS=https://your-dashboard.app   # optional: CORS allowlist
+```
+
+Run services:
+
+```bash
+# Web workstation (http://localhost:8502)
 python web_app.py
 
-# 4. Launch the FastAPI REST API (http://localhost:8000/docs)
+# REST API (http://localhost:8000/docs)
 uvicorn api:app --host 127.0.0.1 --port 8000
 
-# 5. Or run both services together with Docker Compose
-docker compose up --build
-
-# 6. Run the test suite
+# Test suite
 pytest tests/ -v
 ```
 
-### REST API (`api.py` v5.0.0) & Container Deployment
-The repository ships a lean `python:3.11-slim` CPU-only [`Dockerfile`](Dockerfile) that runs either service via `SERVICE_MODE`:
-- **`SERVICE_MODE=web`** (default, `PORT=8502`): NiceGUI Bento workstation (`web_app.py`).
-- **`SERVICE_MODE=api`** (`PORT=8000`): FastAPI REST microservice (`api.py`).
+### Docker & Cloud Deployment
 
-| Endpoint | Auth | Purpose |
-| :--- | :---: | :--- |
-| `GET /health` | Public | Liveness + model artifact readiness |
-| `GET /api/v1/portfolio` | Optional `X-API-Key` | Live Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`) equity, cash, positions & sector cap breaches (`503 DATA_UNAVAILABLE` if offline) |
-| `GET /api/v1/regime` | Public | `SPY` vs `SMA200` regime (`BULL` / `DEFENSIVE`) |
-| `GET /api/v1/ranker` | Public | 3-seed `1K` U.S. Liquid Ranker shadow Top-30 & allocation mix |
-| `GET /api/v1/universe` | Public | All `45` production models (`OOF Brier`, `ECE`, `Platt Slope`, `Overfit Guard`, SHA-256) |
-| `GET /api/v1/predict?ticker=NVDA` | Optional `X-API-Key` | Single-ticker XGBoost JSON inference + SHAP top-5 (`/predict` alias kept) |
+A single `python:3.11-slim` CPU-only [`Dockerfile`](Dockerfile) supports both services via `SERVICE_MODE`:
 
-Set `SENTILYZE_API_KEY` to protect `/api/v1/portfolio` and `/predict` on public hosts, and `ALLOWED_ORIGINS` to your dashboard domain.
+```bash
+# Launch both dashboard (8502) and API (8000)
+docker compose up --build
+```
 
-### Useful Scripts
-- `python scripts/train_us_liquid_ranker.py --fetch-alpaca --notify-discord` — refresh bars from Alpaca IEX, train the 3-seed `1K` Ranker (`models/us_liquid_ranker/`), write `results/us_ranker_latest.json`, and optionally post to Discord.
-- `python scripts/weekly_scorecard.py --notify-discord` — audit live Alpaca Paper performance vs `SPY`.
-- `python scripts/check_alpaca_connectivity.py` — verify Alpaca Paper API connectivity.
-- `python sentilyze.py NVDA` — run CLI analysis on a single ticker.
+For hosted deployment (Railway, Render, or Google Cloud Run), create two services from this repository:
+- **Web service:** `SERVICE_MODE=web`, `PORT=8502`, Alpaca credentials.
+- **API service:** `SERVICE_MODE=api`, `PORT=8000`, Alpaca credentials, `SENTILYZE_API_KEY`, `ALLOWED_ORIGINS`.
 
 ---
 
-## Security & Code Quality
-- **Zero `pickle` / `joblib`:** All production models use native **XGBoost JSON** (`.json`) with SHA-256 verification manifests. PyTorch checkpoints (experimental) require `weights_only=True`.
-- **Fail-Closed Data Handling:** Missing broker or market data returns explicit `DATA_UNAVAILABLE` / `STALE_LEGACY` states — zero dummy news or fabricated balances.
-- **CI Gates:** `black==25.1.0`, `flake8 --select=E9,F63,F7,F82`, `Bandit`, `pip-audit`, `CodeQL`, and `pytest`.
-- **Repo Hygiene:** Legacy uncalibrated per-ticker models, raw audit dumps, and unused benchmark artifacts were pruned (**`334 MB` → `~31 MB`**).
+## Repository Structure
+
+```text
+├── api.py                        # FastAPI v5.0 REST microservice
+├── web_app.py                    # NiceGUI dark-mode workstation
+├── Dockerfile / docker-compose.yml
+├── .github/workflows/            # Daily Option B, weekly Ranker, Scorecard, CI & CodeQL
+├── models/
+│   ├── production_v4_1/          # 40-equity calibrated XGBoost JSON models + manifest
+│   └── us_liquid_ranker/         # 3-seed bagged 1K Ranker JSON models + ticker universe
+├── results/
+│   ├── archive/v4_pre_reset_20261230/  # Immutable v4 ledger archive (SHA256SUMS.json)
+│   └── us_ranker_latest.json     # Latest shadow-only Top-30 ranking snapshot
+├── scripts/                      # Ranker training, weekly scorecard, Discord & Alpaca checks
+├── src/                          # Trading engine, broker bridge, risk gates, UI cockpits
+├── docs/                         # Design RFCs & quantitative research reports
+└── tests/                        # Automated pytest suite
+```
+
+---
+
+## Security & Quality Assurance
+
+- **Safe Serialization:** All production models use native **XGBoost JSON** (`.json`) verified by SHA-256 manifests. `pickle` and `joblib` deserialization are disallowed; experimental PyTorch checkpoints enforce `weights_only=True`.
+- **Fail-Closed Design:** Missing broker, news, or market feeds surface explicit `DATA_UNAVAILABLE` or `STALE_LEGACY` states without synthetic fallbacks.
+- **Automated CI:** GitHub Actions runs `black==25.1.0`, `flake8 --select=E9,F63,F7,F82`, `Bandit`, `pip-audit`, `CodeQL`, and `pytest` on every push.
 
 ---
 
 ## License
-Distributed under the **Apache 2.0 License**. See [`LICENSE`](LICENSE).
+
+Licensed under the **Apache License 2.0**. See [`LICENSE`](LICENSE) for details.
