@@ -254,8 +254,20 @@ def test_alpaca_paper_sync_guard_ratchet_and_bear_sgov(mocker):
             "symbol": "NVDA",
             "side": "buy",
             "legs": [
-                {"id": "sl-nvda-1", "type": "stop", "status": "held"},
-                {"id": "tp-nvda-1", "type": "limit", "status": "held"},
+                {
+                    "id": "sl-nvda-1",
+                    "type": "stop",
+                    "status": "held",
+                    "qty": "10",
+                    "stop_price": "130.00",
+                },
+                {
+                    "id": "tp-nvda-1",
+                    "type": "limit",
+                    "status": "held",
+                    "qty": "10",
+                    "limit_price": "160.00",
+                },
             ],
         }
     ]
@@ -314,7 +326,7 @@ def test_alpaca_paper_sync_guard_ratchet_and_bear_sgov(mocker):
 
 
 def test_alpaca_paper_sync_23h_extended_hours(mocker):
-    """Verify 23h overnight/extended session routes through extended-hours limit orders."""
+    """Option A: block new extended-hours limit buys when regular market is closed."""
     from scripts.run_canary_paper_session import _sync_alpaca_paper_orders
 
     mock_bridge = mocker.MagicMock()
@@ -322,7 +334,6 @@ def test_alpaca_paper_sync_23h_extended_hours(mocker):
     mock_bridge.get_open_positions.return_value = []
     mock_bridge.get_open_orders.return_value = []
     mock_bridge.get_account_summary.return_value = {"cash": 70000.0}
-    mock_bridge.submit_extended_hours_limit_order.return_value = {"status": "SUBMITTED"}
 
     mocker.patch(
         "scripts.run_canary_paper_session.AlpacaBrokerBridge",
@@ -350,12 +361,9 @@ def test_alpaca_paper_sync_23h_extended_hours(mocker):
     }
 
     actions = _sync_alpaca_paper_orders(summary)
-    mock_bridge.submit_extended_hours_limit_order.assert_called_once()
-    kwargs = mock_bridge.submit_extended_hours_limit_order.call_args[1]
-    assert kwargs["ticker"] == "ASX"
-    assert kwargs["qty"] == 100
-    assert kwargs["limit_price"] == 30.71
-    assert any("Extended Limit BUY 100 ASX" in a for a in actions)
+    mock_bridge.submit_extended_hours_limit_order.assert_not_called()
+    mock_bridge.submit_bracket_order.assert_not_called()
+    assert any("Blocked BUY 100 ASX" in a for a in actions)
 
 
 def test_predict_calibrated_prob_opt_in_prior_shift(monkeypatch):
