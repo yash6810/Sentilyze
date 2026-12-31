@@ -24,7 +24,7 @@ A pure-Python algorithmic equity trading research platform powered by **calibrat
 
 ### Do We Still Use Hugging Face / FinBERT / Streamlit?
 - **Hugging Face Spaces:** **No.** Dead Spaces YAML metadata was removed from this README.
-- **FinBERT (`transformers`):** **Not used in the live Option B loop or `1K` US Ranker.** Our own ablation study (`results/committee_ablation_study.json`) showed an average **-11.81% return drag** (`-0.18` Sharpe) from sparse historical headlines. `transformers` remains in `requirements.txt` only for legacy/optional sentiment utilities (`src/preprocessing.py`, `src/fast_finbert.py`).
+- **FinBERT (`transformers`):** **Removed (`b0a41f31`).** `transformers` and `models/finbert-fine-tuned/` were dropped after our ablation study (`results/committee_ablation_study.json`) showed an average **-11.81% return drag** (`-0.18` Sharpe). Legacy headline scoring now uses the zero-dependency `EventClassifierModel` (`src/fast_finbert.py`, `src/preprocessing.py`).
 - **Streamlit (`app.py`):** Kept only as a minimal legacy fallback; **`web_app.py` (NiceGUI)** is the active workstation.
 
 ---
@@ -59,9 +59,31 @@ pip install -r requirements-dev.txt
 # 3. Launch the NiceGUI workstation (http://localhost:8502)
 python web_app.py
 
-# 4. Run the test suite
+# 4. Launch the FastAPI REST API (http://localhost:8000/docs)
+uvicorn api:app --host 127.0.0.1 --port 8000
+
+# 5. Or run both services together with Docker Compose
+docker compose up --build
+
+# 6. Run the test suite
 pytest tests/ -v
 ```
+
+### REST API (`api.py` v5.0.0) & Container Deployment
+The repository ships a lean `python:3.11-slim` CPU-only [`Dockerfile`](Dockerfile) that runs either service via `SERVICE_MODE`:
+- **`SERVICE_MODE=web`** (default, `PORT=8502`): NiceGUI Bento workstation (`web_app.py`).
+- **`SERVICE_MODE=api`** (`PORT=8000`): FastAPI REST microservice (`api.py`).
+
+| Endpoint | Auth | Purpose |
+| :--- | :---: | :--- |
+| `GET /health` | Public | Liveness + model artifact readiness |
+| `GET /api/v1/portfolio` | Optional `X-API-Key` | Live Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`) equity, cash, positions & sector cap breaches (`503 DATA_UNAVAILABLE` if offline) |
+| `GET /api/v1/regime` | Public | `SPY` vs `SMA200` regime (`BULL` / `DEFENSIVE`) |
+| `GET /api/v1/ranker` | Public | 3-seed `1K` U.S. Liquid Ranker shadow Top-30 & allocation mix |
+| `GET /api/v1/universe` | Public | All `45` production models (`OOF Brier`, `ECE`, `Platt Slope`, `Overfit Guard`, SHA-256) |
+| `GET /api/v1/predict?ticker=NVDA` | Optional `X-API-Key` | Single-ticker XGBoost JSON inference + SHAP top-5 (`/predict` alias kept) |
+
+Set `SENTILYZE_API_KEY` to protect `/api/v1/portfolio` and `/predict` on public hosts, and `ALLOWED_ORIGINS` to your dashboard domain.
 
 ### Useful Scripts
 - `python scripts/train_us_liquid_ranker.py --fetch-alpaca --notify-discord` — refresh bars from Alpaca IEX, train the 3-seed `1K` Ranker (`models/us_liquid_ranker/`), write `results/us_ranker_latest.json`, and optionally post to Discord.
