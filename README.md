@@ -17,7 +17,7 @@ Sentilyze runs two independent systematic equity tracks alongside an automated w
 
 | Track | Universe | Model & Methodology | Risk Controls | Mode | Schedule |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Systematic Equity Desk** | 40 U.S. large-cap equities (`models/production_v4_1/`) | Native XGBoost JSON classifiers with out-of-fold `prior_shift` calibration (`p ≥ 0.58`), bounded news keyword sentiment (`±0.25`), and SEC Form 4 insider screening | `SPY > SMA200` regime shield, 30% sector cap, 20% semiconductor sub-cap, bracket stop orders | Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`) | Daily (`canary_paper_daily.yml`) |
+| **Systematic Equity Desk** | 40 U.S. large-cap equities (`models/production_v4_1/`) | Native XGBoost JSON classifiers with out-of-fold `prior_shift` calibration (`p ≥ 0.58`), bounded news keyword sentiment (`±0.25`), and SEC Form 4 insider screening | `SPY > SMA200` regime shield, 30% sector cap, 20% semiconductor sub-cap, bracket stop orders | Alpaca Paper | Daily (`canary_paper_daily.yml`) |
 | **U.S. Liquid Ranker** | Top 1,000 non-penny stocks (`≥ $10`, `models/us_liquid_ranker/`) | 3-seed bagged XGBoost `rank:ndcg` (`17` momentum, volatility, trend, and cross-sectional rank features) with inverse-volatility Top-30 weighting | Dynamic regime allocation (`50% SPY / 25% Ranker / 25% SGOV` in bull; `50% SPY / 50% SGOV` in bear) | Shadow | Weekly Sunday `13:00 UTC` (`weekly_us_ranker.yml`) |
 | **Forward Scorecard** | Live Alpaca Paper vs. `SPY` | Equity curve, drawdown, gross exposure, and spread attribution | Read-only audit + Discord reporting | Automated | Weekly Sunday `12:00 UTC` (`weekly_scorecard.yml`) |
 
@@ -30,7 +30,7 @@ Sentilyze runs two independent systematic equity tracks alongside an automated w
 ```text
 Market & Fundamental Data                    Models & Risk Controls                 Execution & Interfaces
 ─────────────────────────                    ──────────────────────                 ──────────────────────
-Alpaca Data API (IEX bars)  ───────────────► SPY > SMA200 Regime Shield ──────────► Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])
+Alpaca Data API (IEX bars)  ───────────────► SPY > SMA200 Regime Shield ──────────► Alpaca Paper
 Benzinga RSS (live wire)    ───────────────► 40-Equity Option B (XGBoost JSON)      NiceGUI Workstation (web_app.py)
 SEC EDGAR (Form 4 + XBRL)   ───────────────► 1K U.S. Ranker (3-seed NDCG, Shadow)   FastAPI Microservice (api.py)
 NewsAPI / Google News / 8-K ───────────────► EventClassifier + Sector Caps (30%)    Discord Weekly Reports & Briefings
@@ -38,7 +38,7 @@ NewsAPI / Google News / 8-K ───────────────► Eve
 
 - **Pure-Python Stack:** NiceGUI (`web_app.py`), FastAPI (`api.py`), XGBoost native JSON models, Pandas/NumPy/DuckDB, Plotly/ECharts.
 - **Deterministic Headline Scoring:** Uses `EventClassifierModel` (`src/fast_finbert.py`) for low-latency event detection (earnings, dilution, regulatory/fraud inquiries) without heavy transformer dependencies.
-- **Source of Truth:** Active balances, fills, and open positions come strictly from Alpaca Paper (`[REDACTED_ALPACA_ACCOUNT_ID]`). Legacy v4 ledgers are archived immutably under [`results/archive/v4_pre_reset_20261230/`](results/archive/v4_pre_reset_20261230/) with `SHA256SUMS.json`.
+- **Source of Truth:** Active balances, fills, and open positions come strictly from Alpaca Paper. Legacy v4 ledgers are archived immutably under [`results/archive/v4_pre_reset_20261230/`](results/archive/v4_pre_reset_20261230/) with `SHA256SUMS.json`.
 
 ---
 
@@ -61,16 +61,58 @@ NewsAPI / Google News / 8-K ───────────────► Eve
 
 ## REST API (`api.py` v5.0.0)
 
-Interactive OpenAPI documentation is served at `/docs`.
+**Live Demo (Interactive OpenAPI / Swagger UI):** [https://sentilyze-api.onrender.com/docs](https://sentilyze-api.onrender.com/docs)
 
-| Endpoint | Method | Auth | Description |
+> **Free-tier cold start & disclaimer:** Hosted on Render Free (`$0/month`, `512 MB RAM`, no trading secrets). The instance sleeps after inactivity, so the first request may take **30–60 seconds**. This API is for **paper trading research only — not financial advice**.
+
+| Endpoint | Method | Auth / Limits | Description |
 | :--- | :---: | :---: | :--- |
 | `/health` | `GET` | Public | Liveness and model artifact readiness |
-| `/api/v1/portfolio` | `GET` | Optional `X-API-Key` | Live Alpaca Paper equity, cash, buying power, positions, and sector cap breaches (`503` when disconnected) |
 | `/api/v1/regime` | `GET` | Public | `SPY` vs. `SMA200` regime classification and target allocation |
 | `/api/v1/ranker` | `GET` | Public | Latest 1,000-stock shadow Top-30 rankings, weights, and model SHA-256 |
 | `/api/v1/universe` | `GET` | Public | Calibration metrics (`OOF Brier`, `ECE`, `Platt Slope`, `Overfit Guard`, `SHA-256`) for all production models |
-| `/api/v1/predict?ticker=NVDA` | `GET` | Optional `X-API-Key` | Single-ticker XGBoost inference and top-5 SHAP feature attributions (`/predict` alias supported) |
+| `/api/v1/predict?ticker=NVDA` | `GET` | Public · `20 req/min/IP` | Single-ticker XGBoost inference and top-5 exact TreeSHAP attributions (`/predict` alias supported) |
+| `/api/v1/portfolio` | `GET` | Protected (`X-API-Key`) | Returns **`403`** when `SENTILYZE_API_KEY` is unset (disabled on public deployment); never returns account numbers |
+| `/canary/status` | `GET` | Protected (`X-API-Key`) | Returns **`403`** when `SENTILYZE_API_KEY` is unset (disabled on public deployment) |
+
+### Example Request & Live Response
+
+```bash
+curl "https://sentilyze-api.onrender.com/api/v1/predict?ticker=NVDA"
+```
+
+```json
+{
+  "ticker": "NVDA",
+  "signal": "BUY",
+  "prediction": 1,
+  "confidence": 0.525,
+  "rsi": 53.3,
+  "trend": "Bearish",
+  "top_features": [
+    {"feature": "volatility_21d", "value": 0.0431, "shap_value": -0.0714},
+    {"feature": "alpha_vol_skew_20d", "value": 0.9697, "shap_value": 0.0564},
+    {"feature": "stochastic_oscillator", "value": 66.5463, "shap_value": 0.052},
+    {"feature": "alpha_range_vol_ratio", "value": 0.5442, "shap_value": -0.0418},
+    {"feature": "return_5d", "value": 0.0129, "shap_value": 0.0293}
+  ],
+  "metadata": {
+    "model_type": "XGBClassifier (Native JSON)",
+    "attribution_method": "xgboost_pred_contribs (exact TreeSHAP)",
+    "sentiment_model": "EventClassifierModel (zero-transformers)",
+    "model_file": "NVDA_xgb.json",
+    "cached": true,
+    "data_points": 2513,
+    "disclaimer": "Paper trading research only — not financial advice."
+  }
+}
+```
+
+### Model Limitations
+
+- Outputs reflect daily-bar historical patterns and keyword/event heuristics (`EventClassifierModel`) — they do not capture intraday order-book dynamics, sudden macro shocks, or unannounced corporate events.
+- Walk-forward backtests and Ranker panels include mild universe-selection survivorship bias and are not guarantees of future returns.
+- Live forward-test trade counts are still accumulating; treat all API signals strictly as experimental research.
 
 ---
 
