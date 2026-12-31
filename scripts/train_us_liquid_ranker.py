@@ -66,27 +66,44 @@ def _sha256_file(path: Path) -> str:
 
 
 def _refresh_bars_from_alpaca(bars_file: Path, lookback_days: int = 1200) -> None:
-    """Refresh bars.parquet from Alpaca Data v2 using universe tickers in bars_file or stocks_us_all.txt."""
+    """Refresh bars.parquet from Alpaca Data v2 using clean universe tickers."""
+    import re
+
     api_key = os.getenv("ALPACA_API_KEY", "").strip()
     secret_key = os.getenv("ALPACA_SECRET_KEY", "").strip()
     if not api_key or not secret_key:
         raise RuntimeError(
             "ALPACA_API_KEY and ALPACA_SECRET_KEY are required for --fetch-alpaca"
         )
+    uni_file = MODELS_DIR / "universe_tickers.txt"
     if bars_file.exists():
-        tickers = sorted(set(pd.read_parquet(bars_file)["ticker"].unique()) | {"SPY"})
+        raw_tks = set(pd.read_parquet(bars_file)["ticker"].unique()) | {"SPY"}
+    elif uni_file.exists():
+        raw_tks = {
+            ln.strip().upper()
+            for ln in uni_file.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        } | {"SPY"}
     else:
         stock_list = Path("stocks_us_all.txt")
         if not stock_list.exists():
-            raise FileNotFoundError("Missing both bars.parquet and stocks_us_all.txt")
-        tickers = sorted(
-            {
-                ln.strip().upper()
-                for ln in stock_list.read_text(encoding="utf-8").splitlines()
-                if ln.strip() and not ln.strip().startswith("#")
-            }
-            | {"SPY"}
-        )
+            raise FileNotFoundError(
+                "Missing bars.parquet, universe_tickers.txt, and stocks_us_all.txt"
+            )
+        raw_tks = {
+            ln.strip().upper()
+            for ln in stock_list.read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.strip().startswith("#")
+        } | {"SPY"}
+
+    # Normalize Yahoo hyphens (BRK-B) -> Alpaca dots (BRK.B) and drop invalid symbols
+    tickers = sorted(
+        {
+            t.replace("-", ".")
+            for t in raw_tks
+            if re.fullmatch(r"[A-Z]{1,5}([.-][A-Z]{1,2})?", t)
+        }
+    )
     end_dt = datetime.now(timezone.utc)
     start_dt = end_dt - timedelta(days=lookback_days)
     headers = {
@@ -94,8 +111,10 @@ def _refresh_bars_from_alpaca(bars_file: Path, lookback_days: int = 1200) -> Non
         "APCA-API-SECRET-KEY": secret_key,
     }
     rows: List[dict] = []
-    for i in range(0, len(tickers), 100):
-        chunk = tickers[i : i + 100]
+    skipped_chunks = 0
+
+    def _fetch_chunk(chunk: List[str]) -> None:
+        nonlocal skipped_chunks
         page_token = None
         while True:
             params = {
@@ -115,6 +134,15 @@ def _refresh_bars_from_alpaca(bars_file: Path, lookback_days: int = 1200) -> Non
                 params=params,
                 timeout=30,
             )
+            if resp.status_code == 400 and len(chunk) > 1:
+                mid = len(chunk) // 2
+                _fetch_chunk(chunk[:mid])
+                _fetch_chunk(chunk[mid:])
+                return
+            if resp.status_code == 400:
+                skipped_chunks += 1
+                print(f"Skipping invalid Alpaca symbol: {chunk[0]}")
+                return
             resp.raise_for_status()
             payload = resp.json()
             for tk, bars in (payload.get("bars") or {}).items():
@@ -133,11 +161,17 @@ def _refresh_bars_from_alpaca(bars_file: Path, lookback_days: int = 1200) -> Non
             page_token = payload.get("next_page_token")
             if not page_token:
                 break
+
+    for i in range(0, len(tickers), 100):
+        _fetch_chunk(tickers[i : i + 100])
     if not rows:
         raise RuntimeError("Alpaca returned zero bars; aborting without overwriting.")
     bars_file.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_parquet(bars_file, index=False)
-    print(f"Refreshed {bars_file}: {len(rows):,} bars across {len(tickers)} tickers.")
+    print(
+        f"Refreshed {bars_file}: {len(rows):,} bars across {len(tickers)} tickers "
+        f"(skipped invalid symbols: {skipped_chunks})."
+    )
 
 
 def _post_discord_summary(payload: dict) -> None:
