@@ -67,6 +67,8 @@ class CanaryPosition:
     unrealized_pnl: float
     high_water_mark: float
     breakeven_locked: bool
+    alpaca_stop_confirmed: bool = False
+    alpaca_stop_price: Optional[float] = None
 
 
 class CanaryAutonomousTrader:
@@ -312,6 +314,34 @@ class CanaryAutonomousTrader:
 
         return initial_state
 
+    def record_stop_sync_confirmation(
+        self,
+        ticker: str,
+        confirmed: bool,
+        broker_stop_price: Optional[float] = None,
+        previous_stop_price: Optional[float] = None,
+        previous_breakeven_locked: bool = False,
+    ) -> bool:
+        """Persist Alpaca stop-ratchet confirmation or revert local protected flag on failure."""
+        if self.dry_run or not self.portfolio_path.exists():
+            return False
+        with open(self.portfolio_path, "r", encoding="utf-8") as f:
+            state = json.load(f)
+        pos = state.get("open_positions", {}).get(ticker.upper())
+        if not isinstance(pos, dict):
+            return False
+        if confirmed:
+            pos["alpaca_stop_confirmed"] = True
+            if broker_stop_price is not None and broker_stop_price > 0:
+                pos["alpaca_stop_price"] = round(float(broker_stop_price), 4)
+        else:
+            pos["alpaca_stop_confirmed"] = False
+            pos["breakeven_locked"] = bool(previous_breakeven_locked)
+            if previous_stop_price is not None and previous_stop_price > 0:
+                pos["trailing_stop_price"] = round(float(previous_stop_price), 4)
+        self._save_ledger(state)
+        return True
+
     def _save_ledger(self, state: Dict[str, Any]):
         """Atomic write of isolated Canary paper ledger."""
         if self.dry_run:
@@ -546,6 +576,8 @@ class CanaryAutonomousTrader:
                 if not pos.breakeven_locked and (
                     pos.high_water_mark - pos.entry_price
                 ) >= (self.params["breakeven_trigger_atr"] * pos.atr14_entry):
+                    prev_sl = float(pos.trailing_stop_price)
+                    prev_locked = bool(pos.breakeven_locked)
                     pos.trailing_stop_price = max(
                         pos.trailing_stop_price, pos.entry_price
                     )
@@ -553,11 +585,15 @@ class CanaryAutonomousTrader:
                     ratcheted_stops_this_session.append(
                         {
                             "ticker": ticker,
+                            "shares": int(pos.shares),
+                            "previous_stop_price": round(prev_sl, 4),
+                            "previous_breakeven_locked": prev_locked,
                             "new_stop_price": round(pos.trailing_stop_price, 2),
                         }
                     )
                     logger.info(
-                        f"[{ticker}] Breakeven stop ratchet locked at ${pos.entry_price:.2f}"
+                        f"[{ticker}] Breakeven stop ratchet queued at ${pos.entry_price:.2f} "
+                        f"(awaiting broker confirmation)"
                     )
 
             # Check exits

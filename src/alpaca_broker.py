@@ -204,21 +204,34 @@ class AlpacaBrokerBridge:
             logger.error(f"Error replacing Alpaca order {order_id}: {e}")
             return {"status": "ERROR", "error": str(e)}
 
-    def get_open_orders(self, nested: bool = True) -> List[Dict[str, Any]]:
-        """Fetches active open orders (including bracket child legs) from Alpaca."""
+    def get_open_orders(
+        self,
+        nested: bool = True,
+        status: str = "open",
+        limit: Optional[int] = None,
+    ) -> List[Dict[str, Any]]:
+        """Fetches orders (including nested bracket child legs) from Alpaca.
+
+        Pass ``status="all", nested=True`` to include ``status="held"`` stop-loss
+        child legs attached to open OCO bracket orders.
+        """
         if not self.is_connected():
             return []
+        safe_status = status if status in ("open", "closed", "all") else "open"
+        nested_str = "true" if nested else "false"
+        url = f"{self.base_url}/v2/orders?status={safe_status}&nested={nested_str}"
+        if limit is not None and int(limit) > 0:
+            url += f"&limit={int(limit)}"
         try:
-            nested_str = "true" if nested else "false"
             res = requests.get(
-                f"{self.base_url}/v2/orders?status=open&nested={nested_str}",
+                url,
                 headers=self.headers,
                 timeout=6,
             )
             if res.status_code == 200:
                 return res.json()
         except Exception as e:
-            logger.error(f"Alpaca open orders fetch error: {e}")
+            logger.error(f"Alpaca orders fetch error: {e}")
         return []
 
     def submit_market_order(
