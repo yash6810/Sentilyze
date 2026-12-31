@@ -149,7 +149,7 @@ class SharedPortfolioEngine:
         risk_fraction: float = 0.02,
         max_single_position_pct: float = 0.25,
         max_tech_sector_pct: Optional[float] = None,
-        max_single_sector_pct: float = 0.50,
+        max_single_sector_pct: float = 0.30,
         max_gross_leverage: float = 0.80,
         min_cash_buffer: float = 50.0,
         cash_moat: float = 1000.0,
@@ -174,7 +174,7 @@ class SharedPortfolioEngine:
             risk_fraction: Maximum capital at risk per single trade (default: 0.02 = 2.0%).
             max_single_position_pct: Single-ticket capital cap (default: 0.25 = 25.0%).
             max_tech_sector_pct: Legacy alias for max_single_sector_pct.
-            max_single_sector_pct: Maximum aggregate gross exposure per GICS sector (default: 0.50 = 50.0%).
+            max_single_sector_pct: Maximum aggregate gross exposure per GICS sector (default: 0.30 = 30.0%).
             max_gross_leverage: Maximum total portfolio gross exposure (default: 0.80 = 80.0%).
             min_cash_buffer: Absolute minimum unencumbered cash required (default: $50.00).
             cash_moat: Reserved cash moat for position sizing (default: $1,000.00).

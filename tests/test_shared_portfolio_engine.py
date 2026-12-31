@@ -150,7 +150,8 @@ def test_sector_concentration_and_gross_leverage_caps(multi_asset_fixture):
 
 
 def test_multi_sector_gics_concentration_cap(multi_asset_fixture):
-    """Verify that multi-sector GICS cap enforces 50% per sector while allowing cross-sector entry."""
+    """Verify explicit 0.50 GICS cap and confirm default matches v5.0 0.30 production cap."""
+    assert SharedPortfolioEngine().max_single_sector_pct == 0.30
     data, spy = multi_asset_fixture
     # Assign distinct sectors: NVDA & AAPL to TECH, MSFT to INDUSTRIALS
     custom_sector_map = {"NVDA": "TECH", "AAPL": "TECH", "MSFT": "INDUSTRIALS"}

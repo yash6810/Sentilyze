@@ -7,7 +7,7 @@ Enforces Run 4.1 Champion gates:
 - Native JSON XGBoost + Platt Sigmoid probability inference
 - 4-Agent fast-mode committee deliberation
 - CostAwareTradeFilter (min_atr_pct = 0.0125, hurdle = 2.5x)
-- 50% GICS sector cap, 80% gross leverage ceiling, gamma_gap = 1.0 sizing
+- 30% GICS sector cap, 80% gross leverage ceiling, gamma_gap = 1.0 sizing
 - Isolated ledger persistence in results/canary_paper_portfolio.json and results/canary_executed_trades.csv
 
 Usage:

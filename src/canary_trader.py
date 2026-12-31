@@ -6,7 +6,7 @@ Implements the institutional Run 4.1 / 5.0 production trading gates for forward 
 2. Calibrated Inference: Zero-pickle native XGBoost JSON inference + Platt Sigmoid logit mapping (A, B).
 3. Fast-Mode Committee Deliberation: Static 4-agent weights (0.35 / 0.25 / 0.20 / 0.20) in < 50ms.
 4. Pre-Trade Economic Cost & Volatility Hurdle: ATR14 >= 1.25% and expected return >= 2.5x roundtrip friction.
-5. Multi-Sector Risk Allocator: 50% GICS sector cap, 80% gross leverage ceiling, gamma_gap = 1.0 sizing,
+5. Multi-Sector Risk Allocator: 30% GICS sector cap, 80% gross leverage ceiling, gamma_gap = 1.0 sizing,
    2.5x ATR take profit, and +1.0x ATR breakeven ratchet.
 6. Isolated Ledger Persistence: Operates strictly on `results/canary_paper_portfolio.json` and
    `results/canary_executed_trades.csv`, with zero access to legacy paper ledgers.
@@ -1010,7 +1010,8 @@ class CanaryAutonomousTrader:
                 "max_single_sector_pct"
             ]:
                 logger.warning(
-                    f"[{ticker}] Vetoed: Sector {candidate_sector} exposure >= 50% cap"
+                    f"[{ticker}] Vetoed: Sector {candidate_sector} exposure >= "
+                    f"{self.params['max_single_sector_pct']:.0%} cap"
                 )
                 continue
 
