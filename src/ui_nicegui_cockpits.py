@@ -669,7 +669,7 @@ def render_risk_quant_view(selected_ticker: str) -> None:
                         )
                 else:
                     ui.label(
-                        f"DATA_UNAVAILABLE — Per-ticker WFO equity curve not cached locally for {selected_ticker}. Live portfolio metrics come from Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])."
+                        f"DATA_UNAVAILABLE — Per-ticker WFO equity curve not cached locally for {selected_ticker}. Live portfolio metrics come from Alpaca Paper."
                     ).classes(
                         "mono-num text-xs text-[#9BA8BC] py-8 px-4 text-center bg-[#0F131B] border border-[#1F2633] rounded-lg"
                     )

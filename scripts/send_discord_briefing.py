@@ -3,7 +3,7 @@ Sentilyze 23-Hour Cloud Discord Briefing Dispatcher.
 
 Generates a structured pre-market / overnight intelligence briefing combining:
 1. 23h US Market Session & SPY Macro Regime Gate (Close vs SMA200)
-2. Live Alpaca Paper Account State ([REDACTED_ALPACA_ACCOUNT_ID]: Equity, Cash, Holdings)
+2. Live Alpaca Paper Account State (Equity, Cash, Holdings)
 3. Top Canary 19-Asset Watchlist Signals (dry-run only; zero ledger mutation)
 4. Live News Catalysts (Benzinga primary + multi-hub website scraper)
 
@@ -165,7 +165,7 @@ def build_discord_briefing_payload(
                 "inline": False,
             },
             {
-                "name": "💼 Alpaca Paper Desk ([REDACTED_ALPACA_ACCOUNT_ID])",
+                "name": "💼 Alpaca Paper Desk",
                 "value": "\n".join(alpaca_lines),
                 "inline": False,
             },

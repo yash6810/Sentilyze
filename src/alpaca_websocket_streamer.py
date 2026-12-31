@@ -5,7 +5,7 @@ Institutional-grade WebSocket streaming engine implementing:
 1. Alpaca Market Data Stream: wss://stream.data.alpaca.markets/v2/iex
    - Subscribes to real-time quotes, trades, and minute bars for active positions and watchlists.
 2. Alpaca Order Updates Stream: wss://paper-api.alpaca.markets/stream
-   - Subscribes to live trade_updates (fill, partial_fill, canceled, rejected) for Account [REDACTED_ALPACA_ACCOUNT_ID].
+   - Subscribes to live trade_updates (fill, partial_fill, canceled, rejected) for the configured Alpaca Paper account.
 3. Real-Time Trailing Stop Engine:
    - Evaluates incoming ticks against position high-water marks.
    - Instantly ratchets stop-loss floors higher using structural profit lock logic without cron latency.
@@ -71,7 +71,7 @@ class AlpacaWebSocketStreamer:
         api_key: Optional[str] = None,
         secret_key: Optional[str] = None,
         is_paper: bool = True,
-        account_id: str = "[REDACTED_ALPACA_ACCOUNT_ID]",
+        account_id: Optional[str] = None,
         market_data_url: Optional[str] = None,
         order_stream_url: Optional[str] = None,
         broker_bridge: Optional[Any] = None,
@@ -81,7 +81,7 @@ class AlpacaWebSocketStreamer:
         self.api_key = api_key or os.getenv("ALPACA_API_KEY", "")
         self.secret_key = secret_key or os.getenv("ALPACA_SECRET_KEY", "")
         self.is_paper = is_paper
-        self.account_id = account_id
+        self.account_id = account_id or os.getenv("ALPACA_ACCOUNT_ID", "paper")
 
         self.market_data_url = market_data_url or os.getenv(
             "ALPACA_MARKET_DATA_WS_URL", ALPACA_MARKET_DATA_WS_URL
@@ -613,7 +613,7 @@ class AlpacaWebSocketStreamer:
     async def _run_order_stream(self) -> None:
         """
         Manages the Order Updates WebSocket stream connection with exponential backoff.
-        Subscribes to live trade_updates for account [REDACTED_ALPACA_ACCOUNT_ID].
+        Subscribes to live trade_updates for the configured Alpaca Paper account.
         """
         backoff = 1.0
         max_backoff = 30.0
@@ -662,8 +662,13 @@ class AlpacaWebSocketStreamer:
                         continue
 
                     self._set_status("order_stream", "AUTHENTICATED")
+                    acct_display = (
+                        "paper"
+                        if not self.account_id or self.account_id == "paper"
+                        else "****"
+                    )
                     logger.info(
-                        f"✅ [ALPACA ORDER STREAM] Authenticated for account {self.account_id}."
+                        f"✅ [ALPACA ORDER STREAM] Authenticated for account {acct_display}."
                     )
 
                     # 2. Listen to trade_updates

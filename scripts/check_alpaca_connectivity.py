@@ -45,7 +45,9 @@ def main():
         summary = bridge.get_account_summary()
         print("Status:        CONNECTED")
         print(f"Mode:          {summary.get('mode', 'N/A')}")
-        print(f"Account:       {summary.get('account_number', 'N/A')}")
+        raw_acct = str(summary.get("account_number", "") or "")
+        masked_acct = "****" if raw_acct and raw_acct != "N/A" else "N/A"
+        print(f"Account:       {masked_acct}")
         print(f"Equity:        ${summary.get('equity', 0.0):,.2f}")
         print(f"Buying Power:  ${summary.get('buying_power', 0.0):,.2f}")
         print(f"Cash:          ${summary.get('cash', 0.0):,.2f}")

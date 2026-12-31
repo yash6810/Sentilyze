@@ -24,7 +24,7 @@ def streamer():
         api_key="TEST_API_KEY",
         secret_key="TEST_SECRET_KEY",
         is_paper=True,
-        account_id="[REDACTED_ALPACA_ACCOUNT_ID]",
+        account_id="PA3TEST12345",
         enable_rest_fallback=False,  # disabled by default for deterministic unit tests
     )
 
@@ -34,7 +34,7 @@ def test_streamer_initialization_defaults(streamer):
     assert streamer.api_key == "TEST_API_KEY"
     assert streamer.secret_key == "TEST_SECRET_KEY"
     assert streamer.is_paper is True
-    assert streamer.account_id == "[REDACTED_ALPACA_ACCOUNT_ID]"
+    assert streamer.account_id == "PA3TEST12345"
     assert streamer.market_data_url == ALPACA_MARKET_DATA_WS_URL
     assert streamer.order_stream_url == ALPACA_PAPER_STREAM_WS_URL
     assert streamer.market_data_status == "DISCONNECTED"

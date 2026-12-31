@@ -4,7 +4,7 @@ Sentilyze v5.0 Production REST API (FastAPI).
 Endpoints:
 - GET /                 : Service info, version, and endpoint directory
 - GET /health           : Liveness + model artifact readiness check
-- GET /api/v1/portfolio : Live Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID]) balances, positions & sector caps (fail-closed 503)
+- GET /api/v1/portfolio : Live Alpaca Paper balances, positions & sector caps (fail-closed 503)
 - GET /api/v1/regime    : SPY vs SMA200 macro regime shield
 - GET /api/v1/ranker    : 3-seed 1K U.S. Liquid Ranker shadow Top-30 & allocation mix
 - GET /api/v1/universe  : All 45 production Option B / crypto models (Brier, ECE, Guard, SHA-256)
@@ -45,7 +45,7 @@ logger = get_logger(__name__)
 app = FastAPI(
     title="Sentilyze Quant API",
     description=(
-        "Production REST microservice for Sentilyze v5.0: live Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID]) "
+        "Production REST microservice for Sentilyze v5.0: live Alpaca Paper "
         "portfolio telemetry, 40-stock Option B model calibration, 1K U.S. Liquid Ranker "
         "shadow picks, and single-ticker XGBoost + SHAP inference."
     ),
@@ -158,7 +158,7 @@ def health_check() -> Dict[str, Any]:
     dependencies=[Depends(_verify_api_key)],
 )
 def get_live_portfolio() -> Dict[str, Any]:
-    """Return live Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID]) balances, positions & sector exposure."""
+    """Return live Alpaca Paper balances, positions & sector exposure."""
     if not (os.getenv("ALPACA_API_KEY") and os.getenv("ALPACA_SECRET_KEY")):
         raise HTTPException(
             status_code=503,
@@ -199,7 +199,6 @@ def get_live_portfolio() -> Dict[str, Any]:
         cap_breaches = [k for k, pct in sector_exposure_pct.items() if pct > 30.0]
         return {
             "status": "LIVE",
-            "account": "[REDACTED_ALPACA_ACCOUNT_ID]",
             "is_paper": True,
             "equity": round(equity, 2),
             "cash": round(cash, 2),

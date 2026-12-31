@@ -117,7 +117,7 @@ def _send_canary_discord_report(
                         "inline": False,
                     },
                     {
-                        "name": "Alpaca Paper Sync ([REDACTED_ALPACA_ACCOUNT_ID])",
+                        "name": "Alpaca Paper Sync",
                         "value": alpaca_str[:1024],
                         "inline": False,
                     },

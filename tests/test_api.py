@@ -101,6 +101,7 @@ def test_v5_portfolio_fail_closed_and_live_mock(monkeypatch):
     fake_broker = MagicMock()
     fake_broker.get_account_summary.return_value = {
         "status": "CONNECTED",
+        "account_number": "PA3TEST99999",
         "equity": 100000.0,
         "cash": 50000.0,
         "buying_power": 200000.0,
@@ -109,11 +110,16 @@ def test_v5_portfolio_fail_closed_and_live_mock(monkeypatch):
         {"symbol": "CVX", "qty": 100, "market_value": 35000.0, "unrealized_pl": 250.0},
         {"symbol": "AAPL", "qty": 50, "market_value": 15000.0, "unrealized_pl": -50.0},
     ]
+    monkeypatch.setenv("SENTILYZE_API_KEY", "test-api-key")
     with patch("src.alpaca_broker.AlpacaBrokerBridge", return_value=fake_broker):
-        r_on = client.get("/api/v1/portfolio")
+        r_on = client.get("/api/v1/portfolio", headers={"X-API-Key": "test-api-key"})
     assert r_on.status_code == 200
     body = r_on.json()
     assert body["status"] == "LIVE"
+    assert "account" not in body
+    assert "account_number" not in body
+    assert "PA3TEST99999" not in r_on.text
+    assert "PA3TEST99999" not in client.get("/openapi.json").text
     assert body["unrealized_pl"] == 200.0
     assert "ENERGY" in body["sector_cap_breaches"]
 

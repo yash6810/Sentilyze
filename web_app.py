@@ -10,7 +10,7 @@ Griffin, and Robinhood Legend — built in 100% Python:
   1M/3M/6M/1Y/MAX timeframe pills, fluid Plotly chart, and ruled Expansion Benchmark
 - Right Rail: Unified pill-tabbed Intelligence Dock (Desk & Gates | Alpha & XAI | Catalysts)
   with 4-Agent Committee live scan, CostAwareTradeFilter verdict, XGBoost XAI drivers, & GICS exposure
-- Execution View: Live Alpaca Paper Desk ([REDACTED_ALPACA_ACCOUNT_ID]), 40-Equity Option B Canary Scanner, & Trade Blotter
+- Execution View: Live Alpaca Paper Desk, 40-Equity Option B Canary Scanner, & Trade Blotter
 
 Run locally with:
     python web_app.py
@@ -2192,7 +2192,7 @@ def index_page() -> None:
                                 ui.label("Portfolio Value").classes(
                                     "text-xs font-medium text-[#9BA8BC]"
                                 )
-                                ui.label("Alpaca Paper · [REDACTED_ALPACA_ACCOUNT_ID]").classes(
+                                ui.label("Alpaca Paper").classes(
                                     "mono-num text-[10px] text-[#7E8CA0]"
                                 )
                             if is_live:
@@ -3141,7 +3141,7 @@ def index_page() -> None:
                                     if live_eq > 0
                                     else {}
                                 )
-                                ledger_hdr = "ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID]) · LIVE"
+                                ledger_hdr = "ALPACA PAPER · LIVE"
                             else:
                                 equity_str = "Syncing…" if snap_live == {} else "N/A"
                                 cash_str = "Syncing…" if snap_live == {} else "N/A"
@@ -3151,7 +3151,7 @@ def index_page() -> None:
                                 net_pnl = float(telemetry.get("net_pnl") or 0.0)
                                 pnl_lbl = "Net P&L"
                                 sec_exp = telemetry.get("sector_exposures", {})
-                                ledger_hdr = "ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID]) · SYNCING"
+                                ledger_hdr = "ALPACA PAPER · SYNCING"
                             max_dd = float(telemetry.get("max_drawdown_pct") or 0.0)
                             gates = telemetry.get("graduation_gates", {})
 
@@ -3242,7 +3242,7 @@ def index_page() -> None:
                             with ui.row().classes(
                                 "w-full items-center justify-between pt-3"
                             ):
-                                ui.label("ALPACA PAPER ([REDACTED_ALPACA_ACCOUNT_ID])").classes(
+                                ui.label("ALPACA PAPER").classes(
                                     "mono-num text-[10px] font-semibold tracking-wider text-[#94A3B8]"
                                 )
                                 is_conn = bool(snap and snap.get("connected"))
@@ -4150,7 +4150,7 @@ def index_page() -> None:
                     if _is_legacy_canary_stale(telemetry):
                         with ui.row().classes("items-center gap-1.5"):
                             _status_badge("CANARY v4.1 · STALE_LEGACY", "stale")
-                ui.label("Alpaca Paper [REDACTED_ALPACA_ACCOUNT_ID] · 24/5 + 24/7 Crypto").classes(
+                ui.label("Alpaca Paper · 24/5 + 24/7 Crypto").classes(
                     "mono-num text-[10px] text-[#7E8CA0] hidden md:block"
                 )
 
@@ -4224,7 +4224,7 @@ def index_page() -> None:
                 "w-full bg-[#0F131B] border border-[#1F2633] rounded p-4 gap-3"
             ):
                 with ui.row().classes("w-full items-center justify-between"):
-                    ui.label("Alpaca Paper Execution Desk ([REDACTED_ALPACA_ACCOUNT_ID])").classes(
+                    ui.label("Alpaca Paper Execution Desk").classes(
                         "text-xs font-semibold text-[#F1F5F9]"
                     )
                     ui.button(
@@ -4299,7 +4299,7 @@ def index_page() -> None:
             async def load_alpaca_async() -> None:
                 alpaca_box.clear()
                 with alpaca_box:
-                    ui.label("Connecting to Alpaca Paper ([REDACTED_ALPACA_ACCOUNT_ID])...").classes(
+                    ui.label("Connecting to Alpaca Paper...").classes(
                         "mono-num text-xs text-[#94A3B8]"
                     )
                 snap = await run.io_bound(fetch_alpaca_snapshot)
@@ -4853,7 +4853,7 @@ def index_page() -> None:
                 "mono-num text-[10px] text-[#94A3B8] hidden sm:block"
             )
         with ui.row().classes("items-center gap-3"):
-            ui.label("Alpaca Paper [REDACTED_ALPACA_ACCOUNT_ID] · Canary v4.1").classes(
+            ui.label("Alpaca Paper · Canary v4.1").classes(
                 "mono-num text-[10px] text-[#94A3B8]"
             )
             ui.label("24/5 Equities + 24/7 Crypto").classes(
