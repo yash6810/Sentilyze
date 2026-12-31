@@ -4864,7 +4864,8 @@ def index_page() -> None:
 if __name__ in {"__main__", "__mp_main__"}:
     ui.run(
         title="Sentilyze Quant OS",
-        port=8502,
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "8502")),
         reload=False,
         show=False,
         reconnect_timeout=15.0,
