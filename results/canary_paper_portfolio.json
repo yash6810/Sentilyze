@@ -46,7 +46,7 @@
       "shares": 105,
       "entry_price": 161.0114,
       "entry_timestamp": "2026-12-27T14:46:48.405178+00:00",
-      "trailing_stop_price": 154.3778,
+      "trailing_stop_price": 150.21,
       "take_profit_price": 168.45196428571427,
       "atr14_entry": 3.3167857142857105,
       "entry_cost": 10.09008,
@@ -54,7 +54,9 @@
       "mtm_value": 16985.850000000002,
       "unrealized_pnl": 79.65300000000207,
       "high_water_mark": 163.64,
-      "breakeven_locked": false
+      "breakeven_locked": false,
+      "alpaca_stop_confirmed": true,
+      "alpaca_stop_price": 150.21
     },
     "AAPL": {
       "ticker": "AAPL",

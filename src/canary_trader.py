@@ -356,8 +356,19 @@ class CanaryAutonomousTrader:
         self,
         open_positions: Dict[str, CanaryPosition],
         broker_positions: Optional[List[Dict[str, Any]]] = None,
+        is_macro_bull: bool = True,
+        broker_stop_prices: Optional[Dict[str, float]] = None,
+        broker_orders_ok: Optional[bool] = None,
     ) -> List[Dict[str, Any]]:
-        """Sync Canary open-position cost basis & breakeven stop state to real Alpaca fills."""
+        """Sync Canary open-position cost basis & stop state to real Alpaca fills/stops.
+
+        Rules:
+        - If the Alpaca positions or orders query fails, leave the ledger unchanged and ALERT.
+        - When Alpaca holds a confirmed active stop leg, set ledger ``trailing_stop_price``
+          to that EXACT broker stop price (never tighten/widen above/below it).
+        - Use the regime ATR multiplier (bull: 3.0x, bear: 1.5x) ONLY when no broker stop
+          exists, and emit a loud ALERT marking the position unprotected.
+        """
         if not open_positions:
             return []
 
@@ -368,28 +379,116 @@ class CanaryAutonomousTrader:
             )
             if not api_key or not secret_key:
                 return []
+            hdrs = {
+                "APCA-API-KEY-ID": api_key,
+                "APCA-API-SECRET-KEY": secret_key,
+            }
             try:
                 resp = requests.get(
                     "https://paper-api.alpaca.markets/v2/positions",
-                    headers={
-                        "APCA-API-KEY-ID": api_key,
-                        "APCA-API-SECRET-KEY": secret_key,
-                    },
+                    headers=hdrs,
                     timeout=8,
                 )
                 if resp.status_code != 200:
-                    logger.debug(
-                        f"Alpaca position reconciliation skipped (HTTP {resp.status_code})."
+                    logger.error(
+                        f"ALERT: Alpaca position reconciliation failed (HTTP {resp.status_code}) "
+                        f"— leaving ledger unchanged."
                     )
                     return []
                 data = resp.json()
                 broker_positions = data if isinstance(data, list) else []
             except Exception as exc:
-                logger.warning(f"Alpaca position reconciliation notice: {exc}")
+                logger.error(
+                    f"ALERT: Alpaca position reconciliation error ({exc}) "
+                    f"— leaving ledger unchanged."
+                )
                 return []
+
+            if broker_stop_prices is None and broker_orders_ok is None:
+                broker_stop_prices = {}
+                try:
+                    ord_resp = requests.get(
+                        "https://paper-api.alpaca.markets/v2/orders?status=all&limit=100&nested=true",
+                        headers=hdrs,
+                        timeout=8,
+                    )
+                    if ord_resp.status_code != 200:
+                        logger.error(
+                            f"ALERT: Alpaca orders fetch failed (HTTP {ord_resp.status_code}) "
+                            f"— leaving ledger stops unchanged."
+                        )
+                        broker_orders_ok = False
+                    else:
+                        ord_data = ord_resp.json()
+                        if not isinstance(ord_data, list):
+                            broker_orders_ok = False
+                        else:
+                            broker_orders_ok = True
+                            active_st = {
+                                "held",
+                                "new",
+                                "accepted",
+                                "pending_new",
+                                "partially_filled",
+                            }
+                            for order in ord_data:
+                                parent_sym = (
+                                    str(order.get("symbol", "")).upper().strip()
+                                )
+                                for item in [order, *(order.get("legs") or [])]:
+                                    if not isinstance(item, dict):
+                                        continue
+                                    isym = (
+                                        str(item.get("symbol") or parent_sym)
+                                        .upper()
+                                        .strip()
+                                    )
+                                    if isym not in open_positions:
+                                        continue
+                                    if str(item.get("type", "")).lower() not in (
+                                        "stop",
+                                        "stop_limit",
+                                    ):
+                                        continue
+                                    if str(item.get("status", "")).lower() not in (
+                                        active_st
+                                    ):
+                                        continue
+                                    try:
+                                        sp = float(item.get("stop_price") or 0.0)
+                                        lq = float(item.get("qty") or 0.0)
+                                    except (TypeError, ValueError):
+                                        continue
+                                    pos_q = float(open_positions[isym].shares)
+                                    if sp > 0 and abs(lq - pos_q) <= 1e-6:
+                                        prev_sp = broker_stop_prices.get(isym, 0.0)
+                                        if sp > prev_sp:
+                                            broker_stop_prices[isym] = round(sp, 4)
+                except Exception as exc:
+                    logger.error(
+                        f"ALERT: Alpaca orders fetch error ({exc}) "
+                        f"— leaving ledger stops unchanged."
+                    )
+                    broker_orders_ok = False
+
+        orders_ok = (
+            True
+            if broker_orders_ok is None and broker_stop_prices is not None
+            else bool(broker_orders_ok)
+        )
+        if not orders_ok:
+            logger.error(
+                "ALERT: Broker orders unavailable — leaving all ledger stops unchanged."
+            )
+            return []
 
         adjustments: List[Dict[str, Any]] = []
         trigger = float(self.params["breakeven_trigger_atr"])
+        sl_mult = float(
+            self.params.get("trailing_stop_atr_mult_bull", 3.0)
+            if is_macro_bull
+            else self.params.get("trailing_stop_atr_mult_bear", 1.5)
+        )
         for bp in broker_positions:
             sym = str(bp.get("symbol", "")).upper().strip()
             if sym not in open_positions:
@@ -405,10 +504,33 @@ class CanaryAutonomousTrader:
                 continue
 
             pos = open_positions[sym]
-            if abs(broker_entry - pos.entry_price) > 0.01:
-                old_entry = pos.entry_price
+            raw_broker_sl = (broker_stop_prices or {}).get(sym)
+            has_broker_stop = False
+            broker_stop = 0.0
+            if raw_broker_sl is not None:
+                try:
+                    broker_stop = float(raw_broker_sl)
+                    has_broker_stop = broker_stop > 0
+                except (TypeError, ValueError):
+                    has_broker_stop = False
+
+            entry_changed = abs(broker_entry - pos.entry_price) > 0.01
+            old_entry = pos.entry_price
+            old_stop = pos.trailing_stop_price
+            if entry_changed:
                 pos.entry_price = round(broker_entry, 4)
-                # Re-verify breakeven stop against TRUE broker fill price
+
+            if has_broker_stop:
+                # Confirmed Alpaca stop exists: match EXACT broker stop price.
+                pos.trailing_stop_price = round(broker_stop, 4)
+                pos.alpaca_stop_price = round(broker_stop, 4)
+                pos.alpaca_stop_confirmed = True
+                pos.breakeven_locked = (pos.high_water_mark - pos.entry_price) >= (
+                    trigger * pos.atr14_entry
+                ) and pos.trailing_stop_price >= pos.entry_price - 1e-6
+            elif entry_changed:
+                # No active stop exists on Alpaca: fall back to regime ATR multiplier and ALERT.
+                pos.alpaca_stop_confirmed = False
                 if (pos.high_water_mark - pos.entry_price) >= (
                     trigger * pos.atr14_entry
                 ):
@@ -418,11 +540,21 @@ class CanaryAutonomousTrader:
                     pos.breakeven_locked = True
                 else:
                     pos.breakeven_locked = False
-                    if pos.trailing_stop_price < pos.entry_price:
-                        pos.trailing_stop_price = min(
-                            pos.trailing_stop_price,
-                            round(pos.entry_price - 2.0 * pos.atr14_entry, 4),
-                        )
+                    pos.trailing_stop_price = round(
+                        pos.entry_price - sl_mult * pos.atr14_entry, 4
+                    )
+                logger.error(
+                    f"ALERT: [{sym}] UNPROTECTED — no active stop-loss held on Alpaca; "
+                    f"using regime {sl_mult:.1f}x ATR ledger stop ${pos.trailing_stop_price:.2f}."
+                )
+            else:
+                # Entry unchanged and no active stop found on Alpaca -> ALERT clearly.
+                pos.alpaca_stop_confirmed = False
+                logger.error(
+                    f"ALERT: [{sym}] UNPROTECTED — no active stop-loss held on Alpaca."
+                )
+
+            if entry_changed or abs(pos.trailing_stop_price - old_stop) > 1e-6:
                 adjustments.append(
                     {
                         "ticker": sym,
@@ -430,11 +562,13 @@ class CanaryAutonomousTrader:
                         "new_entry": pos.entry_price,
                         "breakeven_locked": pos.breakeven_locked,
                         "trailing_stop_price": pos.trailing_stop_price,
+                        "alpaca_stop_confirmed": pos.alpaca_stop_confirmed,
                     }
                 )
                 logger.info(
                     f"[{sym}] Reconciled Canary entry ${old_entry:.2f} -> Alpaca fill ${pos.entry_price:.2f} "
-                    f"(breakeven_locked={pos.breakeven_locked}, SL=${pos.trailing_stop_price:.2f})"
+                    f"(breakeven_locked={pos.breakeven_locked}, SL=${pos.trailing_stop_price:.2f}, "
+                    f"alpaca_confirmed={pos.alpaca_stop_confirmed})"
                 )
         return adjustments
 
@@ -548,7 +682,9 @@ class CanaryAutonomousTrader:
         }
 
         if not self.dry_run and open_positions:
-            self.reconcile_open_positions_with_alpaca(open_positions)
+            self.reconcile_open_positions_with_alpaca(
+                open_positions, is_macro_bull=is_macro_bull
+            )
 
         closed_trades_this_session = []
         executed_orders_this_session = []

@@ -456,7 +456,10 @@ def test_reconcile_open_positions_with_alpaca():
     ]
 
     adj = trader.reconcile_open_positions_with_alpaca(
-        open_positions, broker_positions=broker_positions
+        open_positions,
+        broker_positions=broker_positions,
+        broker_stop_prices={},
+        broker_orders_ok=True,
     )
     assert len(adj) == 2
     # CVX HWM 216.04 - 211.02 = 5.02 >= 1.0 * 4.12 -> breakeven stays locked AT true fill 211.02!
