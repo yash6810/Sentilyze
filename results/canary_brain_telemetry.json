@@ -1,6 +1,6 @@
 {
   "engine": "CANARY_V4_1",
-  "timestamp": "2027-01-01T01:42:06.649712+00:00",
+  "timestamp": "2027-01-01T21:29:14.095756+00:00",
   "latest_bar_date": "2026-12-31",
   "portfolio_equity": 70400.99,
   "cash_balance": 14254.91,
@@ -11,6 +11,48 @@
   "closed_exits": [],
   "benzinga_headlines": [
     {
+      "title": "Grayscale's 2027 Crypto Outlook: Bitcoin to $100,000 Is a Long Shot",
+      "tickers": [
+        "BTC"
+      ],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "EXCLUSIVE: Laddered Buffer ETFs Could Have an Edge in a Prolonged Market Decline. Here\u2019s Why",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Dogecoin, Shiba Inu Lost Nearly $50B in 2 Years: What Is Going On?",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Bitcoin Likely Bottomed, but Its 2027 Climb Faces Hurdles: CryptoQuant",
+      "tickers": [
+        "BTC"
+      ],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Dogecoin Down 84% as Hyperliquid and Zcash Enter Top 10",
+      "tickers": [],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
+      "title": "Bitcoin Bears Could Fuel a 'Marvelous Squeeze' in Early 2027: K33",
+      "tickers": [
+        "BTC"
+      ],
+      "sentiment_score": 0.0,
+      "pub_date": ""
+    },
+    {
       "title": "Greg Abel Beats S&P 500 in First Year Leading Berkshire Hathaway: How Top Stock Picks Performed",
       "tickers": [],
       "sentiment_score": 0.8,
@@ -20,46 +62,6 @@
       "title": "Bitcoin May Still Be a 'Falling Knife, Michael Howell Argues",
       "tickers": [
         "BTC"
-      ],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Most Read Stories of 2026\u2013From Our Benzinga Contributor Network",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "Stock of the Day: Where Will Carnival Cruise Find a Bottom?",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "QUICK SPARK: Japan Opens Door to 9 Tema ETFs Covering Semiconductors, AI, Next-Gen Tech",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "S&P 500 Slides 1% on Final Day of 2026 as Copper Soars, Oil Jumps: Stock Market Today",
-      "tickers": [],
-      "sentiment_score": 0.8,
-      "pub_date": ""
-    },
-    {
-      "title": "America Had the AI Hype, But These 5 Global ETFs Got the Bigger Payoff in 2026",
-      "tickers": [],
-      "sentiment_score": 0.0,
-      "pub_date": ""
-    },
-    {
-      "title": "XRP, Solana Down Over 60% Since ETF Debuts but Bitcoin Holds Up",
-      "tickers": [
-        "BTC",
-        "SOL",
-        "XRP"
       ],
       "sentiment_score": 0.0,
       "pub_date": ""
